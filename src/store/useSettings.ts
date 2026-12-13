@@ -29,24 +29,35 @@ export const THEME_CLASS: Record<Theme, string> = {
   'royal':        'theme-royal',
 }
 
+export type UiMode = 'casual' | 'advanced'
+export type PlayerGoal = 'pve-boss' | 'pve-dungeon' | 'pvp-small' | 'pvp-gvg'
+
 interface SettingsState {
-  theme:       Theme
-  fontSize:    number
-  uiScale:     UiScalePref
-  setTheme:    (theme: Theme) => void
-  setFontSize: (size: number) => void
-  setUiScale:  (scale: UiScalePref) => void
+  theme:         Theme
+  fontSize:      number
+  uiScale:       UiScalePref
+  uiMode:        UiMode
+  playerGoal:    PlayerGoal
+  setTheme:      (theme: Theme) => void
+  setFontSize:   (size: number) => void
+  setUiScale:    (scale: UiScalePref) => void
+  setUiMode:     (mode: UiMode) => void
+  setPlayerGoal: (goal: PlayerGoal) => void
 }
 
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      theme:       'dark',
-      fontSize:    14,
-      uiScale:     'auto',
-      setTheme:    (theme)     => set({ theme }),
-      setFontSize: (fontSize)  => set({ fontSize }),
-      setUiScale:  (uiScale)   => set({ uiScale }),
+      theme:         'dark',
+      fontSize:      14,
+      uiScale:       'auto',
+      uiMode:        'casual',
+      playerGoal:    'pve-boss',
+      setTheme:      (theme)      => set({ theme }),
+      setFontSize:   (fontSize)   => set({ fontSize }),
+      setUiScale:    (uiScale)    => set({ uiScale }),
+      setUiMode:     (uiMode)     => set({ uiMode }),
+      setPlayerGoal: (playerGoal) => set({ playerGoal }),
     }),
     { name: 'tl-settings-storage' }
   )

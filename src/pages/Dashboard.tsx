@@ -8,6 +8,7 @@ import { hasCustomBaseLayer } from '../engine/characterLayers'
 import { syncAccountFromLogin } from '../engine/accountSync'
 import { useT } from '../i18n/useT'
 import { NpcapSetupAssistant } from '../components/NpcapSetupAssistant'
+import { BuildCoachPanel } from '../components/BuildCoachPanel'
 import { TOOLTIP_CONTENT, TOOLTIP_LABEL, TOOLTIP_ITEM } from '../styles/chartStyles'
 import { fmt, fmtP } from '../engine/fmt'
 
@@ -315,6 +316,11 @@ export function Dashboard({ onNavigate }: Props): React.ReactElement {
             {syncMsg}
           </div>
         )}
+      </div>
+
+      {/* Coach de Build (Semáforo + Top 3 Vitórias Rápidas + Onboarding guiado) */}
+      <div style={{ marginBottom: '1.15rem' }}>
+        <BuildCoachPanel activeBuild={active} activeChar={activeChar} onNavigate={go} />
       </div>
 
       {/* KPIs + Gráfico + Build Ativa */}

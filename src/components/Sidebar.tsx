@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useT } from '../i18n/useT'
 import { useOverlay } from '../hooks/useOverlay'
+import { useSettings } from '../store/useSettings'
 import { version } from '../../package.json'
 import '../styles/sidebar.css'
 
@@ -65,9 +66,17 @@ interface Props {
 
 type CheckState = 'idle' | 'checking' | 'upToDate' | 'available'
 
+const CASUAL_NAV: Array<{ id: Page; icon: string; label: string }> = [
+  { id: 'dashboard',    icon: '⚡', label: 'Início (Meu Guia)' },
+  { id: 'character',    icon: '👤', label: 'Meu Personagem' },
+  { id: 'bisoptimizer', icon: '🎯', label: 'Melhorar Build' },
+  { id: 'overlays',     icon: '◫',  label: 'Overlay & Combate' },
+]
+
 export function Sidebar({ active, onChange }: Props): React.ReactElement {
   const t = useT()
   const { state: overlayState } = useOverlay()
+  const { uiMode, setUiMode } = useSettings()
   const overlayLive = overlayState.status === 'live'
   const [checkState, setCheckState] = useState<CheckState>('idle')
   const [collapsed, setCollapsed] = useState<NavGroup[]>(() => {
@@ -167,25 +176,78 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
 
       {/* Nav */}
       <nav className="app-sidebar-nav" aria-label={t('sidebar.navigation')}>
-        <div className="app-nav-home">{navItem(NAV[0])}</div>
-        {GROUP_KEYS.map(group => {
-          const items = NAV.filter(item => item.group === group.key)
-          const closed = collapsed.includes(group.key)
-          return <section className="app-nav-group" key={group.key} aria-label={t(group.tKey)}>
-            <button className="app-nav-group-heading" data-active={items.some(item => item.id === active)}
-              aria-expanded={!closed} aria-controls={`nav-group-${group.key}`}
-              title={t(closed ? 'sidebar.expandGroup' : 'sidebar.collapseGroup')}
-              onClick={() => setCollapsed(current => closed ? current.filter(key => key !== group.key) : [...current, group.key])}>
-              <span>{t(group.tKey)}</span>
-              <svg viewBox="0 0 10 10" aria-hidden="true"><path d="m3 1 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
-            </button>
-            <div id={`nav-group-${group.key}`} hidden={closed}>{items.map(navItem)}</div>
-          </section>
-        })}
+        {uiMode === 'casual' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0.25rem 0' }}>
+            {CASUAL_NAV.map(item => (
+              <button
+                key={item.id}
+                className="app-nav-item"
+                aria-current={active === item.id ? 'page' : undefined}
+                onClick={() => onChange(item.id)}
+              >
+                <span className="app-nav-icon" aria-hidden="true">{item.icon}</span>
+                <span className="app-nav-label">{item.label}</span>
+                {item.id === 'overlays' && overlayLive && (
+                  <span
+                    title="Captura ao vivo ativa"
+                    style={{ width: 7, height: 7, borderRadius: '50%', background: '#3dd68c', boxShadow: '0 0 6px #3dd68c', marginLeft: 'auto', flexShrink: 0 }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="app-nav-home">{navItem(NAV[0])}</div>
+            {GROUP_KEYS.map(group => {
+              const items = NAV.filter(item => item.group === group.key)
+              const closed = collapsed.includes(group.key)
+              return <section className="app-nav-group" key={group.key} aria-label={t(group.tKey)}>
+                <button className="app-nav-group-heading" data-active={items.some(item => item.id === active)}
+                  aria-expanded={!closed} aria-controls={`nav-group-${group.key}`}
+                  title={t(closed ? 'sidebar.expandGroup' : 'sidebar.collapseGroup')}
+                  onClick={() => setCollapsed(current => closed ? current.filter(key => key !== group.key) : [...current, group.key])}>
+                  <span>{t(group.tKey)}</span>
+                  <svg viewBox="0 0 10 10" aria-hidden="true"><path d="m3 1 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                </button>
+                <div id={`nav-group-${group.key}`} hidden={closed}>{items.map(navItem)}</div>
+              </section>
+            })}
+          </>
+        )}
       </nav>
 
       {/* Footer */}
       <div className="app-sidebar-footer">
+        <div style={{ padding: '0 0.55rem 0.45rem' }}>
+          <button
+            onClick={() => {
+              const next = uiMode === 'casual' ? 'advanced' : 'casual'
+              setUiMode(next)
+              if (next === 'casual' && !['dashboard', 'character', 'bisoptimizer', 'overlays', 'settings'].includes(active)) {
+                onChange('dashboard')
+              }
+            }}
+            title={uiMode === 'casual' ? 'Liberar todas as ferramentas avançadas de theorycraft' : 'Voltar para o menu simplificado (5 abas)'}
+            style={{
+              width: '100%',
+              padding: '0.42rem 0.65rem',
+              borderRadius: 7,
+              cursor: 'pointer',
+              fontSize: '0.73rem',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              border: uiMode === 'advanced' ? '1px solid rgba(124,92,252,0.45)' : '1px solid rgba(212,175,55,0.35)',
+              background: uiMode === 'advanced' ? 'rgba(124,92,252,0.12)' : 'rgba(212,175,55,0.08)',
+              color: uiMode === 'advanced' ? '#c4b5fd' : 'var(--gold-l)',
+            }}
+          >
+            <span>{uiMode === 'casual' ? '🎯 Modo Jogador' : '🧪 Modo Avançado'}</span>
+            <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>{uiMode === 'casual' ? 'Avançado ↗' : 'Simples ↩'}</span>
+          </button>
+        </div>
         {navItem(NAV.find(item => item.id === 'settings')!)}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.45rem 0.7rem', gap: 6 }}>
           <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>

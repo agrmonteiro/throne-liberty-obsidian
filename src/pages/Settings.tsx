@@ -34,7 +34,7 @@ const THEMES: ThemeOption[] = [
 ]
 
 export function Settings(): React.ReactElement {
-  const { theme, fontSize, uiScale, setTheme, setFontSize, setUiScale } = useSettings()
+  const { theme, fontSize, uiScale, uiMode, setTheme, setFontSize, setUiScale, setUiMode } = useSettings()
   const { lang, setLang } = useLocale()
   const t = useT()
   const detected = detectTier()
@@ -97,6 +97,50 @@ export function Settings(): React.ReactElement {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', maxWidth: 1040 }}>
+
+        {/* ── Modo de Interface (Jogador vs Avançado) ─────────────────── */}
+        <section className="tl-panel" style={{ gridColumn: '1 / -1' }}>
+          <h2 style={{ fontSize: 'var(--fs-lg)', marginBottom: '0.35rem' }}>🎯 Modo de Interface</h2>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-soft)', marginBottom: '0.9rem' }}>
+            Escolha entre o menu enxuto com as 5 telas essenciais para jogar sem complicação ou o modo completo com todas as ferramentas de theorycrafting.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+            <button
+              onClick={() => setUiMode('casual')}
+              style={{
+                textAlign: 'left',
+                padding: '0.85rem 1rem',
+                borderRadius: 10,
+                cursor: 'pointer',
+                border: uiMode === 'casual' ? '2px solid var(--gold)' : '1px solid var(--border)',
+                background: uiMode === 'casual' ? 'rgba(212,175,55,0.12)' : 'var(--bg-card)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div style={{ fontWeight: 800, fontSize: 'var(--fs-base)' }}>🎯 Modo Jogador (Recomendado)</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginTop: 4 }}>
+                5 abas limpas: Início (Meu Guia), Meu Personagem, Melhorar Build, Overlay & Combate e Configurações.
+              </div>
+            </button>
+            <button
+              onClick={() => setUiMode('advanced')}
+              style={{
+                textAlign: 'left',
+                padding: '0.85rem 1rem',
+                borderRadius: 10,
+                cursor: 'pointer',
+                border: uiMode === 'advanced' ? '2px solid #7c5cfc' : '1px solid var(--border)',
+                background: uiMode === 'advanced' ? 'rgba(124,92,252,0.14)' : 'var(--bg-card)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div style={{ fontWeight: 800, fontSize: 'var(--fs-base)' }}>🧪 Modo Avançado (Theorycraft)</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginTop: 4 }}>
+                Libera todas as ferramentas: Calculadora PvE, Sensibilidade, Comparador 6-way, Entidades ao Vivo, Leitor de Logs e Combat Lab.
+              </div>
+            </button>
+          </div>
+        </section>
 
         {/* ── Assistentes de IA (MCP Server) ──────────────────────────── */}
         <McpConnectionsPanel />
