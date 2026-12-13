@@ -7,7 +7,7 @@ export interface Translations {
     title: string
     tagline: string
     groups: { overview: string; manage: string; analysis: string; preferences: string; builds: string; combat: string; training: string; library: string }
-    nav: { dashboard: string; builds: string; calculator: string; comparator: string; sensitivity: string; rotation: string; combatlab: string; macro: string; logreader: string; settings: string; skillsdb: string; masterytrees: string; overlays: string }
+    nav: { dashboard: string; character: string; builds: string; bisoptimizer: string; calculator: string; comparator: string; sensitivity: string; rotation: string; combatlab: string; macro: string; logreader: string; settings: string; skillsdb: string; masterytrees: string; overlays: string; entities: string }
     navigation: string; expandGroup: string; collapseGroup: string
     footer: string
     checking: string
@@ -247,7 +247,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       title: 'Command Lab',
       tagline: 'Análise de elite, na palma da sua mão',
       groups: { overview: 'Visão Geral', manage: 'Gerenciar', analysis: 'Análise', preferences: 'Preferências', builds: 'Builds e atributos', combat: 'Combate e logs', training: 'Treino e rotação', library: 'Biblioteca' },
-      nav: { dashboard: 'War Room', builds: 'Builds', calculator: 'Calculadora PvE', comparator: 'Comparador', sensitivity: 'Sensibilidade', rotation: 'Rotação', combatlab: 'Laboratório de combate', macro: 'Macro Razer', logreader: 'Leitor de Logs', settings: 'Configurações', skillsdb: 'Banco de Skills', masterytrees: 'Maestrias', overlays: 'Overlays de dano' },
+      nav: { dashboard: 'War Room', character: 'Personagem', builds: 'Builds', bisoptimizer: 'Otimizador BiS', calculator: 'Calculadora PvE', comparator: 'Comparador', sensitivity: 'Sensibilidade', rotation: 'Rotação', combatlab: 'Laboratório de combate', macro: 'Macro Razer', logreader: 'Leitor de Logs', settings: 'Configurações', skillsdb: 'Banco de Skills', masterytrees: 'Maestrias', overlays: 'Overlays de dano', entities: 'Entidades ao Vivo' },
       navigation: 'Menu principal', expandGroup: 'Expandir categoria', collapseGroup: 'Recolher categoria',
       footer: 'Electron + React',
       checking: 'Verificando versão…',
@@ -269,7 +269,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     update: {
       available: '⬆ Nova versão disponível: v{version} — baixando em segundo plano…',
       downloading: '⬇ Baixando v{version}…',
-      ready: '✅ v{version} pronta para instalar!',
+      ready: '✅ v{version} baixada! Instalando — o app fecha e reabre sozinho, aguarde (não abra de novo).',
       restart: 'Reiniciar e instalar →',
       error: '⚠ Erro ao verificar atualizações',
       stalled: '⚠ Download parado — verifique sua conexão',
@@ -576,7 +576,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       title: 'Command Lab',
       tagline: 'Elite analysis, at your fingertips',
       groups: { overview: 'Overview', manage: 'Manage', analysis: 'Analysis', preferences: 'Preferences', builds: 'Builds & attributes', combat: 'Combat & logs', training: 'Training & rotation', library: 'Library' },
-      nav: { dashboard: 'War Room', builds: 'Builds', calculator: 'PvE Calculator', comparator: 'Comparator', sensitivity: 'Sensitivity', rotation: 'Rotation', combatlab: 'Combat Lab', macro: 'Razer Macro', logreader: 'Log Reader', settings: 'Settings', skillsdb: 'Skills DB', masterytrees: 'Masteries', overlays: 'Damage overlays' },
+      nav: { dashboard: 'War Room', character: 'Character', builds: 'Builds', bisoptimizer: 'BiS Optimizer', calculator: 'PvE Calculator', comparator: 'Comparator', sensitivity: 'Sensitivity', rotation: 'Rotation', combatlab: 'Combat Lab', macro: 'Razer Macro', logreader: 'Log Reader', settings: 'Settings', skillsdb: 'Skills DB', masterytrees: 'Masteries', overlays: 'Damage overlays', entities: 'Live Entities' },
       navigation: 'Main menu', expandGroup: 'Expand category', collapseGroup: 'Collapse category',
       footer: 'Electron + React',
       checking: 'Checking version…',
@@ -598,7 +598,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     update: {
       available: '⬆ New version available: v{version} — downloading in background…',
       downloading: '⬇ Downloading v{version}…',
-      ready: '✅ v{version} ready to install!',
+      ready: '✅ v{version} downloaded! Installing — the app closes and reopens by itself, please wait (do not reopen).',
       restart: 'Restart and install →',
       error: '⚠ Error checking for updates',
       stalled: '⚠ Download stalled — check your connection',

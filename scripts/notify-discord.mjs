@@ -52,7 +52,7 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-const REPO = 'agrmonteiro/throne-liberty-obsidian'
+const REPO = 'agrmonteiro/tier2-command-lab-releases'
 const releaseUrl = `https://github.com/${REPO}/releases/tag/${tag}`
 const downloadUrl = `https://github.com/${REPO}/releases/download/${tag}/Tier2-Command-Lab-Setup-${version}.exe`
 
@@ -82,7 +82,7 @@ const payload = {
       ].join('\n'),
       color: 0xd4a843, // dourado Throne & Liberty
       thumbnail: {
-        url: 'https://raw.githubusercontent.com/agrmonteiro/throne-liberty-obsidian/master/build/icon.png',
+        url: 'https://raw.githubusercontent.com/agrmonteiro/tier2-command-lab-releases/main/icon.png',
       },
       footer: {
         text: 'Tier2 Command Lab • by AgrMonteiro',

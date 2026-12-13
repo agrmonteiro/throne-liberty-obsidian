@@ -1,58 +1,60 @@
 import React, { useState, useEffect } from 'react'
 import { useT } from '../i18n/useT'
+import { useOverlay } from '../hooks/useOverlay'
 import { version } from '../../package.json'
 import '../styles/sidebar.css'
 
-type Page = 'dashboard' | 'calculator' | 'comparator' | 'sensitivity' | 'builds' | 'logreader' | 'rotation' | 'macro' | 'combatlab' | 'overlays' | 'settings' | 'pullranking' | 'skillsdb' | 'masterytrees'
+type Page = 'dashboard' | 'character' | 'bisoptimizer' | 'calculator' | 'comparator' | 'sensitivity' | 'builds' | 'logreader' | 'rotation' | 'macro' | 'combatlab' | 'overlays' | 'entities' | 'settings' | 'pullranking'
 
-type NavGroup = 'overview' | 'builds' | 'combat' | 'training' | 'library' | 'preferences'
+type NavGroup = 'overview' | 'builds' | 'combat' | 'training' | 'preferences'
 interface NavItem {
   id:    Page
   icon:  string
   group: NavGroup
 }
 
-const WIP_PAGES: Set<Page> = new Set(['skillsdb', 'masterytrees', 'rotation', 'macro', 'overlays'])
+const WIP_PAGES: Set<Page> = new Set(['rotation', 'macro'])
 
 const NAV: NavItem[] = [
   { id: 'dashboard',    icon: '⚡', group: 'overview'     },
+  { id: 'character',    icon: '👤', group: 'builds'       },
+  { id: 'bisoptimizer', icon: '🎯', group: 'builds'       },
   { id: 'builds',       icon: '📁', group: 'builds'       },
+  { id: 'comparator',   icon: '⚖',  group: 'builds'       },
   { id: 'calculator',   icon: '⚔',  group: 'builds'       },
-  { id: 'comparator',   icon: '🕷',  group: 'builds'       },
   { id: 'sensitivity',  icon: '📡', group: 'builds'       },
   { id: 'overlays',     icon: '◫',  group: 'combat'       },
+  { id: 'entities',     icon: '🧬', group: 'combat'       },
   { id: 'logreader',    icon: '📄', group: 'combat'       },
   { id: 'pullranking',  icon: '🏆', group: 'combat'       },
+  { id: 'combatlab',    icon: '🧪', group: 'training'     },
   { id: 'rotation',     icon: '🔄', group: 'training'     },
-  { id: 'combatlab',    icon: '🎯', group: 'training'     },
   { id: 'macro',        icon: '⌨',  group: 'training'     },
-  { id: 'skillsdb',     icon: '📚', group: 'library'      },
-  { id: 'masterytrees', icon: '🌿', group: 'library'      },
   { id: 'settings',     icon: '⚙',  group: 'preferences'  },
 ]
 
 const NAV_KEYS: Record<Page, string> = {
   dashboard:    'sidebar.nav.dashboard',
+  character:    'sidebar.nav.character',
   builds:       'sidebar.nav.builds',
+  bisoptimizer: 'sidebar.nav.bisoptimizer',
   calculator:   'sidebar.nav.calculator',
   comparator:   'sidebar.nav.comparator',
   sensitivity:  'sidebar.nav.sensitivity',
   rotation:     'sidebar.nav.rotation',
   combatlab:    'sidebar.nav.combatlab',
   overlays:     'sidebar.nav.overlays',
+  entities:     'sidebar.nav.entities',
   macro:        'sidebar.nav.macro',
   logreader:    'sidebar.nav.logreader',
   settings:     'sidebar.nav.settings',
   pullranking:  'nav.pullranking',
-  skillsdb:     'sidebar.nav.skillsdb',
-  masterytrees: 'sidebar.nav.masterytrees',
 }
 
 const GROUP_KEYS: Array<{ key: NavGroup; tKey: string }> = [
   { key: 'builds', tKey: 'sidebar.groups.builds' },
   { key: 'combat', tKey: 'sidebar.groups.combat' },
   { key: 'training', tKey: 'sidebar.groups.training' },
-  { key: 'library', tKey: 'sidebar.groups.library' },
 ]
 const COLLAPSED_KEY = 'commandlab.sidebar.collapsed-groups.v1'
 
@@ -65,6 +67,8 @@ type CheckState = 'idle' | 'checking' | 'upToDate' | 'available'
 
 export function Sidebar({ active, onChange }: Props): React.ReactElement {
   const t = useT()
+  const { state: overlayState } = useOverlay()
+  const overlayLive = overlayState.status === 'live'
   const [checkState, setCheckState] = useState<CheckState>('idle')
   const [collapsed, setCollapsed] = useState<NavGroup[]>(() => {
     try {
@@ -110,6 +114,12 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
       onClick={() => onChange(item.id)}>
       <span className="app-nav-icon" aria-hidden="true">{item.icon}</span>
       <span className="app-nav-label">{t(NAV_KEYS[item.id])}</span>
+      {item.id === 'overlays' && overlayLive && (
+        <span
+          title="Captura ao vivo ativa"
+          style={{ width: 7, height: 7, borderRadius: '50%', background: '#3dd68c', boxShadow: '0 0 6px #3dd68c', marginLeft: 'auto', flexShrink: 0 }}
+        />
+      )}
       {WIP_PAGES.has(item.id) && <span className="app-nav-dev">dev</span>}
     </button>
   }
@@ -137,31 +147,23 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
 
       <div style={{ borderTop: '1px solid var(--sb-border, rgba(124,92,252,0.18))', margin: '0.5rem 0' }} />
 
-      {/* Update button */}
-      <div style={{ padding: '0 0.6rem 0.5rem' }}>
-        <button
-          onClick={handleCheckUpdate}
-          disabled={checkState === 'checking'}
-          style={{
-            width: '100%', padding: '0.45rem 0.75rem',
-            display: 'flex', alignItems: 'center', gap: '0.5rem',
-            borderRadius: 6, cursor: checkState === 'checking' ? 'default' : 'pointer',
-            fontSize: 'var(--fs-sm)', fontWeight: 600,
-            border: `1px solid ${checkState === 'upToDate' ? 'rgba(61,214,140,0.4)' : checkState === 'available' ? 'rgba(124,92,252,0.5)' : 'rgba(212,175,55,0.25)'}`,
-            background: checkState === 'upToDate' ? 'rgba(61,214,140,0.08)' : checkState === 'available' ? 'rgba(124,92,252,0.12)' : 'rgba(212,175,55,0.06)',
-            color: checkState === 'upToDate' ? 'var(--green)' : checkState === 'checking' ? 'var(--text-muted)' : checkState === 'available' ? '#a78bfa' : 'var(--gold)',
-            transition: 'all 0.2s',
-          }}
-        >
-          <span style={{ fontSize: 'var(--fs-md)' }}>
-            {checkState === 'checking' ? '⏳' : checkState === 'upToDate' ? '✓' : checkState === 'available' ? '⬆' : '↑'}
-          </span>
-          {checkState === 'checking' ? t('sidebar.checking')
-            : checkState === 'upToDate' ? t('sidebar.upToDate')
-            : checkState === 'available' ? t('sidebar.available')
-            : t('sidebar.checkUpdate')}
-        </button>
-      </div>
+      {/* Banner de atualização no topo apenas quando há nova versão disponível */}
+      {checkState === 'available' && (
+        <div style={{ padding: '0 0.6rem 0.5rem' }}>
+          <button
+            onClick={handleCheckUpdate}
+            style={{
+              width: '100%', padding: '0.4rem 0.7rem',
+              display: 'flex', alignItems: 'center', gap: '0.45rem',
+              borderRadius: 6, cursor: 'pointer', fontSize: 'var(--fs-sm)', fontWeight: 700,
+              border: '1px solid rgba(124,92,252,0.5)', background: 'rgba(124,92,252,0.14)', color: '#c4b5fd',
+            }}
+          >
+            <span>⬆</span>
+            {t('sidebar.available')}
+          </button>
+        </div>
+      )}
 
       {/* Nav */}
       <nav className="app-sidebar-nav" aria-label={t('sidebar.navigation')}>
@@ -185,8 +187,22 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
       {/* Footer */}
       <div className="app-sidebar-footer">
         {navItem(NAV.find(item => item.id === 'settings')!)}
-        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textAlign: 'center', padding: '0.55rem 0.5rem' }}>
-          v{version} · {t('sidebar.footer')}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.45rem 0.7rem', gap: 6 }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
+            v{version}
+          </span>
+          <button
+            onClick={handleCheckUpdate}
+            disabled={checkState === 'checking'}
+            title={t('sidebar.checkUpdate')}
+            style={{
+              background: 'none', border: 'none', padding: 0, cursor: checkState === 'checking' ? 'default' : 'pointer',
+              fontSize: '0.67rem', fontWeight: 600,
+              color: checkState === 'upToDate' ? '#3dd68c' : checkState === 'available' ? '#c4b5fd' : 'var(--text-muted)',
+            }}
+          >
+            {checkState === 'checking' ? '⏳ Checando…' : checkState === 'upToDate' ? '✓ Atualizado' : '↑ Atualizações'}
+          </button>
         </div>
       </div>
     </aside>

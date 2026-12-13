@@ -4,6 +4,9 @@ import type { OverlayAPI } from '../../src/engine/overlayMeter'
 
 const overlayAPI: OverlayAPI = {
   characterStats: () => ipcRenderer.invoke('overlay:character-stats'),
+  entities: () => ipcRenderer.invoke('overlay:entities'),
+  ownedEquipment: () => ipcRenderer.invoke('overlay:owned-equipment'),
+  characterPresets: () => ipcRenderer.invoke('overlay:character-presets'),
   openBuildImport: () => ipcRenderer.invoke('overlay:open-build-import'),
   onBuildImport: callback => {
     const listener = (): void => callback()

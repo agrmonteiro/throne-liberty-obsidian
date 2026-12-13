@@ -16,6 +16,13 @@ export class OverlaySourceRegistry {
   clear(): void {
     this.profiles.clear(); this.profileConflicts.clear(); this.observedLabels.clear(); this.npcTemplates.clear()
   }
+  listProfiles(): Array<{ connectionId: string; sourceId: number; name: string }> {
+    const out: Array<{ connectionId: string; sourceId: number; name: string }> = []
+    for (const [connectionId, map] of this.profiles) {
+      for (const [sourceId, name] of map) out.push({ connectionId, sourceId, name })
+    }
+    return out
+  }
   close(connectionId: string): void {
     this.profiles.delete(connectionId); this.profileConflicts.delete(connectionId)
     this.observedLabels.delete(connectionId); this.npcTemplates.delete(connectionId)

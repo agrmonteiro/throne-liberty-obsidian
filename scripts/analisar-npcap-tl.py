@@ -116,30 +116,47 @@ def lz4(data):
     return bytes(output)
 
 
-# A chave é definida pela versão/caminho local do protocolo. A variante
-# 0xb06c4a80 foi observada no túnel ExitLag em 14/11/2026: preserva os
-# mesmos opcodes e frames LZ4, mas troca a máscara usada no tamanho.
-FRAME_LENGTH_KEYS = (0xb06c4908, 0xb06c484e, 0xb06c4a80)
+# A chave é definida pela versão/caminho local do protocolo. Variantes
+# observadas no túnel ExitLag: 0xb06c4a80 (14/11/2026) e 0xb06c4a01 (05/12/2026).
+# Preservam os mesmos opcodes e frames LZ4, mudando apenas a máscara do tamanho.
+FRAME_LENGTH_KEYS = (0xb06c4908, 0xb06c484e, 0xb06c4a80, 0xb06c4a01)
+
+
+def _confirm_frame_key(data, offset, key):
+    cursor, count = offset, 0
+    while cursor + 8 <= len(data):
+        encoded, opcode = struct.unpack_from('<II', data, cursor)
+        length = encoded ^ key
+        if not 8 <= length <= 1048576 or opcode >> 16 != 0x1234 or cursor + length > len(data):
+            return False
+        cursor += length
+        count += 1
+    return cursor == len(data) and count >= 2
 
 
 def frame_key(data, offset=0):
     """Confirma uma cadeia completa: literais LZ4 podem conter cabeçalhos internos."""
     if offset + 8 > len(data):
         return None
-    encoded, opcode = struct.unpack_from('<II', data, offset)
+    first_encoded, opcode = struct.unpack_from('<II', data, offset)
     if opcode >> 16 != 0x1234:
         return None
     for key in FRAME_LENGTH_KEYS:
-        cursor, count = offset, 0
-        while cursor + 8 <= len(data):
-            encoded, opcode = struct.unpack_from('<II', data, cursor)
-            length = encoded ^ key
-            if not 8 <= length <= 1048576 or opcode >> 16 != 0x1234 or cursor + length > len(data):
-                break
-            cursor += length
-            count += 1
-        if cursor == len(data) and count >= 2:
+        if _confirm_frame_key(data, offset, key):
             return key
+    # Fallback dinâmico: infere futuras chaves 0xb06cxxxx se fecharem a cadeia completa.
+    search = offset + 8
+    while search + 8 <= len(data):
+        pos = data.find(b'\x34\x12', search + 6)
+        if pos == -1:
+            break
+        next_frame = pos - 6
+        candidate_len = next_frame - offset
+        if 8 <= candidate_len <= 1048576:
+            candidate_key = first_encoded ^ candidate_len
+            if (candidate_key >> 16) == 0xb06c and _confirm_frame_key(data, offset, candidate_key):
+                return candidate_key
+        search = pos + 2
     return None
 
 
@@ -294,6 +311,48 @@ def local_player_entity(body):
                 or flag[0] not in (0, 1)):
             return None
         return source
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def entity_equipment(opcode, body):
+    """Extrai UIDs permanentes de equipamentos equipados por entidade (0x12346f79 e 0x12346f6d)."""
+    if opcode not in (0x12346f79, 0x12346f6d):
+        return None
+    try:
+        fields = protobuf(body)
+        src_vals = fields.get(1, [])
+        if len(src_vals) != 1 or not isinstance(src_vals[0], int) or not 0 < src_vals[0] < 2**53:
+            return None
+        entity_id = src_vals[0]
+        raw_items = []
+        if opcode == 0x12346f79:
+            raw_items = [b for b in fields.get(21, []) if isinstance(b, bytes)]
+        else:
+            for d_bytes in fields.get(2, []):
+                if not isinstance(d_bytes, bytes):
+                    continue
+                delta = protobuf(d_bytes)
+                for eq_bytes in delta.get(11, []):
+                    if not isinstance(eq_bytes, bytes):
+                        continue
+                    eq_box = protobuf(eq_bytes)
+                    raw_items.extend(b for b in eq_box.get(1, []) if isinstance(b, bytes))
+        if not raw_items:
+            return None
+        item_uids = []
+        seen = set()
+        for entry_bytes in raw_items[:32]:
+            entry = protobuf(entry_bytes)
+            for v in entry.get(2, []):
+                if isinstance(v, int):
+                    uid = zigzag(v)
+                    if 10_000_000 <= uid <= 2_147_483_647 and uid not in seen:
+                        seen.add(uid)
+                        item_uids.append(uid)
+        if not item_uids:
+            return None
+        return dict(sourceId=entity_id, itemUids=item_uids)
     except (ValueError, KeyError, IndexError, TypeError):
         return None
 

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import struct
 import time
+import zlib
 from threading import Event, Thread
 from uuid import uuid4
 
@@ -22,6 +23,9 @@ def module(name, file):
 
 decoder = module('tl_decoder', 'analisar-npcap-tl.py')
 capture = module('tl_capture', 'teste-npcap-tl.py')
+login_decoder = module('tl_login_decoder', 'login_account_decoder.py') if (HERE / 'login_account_decoder.py').is_file() else None
+_LAST_LOGIN_7F79 = None
+_LAST_PRESETS_683A = None
 HEALING_EFFECTS = {'963250776': {'group': 'Continuous_Heal'}, '939538607': {'group': 'Instant_Heal'}}
 HEALING_SKILLS = {963905802, 963351634, 939721573}
 
@@ -40,6 +44,140 @@ def load_healing_reference(file):
 _local_healing_reference = HERE.parent/'src/data/overlayHealingEffects.json'
 if _local_healing_reference.is_file():
     load_healing_reference(_local_healing_reference)
+
+EQUIPMENT_UIDS = set()
+_local_equip_catalog = HERE.parent/'src/data/equipmentCatalog.json'
+if _local_equip_catalog.is_file():
+    try:
+        EQUIPMENT_UIDS = {
+            int(row['uid'])
+            for row in json.loads(_local_equip_catalog.read_text(encoding='utf-8')).get('items', [])
+            if isinstance(row.get('uid'), int) and row['uid'] > 0
+        }
+    except Exception:
+        EQUIPMENT_UIDS = set()
+
+
+def mastery_presets_packet(body):
+    """Decodifica 0x12341e6b: todos os presets de Maestria do personagem (nodeNumber -> nível 1..10)."""
+    if not body:
+        return None
+    try:
+        top = decoder.protobuf(body)
+    except Exception:
+        return None
+    presets = []
+    for raw_pr in top.get(1, []):
+        if not isinstance(raw_pr, (bytes, bytearray)):
+            continue
+        pr = decoder.protobuf(bytes(raw_pr))
+        pid = pr.get(1, [0])[0] if pr.get(1) and isinstance(pr.get(1)[0], int) else 0
+        raw_name = pr.get(2, [b''])[0] if pr.get(2) else b''
+        name = bytes(raw_name).decode('utf-8', 'ignore').strip() if isinstance(raw_name, (bytes, bytearray)) else ''
+        weapons = {}
+        for raw_w in pr.get(3, []):
+            if not isinstance(raw_w, (bytes, bytearray)):
+                continue
+            w = decoder.protobuf(bytes(raw_w))
+            wid = w.get(1, [0])[0] if w.get(1) and isinstance(w.get(1)[0], int) else 0
+            nodes = {}
+            for raw_n in w.get(2, []):
+                if not isinstance(raw_n, (bytes, bytearray)):
+                    continue
+                n = decoder.protobuf(bytes(raw_n))
+                nnum = n.get(1, [0])[0] if n.get(1) and isinstance(n.get(1)[0], int) else 0
+                raw_lvl = n.get(2, [0])[0] if n.get(2) and isinstance(n.get(2)[0], int) else 0
+                lvl = raw_lvl >> 1
+                if 10000 <= nnum <= 11000 and 1 <= lvl <= 10:
+                    nodes[str(nnum)] = lvl
+            if wid > 0 and nodes:
+                weapons[str(wid)] = nodes
+        unified_nodes = []
+        for raw_u in pr.get(4, []):
+            if not isinstance(raw_u, (bytes, bytearray)):
+                continue
+            u = decoder.protobuf(bytes(raw_u))
+            unum = u.get(2, [0])[0] if u.get(2) and isinstance(u.get(2)[0], int) else 0
+            if 30000 <= unum <= 31000:
+                unified_nodes.append(unum)
+        if weapons:
+            presets.append({'id': pid, 'name': name or f'Preset {pid}', 'weapons': weapons, 'unifiedNodes': unified_nodes})
+    return {'presets': presets} if presets else None
+
+
+def build_presets_packet(body):
+    """Decodifica 0x1234683a: presets de Build (nome, pontos de atributo, sockets de runa)."""
+    if not body:
+        return None
+    try:
+        top = decoder.protobuf(body)
+    except Exception:
+        return None
+    active_idx = top.get(1, [0])[0] if top.get(1) and isinstance(top.get(1)[0], int) else 0
+    presets = []
+    for idx, raw_pr in enumerate(top.get(2, [])):
+        if not isinstance(raw_pr, (bytes, bytearray)):
+            continue
+        pr = decoder.protobuf(bytes(raw_pr))
+        raw_name = pr.get(2, [b''])[0] if pr.get(2) else b''
+        name = bytes(raw_name).decode('utf-8', 'ignore').strip() if isinstance(raw_name, (bytes, bytearray)) else ''
+        rune_sockets = []
+        for raw_rs in pr.get(31, []):
+            if not isinstance(raw_rs, (bytes, bytearray)):
+                continue
+            rs = decoder.protobuf(bytes(raw_rs))
+            slot_id = rs.get(1, [0])[0] if rs.get(1) and isinstance(rs.get(1)[0], int) else 0
+            sock_idx = rs.get(2, [0])[0] if rs.get(2) and isinstance(rs.get(2)[0], int) else 0
+            color_id = rs.get(3, [0])[0] if rs.get(3) and isinstance(rs.get(3)[0], int) else 0
+            inst_id = None
+            if rs.get(4) and isinstance(rs.get(4)[0], (bytes, bytearray)):
+                sub4 = decoder.protobuf(bytes(rs.get(4)[0]))
+                if sub4.get(1) and isinstance(sub4.get(1)[0], int):
+                    inst_id = str(sub4.get(1)[0])
+            rune_sockets.append({'slot': slot_id, 'socket': sock_idx, 'color': color_id, 'instanceId': inst_id})
+        presets.append({
+            'index': idx,
+            'name': name or f'Preset {idx + 1}',
+            'runeSocketsCount': len(rune_sockets),
+            'runeSockets': rune_sockets,
+        })
+    return {'activeIndex': active_idx, 'presets': presets} if presets else None
+
+
+def inventory_items(opcode, body):
+    """Detecta itens de equipamento na Bolsa/Armazém em pacotes de login ou movimentação (ex.: 0x12347e50)."""
+    if not EQUIPMENT_UIDS or not body:
+        return None
+    found = set()
+
+    def walk(data, depth=0):
+        if depth > 6 or not data:
+            return
+        try:
+            fields = decoder.protobuf(data)
+        except (ValueError, TypeError, IndexError):
+            return
+        for values in fields.values():
+            for value in values:
+                if isinstance(value, int):
+                    if value in EQUIPMENT_UIDS:
+                        found.add(value)
+                    zz = decoder.zigzag(value)
+                    if zz != value and zz in EQUIPMENT_UIDS:
+                        found.add(zz)
+                elif isinstance(value, bytes) and 2 <= len(value) <= 262144:
+                    if len(value) >= 16 and value[0] == 0x78 and value[1] in (0x01, 0x5e, 0x9c, 0xda):
+                        try:
+                            walk(zlib.decompress(value), depth + 1)
+                        except Exception:
+                            pass
+                    walk(value, depth + 1)
+
+    walk(body)
+    min_needed = 1 if opcode in (0x12347e50, 0x12347f79) else 2
+    if len(found) < min_needed:
+        return None
+    return dict(opcode=hex(opcode), itemUids=sorted(found))
 
 
 def emit(value):
@@ -267,6 +405,7 @@ class Stream:
         self.roster_budget = 128
 
     def feed(self, sequence, payload, now):
+        global _LAST_LOGIN_7F79, _LAST_PRESETS_683A
         # TCP usa sequência de 32 bits; manter continuidade após o contador dar a volta.
         if self.expected is not None:
             sequence = self.expected + ((sequence - self.expected + 2**31) % 2**32) - 2**31
@@ -332,6 +471,59 @@ class Stream:
                     if state:
                         emit(dict(type='entity-state', time=stamp, connectionId=self.connection_id, **state,
                                   raw=packet_details(opcode, body, self.server_to_client)))
+                    equip = decoder.entity_equipment(opcode, body)
+                    if equip:
+                        emit(dict(type='entity-equipment', time=stamp, connectionId=self.connection_id, **equip))
+                    continue
+                if opcode == 0x12346f79 and self.server_to_client:
+                    equip = decoder.entity_equipment(opcode, body)
+                    if equip:
+                        emit(dict(type='entity-equipment', time=stamp, connectionId=self.connection_id, **equip))
+                    continue
+                if self.server_to_client and opcode == 0x12341e6b:
+                    mp = mastery_presets_packet(body)
+                    if mp:
+                        emit(dict(type='mastery-presets', time=stamp, connectionId=self.connection_id, **mp))
+                    continue
+                if self.server_to_client and opcode == 0x1234683a:
+                    if login_decoder:
+                        _LAST_PRESETS_683A = login_decoder.decode_presets_683a(decoder, body)
+                        if _LAST_PRESETS_683A:
+                            resolved = login_decoder.resolve_build_presets(_LAST_LOGIN_7F79, _LAST_PRESETS_683A)
+                            emit(dict(type='build-presets', time=stamp, connectionId=self.connection_id, activeIndex=_LAST_PRESETS_683A.get('activeIndex', 0), presets=resolved))
+                    else:
+                        bp = build_presets_packet(body)
+                        if bp:
+                            emit(dict(type='build-presets', time=stamp, connectionId=self.connection_id, **bp))
+                    continue
+                if self.server_to_client and opcode == 0x12347f79 and login_decoder:
+                    new_login = login_decoder.decode_login_7f79(decoder, body)
+                    if new_login:
+                        prev_name = (_LAST_LOGIN_7F79 or {}).get('playerName') or ''
+                        new_name = new_login.get('playerName') or ''
+                        if new_name and prev_name and new_name != prev_name:
+                            _LAST_PRESETS_683A = None
+                        _LAST_LOGIN_7F79 = new_login
+                        if _LAST_LOGIN_7F79.get('ownedUids'):
+                            emit(dict(
+                                type='inventory-items',
+                                time=stamp,
+                                connectionId=self.connection_id,
+                                opcode='0x12347f79',
+                                itemUids=_LAST_LOGIN_7F79['ownedUids'],
+                            ))
+                        if _LAST_LOGIN_7F79.get('itemDetails'):
+                            emit(dict(
+                                type='item-details',
+                                time=stamp,
+                                connectionId=self.connection_id,
+                                playerName=new_name,
+                                itemDetails=_LAST_LOGIN_7F79['itemDetails'],
+                                skillCoreSets=_LAST_LOGIN_7F79.get('skillCoreSets', []),
+                            ))
+                        if _LAST_PRESETS_683A:
+                            resolved = login_decoder.resolve_build_presets(_LAST_LOGIN_7F79, _LAST_PRESETS_683A)
+                            emit(dict(type='build-presets', time=stamp, connectionId=self.connection_id, activeIndex=_LAST_PRESETS_683A.get('activeIndex', 0), presets=resolved))
                     continue
                 if opcode in (0x12346f18, 0x12346f69, 0x12346f6b) and self.server_to_client:
                     f = decoder.protobuf(body)

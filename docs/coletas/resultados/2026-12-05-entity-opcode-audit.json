@@ -1,0 +1,306 @@
+{
+  "capturedSeconds": 8.0,
+  "loopbackPort": 53730,
+  "frameKey": "0xb06c4a01",
+  "rawS2CPackets": 60,
+  "totalBytes": 11513,
+  "totalInnerFrames": 324,
+  "knownEntitiesSeen": 3,
+  "knownOpcodes": {
+    "0x12346e77": 32,
+    "0x12344a7c": 8,
+    "0x12344a7b": 8,
+    "0x12344a7d": 4
+  },
+  "unknownOpcodes": {
+    "0x12346f3e": {
+      "count": 240,
+      "minBytes": 41,
+      "maxBytes": 43,
+      "entityMatches": 0,
+      "entityFields": {},
+      "topStrings": {
+        "2.1=ze.H": 8,
+        "3.1=ze.H": 8,
+        "2.2=鞰G": 8,
+        "3.2=鞰G": 8
+      },
+      "topSchemas": [
+        {
+          "1": [
+            "int"
+          ],
+          "2": [
+            "msg"
+          ],
+          "3": [
+            "msg"
+          ],
+          "4": [
+            "int"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "bytes": 41,
+          "preview": {
+            "1": [
+              146140
+            ],
+            "2": [
+              "<15B:0dc6d71d48159ee3c9471d0820efc6>"
+            ],
+            "3": [
+              "<15B:0dc6d71d48159ee3c9471d0820efc6>"
+            ],
+            "4": [
+              13160
+            ]
+          }
+        },
+        {
+          "bytes": 41,
+          "preview": {
+            "1": [
+              147400
+            ],
+            "2": [
+              "<15B:0da23afe471568f4c1471d2f83fec6>"
+            ],
+            "3": [
+              "<15B:0da23afe471568f4c1471d2f83fec6>"
+            ],
+            "4": [
+              14980
+            ]
+          }
+        },
+        {
+          "bytes": 42,
+          "preview": {
+            "1": [
+              147938
+            ],
+            "2": [
+              "<15B:0d42ec014815060608481d04e0ecc6>"
+            ],
+            "3": [
+              "<15B:0d42ec014815060608481d04e0ecc6>"
+            ],
+            "4": [
+              35004
+            ]
+          }
+        }
+      ]
+    },
+    "0x12347a78": {
+      "count": 25,
+      "minBytes": 41,
+      "maxBytes": 43,
+      "entityMatches": 0,
+      "entityFields": {},
+      "topStrings": {
+        "2.1.1=UoQH": 1,
+        "2.1.1=Z:QH": 1,
+        "2.1.1=@vQH": 1,
+        "2.1.1=@}QH": 1
+      },
+      "topSchemas": [
+        {
+          "1": [
+            "int"
+          ],
+          "2": [
+            "msg"
+          ],
+          "3": [
+            "int"
+          ],
+          "6": [
+            "int"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "bytes": 43,
+          "preview": {
+            "1": [
+              24667088
+            ],
+            "2": [
+              "<31B:0a0f0dade3504815a17080c51dd56a1c>"
+            ],
+            "3": [
+              504
+            ],
+            "6": [
+              2
+            ]
+          }
+        },
+        {
+          "bytes": 41,
+          "preview": {
+            "1": [
+              24665316
+            ],
+            "2": [
+              "<29B:0a0f0de556514815de68a0c51d5f6a1b>"
+            ],
+            "3": [
+              504
+            ],
+            "6": [
+              2
+            ]
+          }
+        },
+        {
+          "bytes": 42,
+          "preview": {
+            "1": [
+              24665316
+            ],
+            "2": [
+              "<30B:0a0f0d556f514815eb0ca0c51d91651b>"
+            ],
+            "3": [
+              504
+            ],
+            "6": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    "0x12347a7b": {
+      "count": 4,
+      "minBytes": 29,
+      "maxBytes": 30,
+      "entityMatches": 0,
+      "entityFields": {},
+      "topStrings": {
+        "3.1.1=EkQH": 1
+      },
+      "topSchemas": [
+        {
+          "1": [
+            "int"
+          ],
+          "2": [
+            "int"
+          ],
+          "3": [
+            "msg"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "bytes": 30,
+          "preview": {
+            "1": [
+              24667088
+            ],
+            "2": [
+              4
+            ],
+            "3": [
+              "<21B:0a0f0d3cfa504815b44d74c51d06821c>"
+            ]
+          }
+        },
+        {
+          "bytes": 29,
+          "preview": {
+            "1": [
+              24665316
+            ],
+            "2": [
+              4
+            ],
+            "3": [
+              "<20B:0a0f0d6405524815b4a197c51ddf6f1b>"
+            ]
+          }
+        },
+        {
+          "bytes": 30,
+          "preview": {
+            "1": [
+              24667088
+            ],
+            "2": [
+              4
+            ],
+            "3": [
+              "<21B:0a0f0d4c845148156f7484c51de06b1c>"
+            ]
+          }
+        }
+      ]
+    },
+    "0x12344c79": {
+      "count": 2,
+      "minBytes": 8,
+      "maxBytes": 8,
+      "entityMatches": 0,
+      "entityFields": {},
+      "topStrings": {},
+      "topSchemas": [
+        {
+          "1": [
+            "int"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "bytes": 8,
+          "preview": {
+            "1": [
+              170333891305075
+            ]
+          }
+        },
+        {
+          "bytes": 8,
+          "preview": {
+            "1": [
+              170333921332174
+            ]
+          }
+        }
+      ]
+    },
+    "0x12347f73": {
+      "count": 1,
+      "minBytes": 10,
+      "maxBytes": 10,
+      "entityMatches": 0,
+      "entityFields": {},
+      "topStrings": {},
+      "topSchemas": [
+        {
+          "1": [
+            "int"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "bytes": 10,
+          "preview": {
+            "1": [
+              134409880735984281
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

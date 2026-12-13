@@ -997,7 +997,7 @@ ipcMain.handle('questlog:import-screenshot', (_event, payload: { imagePath: stri
     for (const base of [
       path.join(home, 'Documents', 'python'),
       path.join(home, 'Documents'),
-      path.join(home, 'OneDrive', 'Documentos', 'python'),
+      'C:\\projetos',
     ]) {
       const candidate = path.join(base, 'throne_and_liberty_agent', 'scraper', 'spec_screenshot_parser.py')
       if (fs.existsSync(candidate)) { parserPath = candidate; break }
@@ -1098,6 +1098,10 @@ function setupAutoUpdater(win: BrowserWindow): void {
   autoUpdater.on('update-downloaded', (info) => {
     clearStallTimer()
     win.webContents.send('update:downloaded', { version: info.version })
+    // Instalação automática: reinicia o app após 5s (aviso já exibido no renderer)
+    setTimeout(() => {
+      try { autoUpdater.quitAndInstall(true, true) } catch (err) { console.error('[updater] auto-install failed:', err) }
+    }, 5000)
   })
 
   autoUpdater.on('error', (err) => {

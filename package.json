@@ -1,6 +1,6 @@
 {
   "name": "tier2-command-lab",
-  "version": "1.0.11",
+  "version": "1.0.14",
   "description": "Tier2 Command Lab — Análise de builds e maximização de personagens por AgrMonteiro",
   "main": "dist-electron/main/index.js",
   "author": "Luis Monteiro",
@@ -57,9 +57,20 @@
         "to": "npcap-overlay",
         "filter": [
           "npcap-overlay-worker.py",
+          "login_account_decoder.py",
           "analisar-npcap-tl.py",
           "teste-npcap-tl.py",
           "overlay-foreground.py"
+        ]
+      },
+      {
+        "from": "src/data",
+        "to": "src/data",
+        "filter": [
+          "equipmentCatalog.json",
+          "characterStatReference.json",
+          "traitUidMap.json",
+          "overlayHealingEffects.json"
         ]
       },
       {
@@ -83,7 +94,7 @@
     "publish": {
       "provider": "github",
       "owner": "agrmonteiro",
-      "repo": "throne-liberty-obsidian"
+      "repo": "tier2-command-lab-releases"
     }
   }
 }

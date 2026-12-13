@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { Dashboard }    from './pages/Dashboard'
+import { Character }    from './pages/Character'
+import { BisOptimizer } from './pages/BisOptimizer'
 import { Calculator }   from './pages/Calculator'
 import { Comparator }   from './pages/Comparator'
 import { Sensitivity }  from './pages/Sensitivity'
@@ -10,10 +12,9 @@ import { Rotation }     from './pages/Rotation'
 import { Macro }        from './pages/Macro'
 import { CombatLab }    from './pages/CombatLab'
 import { Overlays } from './pages/Overlays'
+import { Entities } from './pages/Entities'
 import { Settings }     from './pages/Settings'
 import { PullRanking }  from './pages/PullRanking'
-import { SkillsDB }     from './pages/SkillsDB'
-import { MasteryTrees } from './pages/MasteryTrees'
 import { useBuilds }         from './store/useBuilds'
 import { useSettings, THEME_CLASS } from './store/useSettings'
 import { UpdateNotifier }    from './components/UpdateNotifier'
@@ -21,11 +22,12 @@ import { MigrationNotifier } from './components/MigrationNotifier'
 import { useAutoScale }      from './hooks/useAutoScale'
 import { useT }              from './i18n/useT'
 
-type Page = 'dashboard' | 'calculator' | 'comparator' | 'sensitivity' | 'builds' | 'logreader' | 'rotation' | 'macro' | 'combatlab' | 'overlays' | 'settings' | 'pullranking' | 'skillsdb' | 'masterytrees'
+type Page = 'dashboard' | 'character' | 'bisoptimizer' | 'calculator' | 'comparator' | 'sensitivity' | 'builds' | 'logreader' | 'rotation' | 'macro' | 'combatlab' | 'overlays' | 'entities' | 'settings' | 'pullranking'
 
 export default function App(): React.ReactElement {
   const [page, setPage]                     = useState<Page>('dashboard')
   const [buildImportRequest, setBuildImportRequest] = useState(0)
+  const [comparatorIntent, setComparatorIntent] = useState<{ mode: 'compare' | 'simulator'; baseBuildId?: string; nonce: number } | null>(null)
   const [splitLogReader, setSplitLogReader] = useState(false)
   const [scraperMissing, setScraperMissing] = useState(false)
   const { loadFromDisk }                    = useBuilds()
@@ -71,6 +73,8 @@ export default function App(): React.ReactElement {
 
   const PageComponent = {
     dashboard:    Dashboard,
+    character:    Character,
+    bisoptimizer: BisOptimizer,
     calculator:   Calculator,
     comparator:   Comparator,
     sensitivity:  Sensitivity,
@@ -80,10 +84,9 @@ export default function App(): React.ReactElement {
     macro:        Macro,
     combatlab:   CombatLab,
     overlays:    Overlays,
+    entities:    Entities,
     settings:     Settings,
     pullranking:  PullRanking,
-    skillsdb:     SkillsDB,
-    masterytrees: MasteryTrees,
   }[page]
 
   const t        = useT()
@@ -110,7 +113,7 @@ export default function App(): React.ReactElement {
         <UpdateNotifier />
         <MigrationNotifier />
         {scraperMissing && page !== 'settings' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.6rem 1.25rem', background: 'rgba(212,175,55,0.1)', borderBottom: '1px solid rgba(212,175,55,0.25)', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.6rem 1.25rem', background: 'rgba(212,175,55,0.1)', borderBottom: '1px solid rgba(212,175,55,0.25)', flexShrink: 0, position: 'relative', zIndex: 10000, WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
             <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--gold-l)' }}>
               {t('settings.scraper.bannerMessage')}
             </span>
@@ -136,8 +139,36 @@ export default function App(): React.ReactElement {
             </>
           ) : page === 'dashboard' ? (
             <Dashboard onNavigate={setPage} />
+          ) : page === 'character' ? (
+            <Character
+              onOpenBuilds={() => setPage('builds')}
+              onOpenBisOptimizer={() => setPage('bisoptimizer')}
+              onOpenComparator={(mode, baseBuildId) => {
+                setComparatorIntent({ mode, baseBuildId, nonce: Date.now() })
+                setPage('comparator')
+              }}
+            />
+          ) : page === 'bisoptimizer' ? (
+            <BisOptimizer
+              onOpenCharacter={() => setPage('character')}
+              onOpenBuilds={() => setPage('builds')}
+            />
           ) : page === 'builds' ? (
-            <Builds importRequest={buildImportRequest} />
+            <Builds
+              importRequest={buildImportRequest}
+              onOpenComparator={(mode, baseBuildId) => {
+                setComparatorIntent({ mode, baseBuildId, nonce: Date.now() })
+                setPage('comparator')
+              }}
+            />
+          ) : page === 'comparator' ? (
+            <Comparator
+              initialMode={comparatorIntent?.mode}
+              initialBaseBuildId={comparatorIntent?.baseBuildId}
+              intentNonce={comparatorIntent?.nonce}
+            />
+          ) : page === 'entities' ? (
+            <Entities onOpenBuildImport={() => { setPage('builds'); setBuildImportRequest(v => v + 1) }} />
           ) : (
             <PageComponent />
           )}

@@ -75,6 +75,73 @@ def interfaces(api):
     return result
 
 
+def _iphlpapi_tcp_established(pids):
+    """Lê conexões TCP IPv4 ESTABLISHED diretamente de iphlpapi.dll (GetExtendedTcpTable).
+
+    O Get-NetTCPConnection (WMI/CIM) pode reportar sockets redirecionados pelo ExitLag
+    v5.24+ como Closed mesmo enquanto estão ESTABLISHED e trafegando pacotes no loopback.
+    """
+    if not pids:
+        return []
+    import socket
+    AF_INET = 2
+    TCP_TABLE_OWNER_PID_ALL = 5
+    MIB_TCP_STATE_ESTAB = 5
+
+    class MIB_TCPROW_OWNER_PID(C.Structure):
+        _fields_ = [
+            ('dwState', C.c_uint32),
+            ('dwLocalAddr', C.c_uint32),
+            ('dwLocalPort', C.c_uint32),
+            ('dwRemoteAddr', C.c_uint32),
+            ('dwRemotePort', C.c_uint32),
+            ('dwOwningPid', C.c_uint32),
+        ]
+
+    iphlpapi = C.windll.iphlpapi
+    iphlpapi.GetExtendedTcpTable.argtypes = [C.c_void_p, C.POINTER(C.c_uint32), C.c_bool, C.c_uint32, C.c_uint32, C.c_uint32]
+    iphlpapi.GetExtendedTcpTable.restype = C.c_uint32
+
+    size = C.c_uint32(0)
+    iphlpapi.GetExtendedTcpTable(None, C.byref(size), False, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0)
+    if size.value <= 4:
+        return []
+    buf = C.create_string_buffer(size.value)
+    if iphlpapi.GetExtendedTcpTable(buf, C.byref(size), False, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0) != 0:
+        return []
+    count = C.c_uint32.from_buffer(buf, 0).value
+    pid_set = {int(p) for p in pids}
+    row_size = C.sizeof(MIB_TCPROW_OWNER_PID)
+    estab_loopback_peers = set()
+    tl_rows = []
+    for i in range(count):
+        offset = 4 + i * row_size
+        if offset + row_size > size.value:
+            break
+        row = MIB_TCPROW_OWNER_PID.from_buffer(buf, offset)
+        local_ip = socket.inet_ntoa(row.dwLocalAddr.to_bytes(4, 'little'))
+        remote_ip = socket.inet_ntoa(row.dwRemoteAddr.to_bytes(4, 'little'))
+        local_port = socket.ntohs(row.dwLocalPort & 0xffff)
+        remote_port = socket.ntohs(row.dwRemotePort & 0xffff)
+        if row.dwState == MIB_TCP_STATE_ESTAB and local_ip == '127.0.0.1' and remote_ip == '127.0.0.1':
+            estab_loopback_peers.add((local_port, remote_port))
+        if row.dwOwningPid in pid_set:
+            tl_rows.append((row.dwState, local_ip, local_port, remote_ip, remote_port))
+    rows = []
+    for st, local_ip, local_port, remote_ip, remote_port in tl_rows:
+        # No ExitLag v5.24+, o lado do TL em 127.0.0.1 pode aparecer como CLOSED (1)
+        # enquanto o par reverso no processo do ExitLag está ESTABLISHED (5) e trafegando.
+        peer_estab = (
+            local_ip == '127.0.0.1'
+            and remote_ip == '127.0.0.1'
+            and (remote_port, local_port) in estab_loopback_peers
+        )
+        if st != MIB_TCP_STATE_ESTAB and not peer_estab:
+            continue
+        rows.append(dict(LocalAddress=local_ip, LocalPort=local_port, RemoteAddress=remote_ip, RemotePort=remote_port))
+    return rows
+
+
 def endpoints():
     script = """
 $ErrorActionPreference='Stop'
@@ -87,7 +154,26 @@ $taskUdp=@(Get-NetUDPEndpoint | Where-Object { $_.OwningProcess -in $taskPids } 
                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     if r.returncode:
         raise RuntimeError(r.stderr.strip())
-    return json.loads(r.stdout)
+    data = json.loads(r.stdout)
+    pids = data.get('pids') or []
+    if isinstance(pids, int):
+        pids = [pids]
+        data['pids'] = pids
+    tcp = data.get('tcp') or []
+    if isinstance(tcp, dict):
+        tcp = [tcp]
+    try:
+        native = _iphlpapi_tcp_established(pids)
+    except Exception:
+        native = []
+    seen = {(e['LocalAddress'], int(e['LocalPort']), e['RemoteAddress'], int(e['RemotePort'])) for e in tcp}
+    for row in native:
+        key = (row['LocalAddress'], int(row['LocalPort']), row['RemoteAddress'], int(row['RemotePort']))
+        if key not in seen:
+            tcp.append(row)
+            seen.add(key)
+    data['tcp'] = tcp
+    return data
 
 
 def filter_expression(data):

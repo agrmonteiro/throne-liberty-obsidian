@@ -25,6 +25,17 @@ export class CharacterStatsLog {
     old.last = Math.max(old.last,time); this.buffers.set(connectionId,old)
     return true
   }
+  savedPlayerNames(): string[] {
+    return [...new Set(this.saved.map(row => row.playerName).filter(Boolean))]
+  }
+  latestPending(): { connectionId: string; sourceId: number } | null {
+    let best: { connectionId: string; last: number } | null = null
+    for (const [connectionId, row] of this.buffers) {
+      if (!Object.keys(row.values).length) continue
+      if (!best || row.last > best.last) best = { connectionId, last: row.last }
+    }
+    return best ? { connectionId: best.connectionId, sourceId: 1 } : null
+  }
   get(captureId: string, player: {sourceId: number; connectionId: string} | null, name: string): CharacterStatsResult {
     const buffer = player ? this.buffers.get(player.connectionId) : null
     const live: CharacterSnapshot | null = buffer && player ? { id:`${captureId}:${player.connectionId}`, captureId, connectionId:player.connectionId,

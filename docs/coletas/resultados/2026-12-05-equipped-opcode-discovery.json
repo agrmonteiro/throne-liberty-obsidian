@@ -1,0 +1,1307 @@
+{
+  "build": "26231302",
+  "seconds": 22.0,
+  "frameKey": "0xb06c4a01",
+  "framesDecoded": 2599,
+  "catalogSizes": {
+    "equipment": 1401,
+    "skill": 16556,
+    "mastery": 400
+  },
+  "matchesByOpcode": {
+    "0x12344a7d": {
+      "equipment": [],
+      "skill": [
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 945194195,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Raid"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 940593086,
+          "encoding": "zigzag",
+          "name": "Velocidade da Luz"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "16",
+          "uid": 940593086,
+          "encoding": "zigzag",
+          "name": "Velocidade da Luz"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 957832224,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_MagicPortal"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 940593086,
+          "encoding": "zigzag",
+          "name": "Velocidade da Luz"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "16",
+          "uid": 940593086,
+          "encoding": "zigzag",
+          "name": "Velocidade da Luz"
+        },
+        {
+          "path": "16",
+          "uid": 945099474,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_Start_MatchComplete"
+        },
+        {
+          "path": "16",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        }
+      ],
+      "mastery": [
+        {
+          "path": "13",
+          "uid": 10138,
+          "encoding": "zigzag",
+          "name": "Especialização em Resistência a Dano"
+        },
+        {
+          "path": "14",
+          "uid": 10141,
+          "encoding": "zigzag",
+          "name": "Especialização em Esquiva de Ataque Pesado"
+        },
+        {
+          "path": "13",
+          "uid": 10147,
+          "encoding": "zigzag",
+          "name": "Especialização em Acerto à Distância"
+        },
+        {
+          "path": "14",
+          "uid": 10150,
+          "encoding": "zigzag",
+          "name": "Especialização em Vida Máxima"
+        },
+        {
+          "path": "13",
+          "uid": 10268,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de Regeneração de Mana"
+        },
+        {
+          "path": "14",
+          "uid": 10271,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de Esquiva Corpo a Corpo"
+        },
+        {
+          "path": "13",
+          "uid": 10271,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de Esquiva Corpo a Corpo"
+        },
+        {
+          "path": "14",
+          "uid": 10274,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de CM"
+        }
+      ]
+    },
+    "0x12344a7b": {
+      "equipment": [],
+      "skill": [
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 945194195,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Raid"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 953373779,
+          "encoding": "zigzag",
+          "name": "Escudo da Unidade"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "12",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        }
+      ],
+      "mastery": [
+        {
+          "path": "10",
+          "uid": 10135,
+          "encoding": "zigzag",
+          "name": "Especialização em Ataque Pesado à Distância"
+        },
+        {
+          "path": "10",
+          "uid": 10138,
+          "encoding": "zigzag",
+          "name": "Especialização em Resistência a Dano"
+        },
+        {
+          "path": "10",
+          "uid": 10144,
+          "encoding": "zigzag",
+          "name": "Especialista em Dano Máximo"
+        },
+        {
+          "path": "10",
+          "uid": 10147,
+          "encoding": "zigzag",
+          "name": "Especialização em Acerto à Distância"
+        },
+        {
+          "path": "10",
+          "uid": 10153,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância Mágica"
+        },
+        {
+          "path": "10",
+          "uid": 10268,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de Regeneração de Mana"
+        },
+        {
+          "path": "10",
+          "uid": 10156,
+          "encoding": "zigzag",
+          "name": "Especialização em Acerto Crítico à Distância"
+        },
+        {
+          "path": "10",
+          "uid": 10159,
+          "encoding": "zigzag",
+          "name": "Bow_Hero_Defense_03"
+        },
+        {
+          "path": "10",
+          "uid": 10038,
+          "encoding": "raw",
+          "name": "Dagger_Hero_Util_02"
+        },
+        {
+          "path": "10",
+          "uid": 10040,
+          "encoding": "raw",
+          "name": "Dagger_Hero_Tactic_04"
+        },
+        {
+          "path": "10",
+          "uid": 10162,
+          "encoding": "zigzag",
+          "name": "Intensidade de Acerto Crítico à Distância"
+        },
+        {
+          "path": "10",
+          "uid": 10165,
+          "encoding": "zigzag",
+          "name": "Intensidade de Regeneração de Mana"
+        }
+      ]
+    },
+    "0x12346e77": {
+      "equipment": [],
+      "skill": [],
+      "mastery": [
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        },
+        {
+          "path": "1.98.6",
+          "uid": 10110,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância à Distância"
+        }
+      ]
+    },
+    "0x12344474": {
+      "equipment": [],
+      "skill": [
+        {
+          "path": "4",
+          "uid": 945194195,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Raid"
+        },
+        {
+          "path": "4",
+          "uid": 945507812,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_Start_Delay_5s"
+        },
+        {
+          "path": "4",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "4",
+          "uid": 957832224,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_MagicPortal"
+        },
+        {
+          "path": "4",
+          "uid": 945099474,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_Start_MatchComplete"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 945194195,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Raid"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 945507812,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_Start_Delay_5s"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 945099474,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_Start_MatchComplete"
+        },
+        {
+          "path": "4",
+          "uid": 945099474,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_Start_MatchComplete"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "4",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        }
+      ],
+      "mastery": []
+    },
+    "0x12344a7a": {
+      "equipment": [],
+      "skill": [
+        {
+          "path": "6",
+          "uid": 945194195,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Raid"
+        },
+        {
+          "path": "6",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "6",
+          "uid": 957832224,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_MagicPortal"
+        },
+        {
+          "path": "6",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "6",
+          "uid": 945194195,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Raid"
+        },
+        {
+          "path": "6",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "6",
+          "uid": 945179260,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_DungeonOut"
+        },
+        {
+          "path": "6",
+          "uid": 943610581,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End_Died"
+        }
+      ],
+      "mastery": []
+    },
+    "0x12344a7c": {
+      "equipment": [],
+      "skill": [],
+      "mastery": [
+        {
+          "path": "5",
+          "uid": 10132,
+          "encoding": "zigzag",
+          "name": "Especialização em Acerto à Distância"
+        },
+        {
+          "path": "5",
+          "uid": 10135,
+          "encoding": "zigzag",
+          "name": "Especialização em Ataque Pesado à Distância"
+        },
+        {
+          "path": "5",
+          "uid": 10141,
+          "encoding": "zigzag",
+          "name": "Especialização em Esquiva de Ataque Pesado"
+        },
+        {
+          "path": "5",
+          "uid": 10144,
+          "encoding": "zigzag",
+          "name": "Especialista em Dano Máximo"
+        },
+        {
+          "path": "5",
+          "uid": 10150,
+          "encoding": "zigzag",
+          "name": "Especialização em Vida Máxima"
+        },
+        {
+          "path": "5",
+          "uid": 10014,
+          "encoding": "raw",
+          "name": "Intensidade do Acerto Crítico Corpo a Corpo"
+        },
+        {
+          "path": "3",
+          "uid": 10291,
+          "encoding": "zigzag",
+          "name": "Intensidade de CM"
+        },
+        {
+          "path": "5",
+          "uid": 10153,
+          "encoding": "zigzag",
+          "name": "Especialização em Tolerância Mágica"
+        },
+        {
+          "path": "5",
+          "uid": 10010,
+          "encoding": "raw",
+          "name": "Aumento Inferior de Silêncio"
+        },
+        {
+          "path": "5",
+          "uid": 10156,
+          "encoding": "zigzag",
+          "name": "Especialização em Acerto Crítico à Distância"
+        },
+        {
+          "path": "5",
+          "uid": 10159,
+          "encoding": "zigzag",
+          "name": "Bow_Hero_Defense_03"
+        },
+        {
+          "path": "5",
+          "uid": 10162,
+          "encoding": "zigzag",
+          "name": "Intensidade de Acerto Crítico à Distância"
+        }
+      ]
+    },
+    "0x12346f79": {
+      "equipment": [
+        {
+          "path": "21.2",
+          "uid": 1748237293,
+          "encoding": "zigzag",
+          "name": "Domínio de Cremação de Tevent (weapon)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1773040410,
+          "encoding": "zigzag",
+          "name": "Elmo da Ilusão de Nove Vidas (head)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1761638528,
+          "encoding": "zigzag",
+          "name": "Sopro do Céu Sempiterno (cloak)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1741582263,
+          "encoding": "zigzag",
+          "name": "Arrependimento de Calanthia (chest)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1773040987,
+          "encoding": "zigzag",
+          "name": "Caneleiras do Anátema de Nove Vidas (legs)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1773040827,
+          "encoding": "zigzag",
+          "name": "Luvas da Profecia de Nove Vidas (hands)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1773041156,
+          "encoding": "zigzag",
+          "name": "Botas do Deleite de Nove Vidas (feet)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1745381467,
+          "encoding": "zigzag",
+          "name": "Brincos de Astralite Corrompida (earring)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1769664949,
+          "encoding": "zigzag",
+          "name": "Colar do Amanhecer (necklace)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1753159284,
+          "encoding": "zigzag",
+          "name": "Bracelete da Brisa Infinita (bracelet)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1761629008,
+          "encoding": "zigzag",
+          "name": "Anel da Luxúria Esquecida (ring)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1753159275,
+          "encoding": "zigzag",
+          "name": "Anel da Agonia Brutal (ring)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1761629004,
+          "encoding": "zigzag",
+          "name": "Cinturão de Mana Explosivo (belt)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1769664494,
+          "encoding": "zigzag",
+          "name": "Cajado de Daigon Ascendido (weapon)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1773038798,
+          "encoding": "zigzag",
+          "name": "Orbe Quebra-Almas do Olho do Caos (weapon)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1786324713,
+          "encoding": "zigzag",
+          "name": "Adorno de Cabeça do Santuário Azul (head)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1761638528,
+          "encoding": "zigzag",
+          "name": "Sopro do Céu Sempiterno (cloak)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1769664742,
+          "encoding": "zigzag",
+          "name": "Armadura das Asas do Repressor (chest)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1769664854,
+          "encoding": "zigzag",
+          "name": "Caneleiras das Asas do Repressor (legs)"
+        },
+        {
+          "path": "21.2",
+          "uid": 1786324715,
+          "encoding": "zigzag",
+          "name": "Luvas do Santuário Azul (hands)"
+        }
+      ],
+      "skill": [
+        {
+          "path": "15.10",
+          "uid": 944781811,
+          "encoding": "zigzag",
+          "name": "Bênção da Guilda: Maestria de Armas"
+        },
+        {
+          "path": "15.10",
+          "uid": 947690206,
+          "encoding": "zigzag",
+          "name": "Bênção da Guilda: Solaris"
+        },
+        {
+          "path": "15.10",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "15.10",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "15.10",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "15.10",
+          "uid": 967596694,
+          "encoding": "zigzag",
+          "name": "Apostasia Sombria"
+        },
+        {
+          "path": "15.10",
+          "uid": 968054914,
+          "encoding": "zigzag",
+          "name": "Rajada de Esferas de Mana"
+        },
+        {
+          "path": "15.10",
+          "uid": 953386510,
+          "encoding": "zigzag",
+          "name": "Ressonância da Nebulosa"
+        },
+        {
+          "path": "15.10",
+          "uid": 953648933,
+          "encoding": "zigzag",
+          "name": "Eco de Nébula"
+        },
+        {
+          "path": "15.10",
+          "uid": 962927931,
+          "encoding": "zigzag",
+          "name": "Devoção e Vazio"
+        },
+        {
+          "path": "29.1",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "15.10",
+          "uid": 948828995,
+          "encoding": "zigzag",
+          "name": "Condensação de Raios"
+        },
+        {
+          "path": "15.10",
+          "uid": 948959933,
+          "encoding": "zigzag",
+          "name": "Sombra do Trovão"
+        },
+        {
+          "path": "15.10",
+          "uid": 968054914,
+          "encoding": "zigzag",
+          "name": "Rajada de Esferas de Mana"
+        },
+        {
+          "path": "15.10",
+          "uid": 946443589,
+          "encoding": "zigzag",
+          "name": "Sopa de Caranguejo e Tubarão"
+        },
+        {
+          "path": "15.10",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "15.10",
+          "uid": 943646367,
+          "encoding": "zigzag",
+          "name": "Skill_PC_Common_Warp_End"
+        },
+        {
+          "path": "15.10",
+          "uid": 940707818,
+          "encoding": "zigzag",
+          "name": "Golpe Distante"
+        },
+        {
+          "path": "15.10",
+          "uid": 941226129,
+          "encoding": "zigzag",
+          "name": "Execução Ágil"
+        },
+        {
+          "path": "15.10",
+          "uid": 940615860,
+          "encoding": "zigzag",
+          "name": "Abalo Terrestre"
+        }
+      ],
+      "mastery": [
+        {
+          "path": "27.2.1",
+          "uid": 10177,
+          "encoding": "zigzag",
+          "name": "Intensidade de Regeneração de Vigor"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10066,
+          "encoding": "zigzag",
+          "name": "Intensidade de Velocidade de Ataque"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10010,
+          "encoding": "zigzag",
+          "name": "Aumento Inferior de Silêncio"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10082,
+          "encoding": "zigzag",
+          "name": "Intensidade do Acerto Crítico Corpo a Corpo"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10050,
+          "encoding": "zigzag",
+          "name": "Aumento Inferior de Colisão"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10034,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de Resistência a CM"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10066,
+          "encoding": "zigzag",
+          "name": "Intensidade de Velocidade de Ataque"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10010,
+          "encoding": "zigzag",
+          "name": "Aumento Inferior de Silêncio"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10082,
+          "encoding": "zigzag",
+          "name": "Intensidade do Acerto Crítico Corpo a Corpo"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10050,
+          "encoding": "zigzag",
+          "name": "Aumento Inferior de Colisão"
+        },
+        {
+          "path": "27.2.1",
+          "uid": 10034,
+          "encoding": "zigzag",
+          "name": "Aumento Superior de Resistência a CM"
+        }
+      ]
+    },
+    "0x12344a70": {
+      "equipment": [],
+      "skill": [
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        },
+        {
+          "path": "10",
+          "uid": 964784794,
+          "encoding": "zigzag",
+          "name": "Torcida de Amitoi"
+        }
+      ],
+      "mastery": []
+    },
+    "0x12346f6d": {
+      "equipment": [
+        {
+          "path": "2.11.1.2",
+          "uid": 1773038533,
+          "encoding": "zigzag",
+          "name": "Arco Abissal do Olho do Caos (weapon)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769664610,
+          "encoding": "zigzag",
+          "name": "Manoplas Impetuosas do Rugido Ártico (weapon)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1786324708,
+          "encoding": "zigzag",
+          "name": "Máscara da Determinação Ancestral (head)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1761638528,
+          "encoding": "zigzag",
+          "name": "Sopro do Céu Sempiterno (cloak)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1786324709,
+          "encoding": "zigzag",
+          "name": "Armadura da Determinação Ancestral (chest)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1786324711,
+          "encoding": "zigzag",
+          "name": "Calça da Determinação Ancestral (legs)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1741582264,
+          "encoding": "zigzag",
+          "name": "Toque de Calanthia (hands)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1786324712,
+          "encoding": "zigzag",
+          "name": "Botas da Determinação Ancestral (feet)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1745381467,
+          "encoding": "zigzag",
+          "name": "Brincos de Astralite Corrompida (earring)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1786324718,
+          "encoding": "zigzag",
+          "name": "Colar da Chave da Noite Vermelha (necklace)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769664981,
+          "encoding": "zigzag",
+          "name": "Algemas Rúnicas da Dinastia Perdida (bracelet)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769665063,
+          "encoding": "zigzag",
+          "name": "Anel do Amanhecer (ring)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1761629011,
+          "encoding": "zigzag",
+          "name": "Anel do Emblema Ascendente (ring)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1775631086,
+          "encoding": "zigzag",
+          "name": "Cinto da Honra do Gigante Caído (belt)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769664522,
+          "encoding": "zigzag",
+          "name": "Varinha de Deckman Ascendido (weapon)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1773038533,
+          "encoding": "zigzag",
+          "name": "Arco Abissal do Olho do Caos (weapon)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769664662,
+          "encoding": "zigzag",
+          "name": "Chapéu do Executor de Estigmas (head)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1761638528,
+          "encoding": "zigzag",
+          "name": "Sopro do Céu Sempiterno (cloak)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769664741,
+          "encoding": "zigzag",
+          "name": "Armadura do Executor de Estigmas (chest)"
+        },
+        {
+          "path": "2.11.1.2",
+          "uid": 1769664853,
+          "encoding": "zigzag",
+          "name": "Calça do Executor de Estigmas (legs)"
+        }
+      ],
+      "skill": [],
+      "mastery": []
+    },
+    "0x12346f52": {
+      "equipment": [],
+      "skill": [],
+      "mastery": [
+        {
+          "path": "2.1",
+          "uid": 10186,
+          "encoding": "raw",
+          "name": "Intensidade de Ampliação de Dano de Habilidade"
+        },
+        {
+          "path": "2.1",
+          "uid": 10186,
+          "encoding": "raw",
+          "name": "Intensidade de Ampliação de Dano de Habilidade"
+        }
+      ]
+    },
+    "0x12347a78": {
+      "equipment": [],
+      "skill": [],
+      "mastery": [
+        {
+          "path": "2.3",
+          "uid": 10018,
+          "encoding": "raw",
+          "name": "Especialização em Velocidade de Recarga"
+        },
+        {
+          "path": "2.3",
+          "uid": 10328,
+          "encoding": "zigzag",
+          "name": "Concentração em Vida do Escudo"
+        }
+      ]
+    }
+  }
+}

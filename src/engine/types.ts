@@ -27,7 +27,15 @@ export interface BuildStats {
   // Target
   targetDefense:        number
   targetEvasion:        number
-  targetEndurance:      number  // subtrai do crit/heavy stat antes do DR
+  targetEndurance:      number  // subtrai do crit stat antes do DR (se > crit, gera Glancing Hit)
+  // Engine v2 (campos opcionais retrocompatíveis)
+  hitChance?:             number  // Acerto (Melee/Ranged/Magic Hit) contra targetEvasion
+  targetHeavyEvasion?:    number  // Evasão de Ataque Pesado do alvo (subtrai de heavyAttackChance)
+  targetSkillDmgResist?:  number  // Resistência a Dano de Habilidade do alvo (subtrai de skillDmgBoost)
+  targetDamageReduction?: number  // Redução de Dano plana do alvo (subtrai de bonusDmg por hit)
+  hitsPerCast?:           number  // Nº médio de hits por cast (multi-hit escala bonusDmg; padrão 1)
+  offHandChancePct?:      number  // Chance de ataque de mão secundária % (ex.: Eclipse +12%, Adaga/Besta)
+  offHandDmgRatio?:       number  // Razão de dano da mão secundária sobre a principal (padrão 0.60)
 }
 
 export const DEFAULT_STATS: BuildStats = {
@@ -57,6 +65,63 @@ export const DEFAULT_STATS: BuildStats = {
 
 // ─── Stored build model ───────────────────────────────────────────────────────
 
+export interface BuildSkillCores {
+  weapon?: string
+  armor?: string
+  accessory?: string
+}
+
+export type ExtraSlotStatKey =
+  | keyof BuildStats
+  | 'attrSTR'
+  | 'attrDEX'
+  | 'attrWIS'
+  | 'attrPER'
+  | 'attrCON'
+  | 'meleeHit'
+  | 'rangedHit'
+  | 'magicHit'
+  | 'staminaRegen'
+  | 'buffDurationPct'
+  | 'debuffDurationPct'
+  | 'attackRangePct'
+  | 'maxHealth'
+  | 'manaMax'
+  | 'manaRegen'
+  | 'manaCostEfficiency'
+  | 'healReceivedPct'
+  | 'damageReduction'
+  | 'skillDamageResist'
+  | 'allEvasion'
+  | 'meleeEvasion'
+  | 'rangedEvasion'
+  | 'magicEvasion'
+  | 'allEndurance'
+  | 'meleeEndurance'
+  | 'rangedEndurance'
+  | 'magicEndurance'
+  | 'heavyEvasion'
+  | 'meleeDef'
+  | 'rangedDef'
+  | 'magicDef'
+  | 'frontEvasion'
+  | 'frontEndurance'
+  | 'frontHeavyEvasion'
+  | 'frontDamageReduction'
+  | 'sideEvasion'
+  | 'sideEndurance'
+  | 'sideHeavyEvasion'
+  | 'sideDamageReduction'
+  | 'rearEvasion'
+  | 'rearEndurance'
+  | 'rearHeavyEvasion'
+  | 'rearDamageReduction'
+
+export interface SlotExtraStat {
+  stat: ExtraSlotStatKey
+  value: number
+}
+
 export interface Build {
   characterSnapshot?: import('./characterStats').CharacterSnapshot
   /** Família ofensiva escolhida ao importar a ficha; reutilizada pela calculadora. */
@@ -77,7 +142,231 @@ export interface Build {
   specialization?: Array<{ id: string; lvl: number }>
   weaponMain?:     string   // ex: "staff" (lowercase, formato Questlog) — distinto de RotationCharacter.weaponMainType
   weaponOff?:      string   // ex: "wand" (lowercase, formato Questlog) — distinto de RotationCharacter.weaponOffType
+  /** UIDs permanentes dos equipamentos equipados por slot (salvos na build para o Planejador de Upgrades). */
+  equippedSlots?:  Record<string, number>
+  /** Núcleos de Habilidade (Skill Cores) equipados nos 3 slots Heroicos: Arma, Armadura e Acessório. */
+  skillCores?:     BuildSkillCores
+  /** Status variáveis (ex.: 2 linhas aleatórias de peças Heroicas ou traits simulados) por slot. */
+  slotExtraStats?: Record<string, SlotExtraStat[]>
+  /** ID do personagem ao qual esta build pertence (ex.: AgrMonteiro). */
+  characterId?:   string
 }
+
+export interface OwnedEquipmentMeta {
+  uid: number
+  /** Status variáveis configurados 1 única vez nesta peça do personagem (2 em Arma Heroica, 3 em Armadura/Acessório). */
+  extraStats?: SlotExtraStat[]
+  /** Características (Traits) oficiais selecionadas (até 3 normais — IDs de TLItemTraits). */
+  traits?: string[]
+  /** 4ª Característica Heroica exclusiva (ID de TLItemTraits). */
+  uniqueTrait?: string
+  /** Núcleo de Habilidade (legado; núcleos agora são definidos por build). */
+  skillCoreId?: string
+  /** Notas livres (Ressonância / Runas). */
+  notes?: string
+  /** Origem da peça ('overlay' | 'manual' | 'build'). */
+  source?: 'overlay' | 'manual' | 'build'
+  addedAt?: string
+}
+
+export interface CharacterBaseOffensive {
+  minWeaponDmg: number
+  maxWeaponDmg: number
+  critHitChance: number
+  bossCritChance: number
+  critDmgPct: number
+  heavyAttackChance: number
+  bossHeavyChance: number
+  heavyAttackDmgComp: number
+  skillDmgBoost: number
+  bonusDmg: number
+  speciesDmgBoost: number
+  attackSpeedPct: number
+  cdrPct: number
+}
+
+export interface CharacterBaseDefensive {
+  maxHealth: number
+  damageReduction: number
+  skillDamageResist: number
+  meleeEvasion: number
+  rangedEvasion: number
+  magicEvasion: number
+  meleeEndurance: number
+  rangedEndurance: number
+  magicEndurance: number
+  heavyEvasion: number
+}
+
+/**
+ * Camada 0 — Base Zerada do Personagem (independente de build).
+ * Representa o personagem sem equipamentos, maestrias, artefatos, runas, habilidades ou núcleos:
+ * base de nível 60 (10 em cada atributo) + bônus permanentes da conta/personagem
+ * (Caminho Estelar, Coleções/Litografias, Amitoi, Títulos, Guardião, Passivas de Guilda).
+ */
+export interface CharacterBaseLayer {
+  attrs: Record<'STR' | 'DEX' | 'WIS' | 'PER' | 'CON', number>
+  offensive: CharacterBaseOffensive
+  defensive: CharacterBaseDefensive
+  source?: 'manual' | 'snapshot'
+  capturedAt?: string
+  notes?: string
+}
+
+export type CharacterLayerKey =
+  | 'base'
+  | 'masteries'
+  | 'artifacts'
+  | 'runes'
+  | 'skillsPassives'
+  | 'skillCores'
+  | 'equipment'
+
+export interface MasteryWeaponProfile {
+  weaponName: string
+  /** Chave canônica no masteryCatalog.json (ex.: 'Gauntlet', 'Dagger') */
+  weaponKey?: string
+  masteryLevel?: number
+  /** Pontos investidos por nó oficial na árvore circular: nodeNumber -> nível (0..10) */
+  nodeLevels?: Record<number, number>
+  /** Mapa exato de Efeitos Aplicados (calculado da árvore oficial + ajustes/OCR) */
+  appliedEffects: Record<string, number>
+  /** Passivas / Nós especiais ativos (ex.: "Forma Impiedosa", "Frenesi Sanguinário") */
+  specialNodes: string[]
+}
+
+/**
+ * Camada 1 — Preset de Maestrias (Arma 1 + Arma 2 + Maestria Geral).
+ * Pode ser montado via Leitor de Print (OCR) ou edição manual e reutilizado em qualquer build.
+ */
+export interface CharacterMasteryPreset {
+  id: string
+  name: string
+  generalMasteryLevel?: number
+  /** IDs das até 4 Habilidades de Maestria Geral Unificada (ex.: 30007 = Potencial) */
+  unifiedNodes?: number[]
+  weapons: MasteryWeaponProfile[]
+  /** Totais mapeados para o motor de cálculo (ofensivos, defensivos e atributos) */
+  attrs: Record<'STR' | 'DEX' | 'WIS' | 'PER' | 'CON', number>
+  offensive: CharacterBaseOffensive
+  defensive: CharacterBaseDefensive
+  updatedAt: string
+  notes?: string
+}
+
+/**
+ * Camada 2 — Preset de Artefatos (6 slots + Bônus de Conjunto 2p/4p/6p + Habilidades Pedrasol/Pedralua).
+ */
+export interface CharacterArtifactPreset {
+  id: string
+  name: string
+  /** Nome do conjunto ativo (ex.: "Arauto do Caos (6/6)") */
+  setName?: string
+  /** Status somados dos 6 artefatos (Setor A da tela de Artefato) */
+  artifactStats: Record<string, number>
+  /** Bônus de conjunto ativos (Setor B: 2p / 4p / 6p) */
+  setBonuses: Record<string, number>
+  /** Habilidades passivas/ativas da Pedrasol e Pedralua */
+  stoneSkills: string[]
+  /** Totais consolidados (artifactStats + setBonuses) mapeados para o motor de camadas */
+  attrs: Record<'STR' | 'DEX' | 'WIS' | 'PER' | 'CON', number>
+  offensive: CharacterBaseOffensive
+  defensive: CharacterBaseDefensive
+  updatedAt: string
+  notes?: string
+}
+
+export type RuneColor = 'Attack' | 'Defense' | 'Assist'
+
+export interface RuneSocketEntry {
+  color: RuneColor
+  /** Símbolo oficial da runa (ex.: 'kMeleeCriticalAttack', 'kBossMeleeDoubleAttack') */
+  statSymbol: string
+  /** Nível da runa (ex.: 60, 80, 90, 100) */
+  level: number
+  /** ID de instância 64-bit observado via rede (opcional) */
+  instanceId?: string
+}
+
+/**
+ * Camada 3 — Preset de Runas & Sinergias (14 slots × 3 sockets + sinergia oficial automática por slot).
+ */
+export interface CharacterRunePreset {
+  id: string
+  name: string
+  /** Mapa slotKey (weaponMain..belt) -> até 3 sockets de runa */
+  slots: Record<string, RuneSocketEntry[]>
+  attrs: Record<'STR' | 'DEX' | 'WIS' | 'PER' | 'CON', number>
+  offensive: CharacterBaseOffensive
+  defensive: CharacterBaseDefensive
+  updatedAt: string
+  notes?: string
+}
+
+export interface CharacterSkillCoreSet {
+  id: number
+  name: string
+  weaponCoreUid?: number | null
+  armorCoreUid?: number | null
+  accessoryCoreUid?: number | null
+}
+
+/**
+ * Perfil de Configurações de Combate (espelho da tela "Configurações de Combate" do jogo).
+ * Agrupa: Conjunto de Equipamento + Artefatos + Runas (mesmo agrupamento 0x1234683a),
+ * Conjunto de Núcleos de Habilidade (0x12347f79) e Conjunto de Maestria de Armas (0x12341e6b).
+ */
+export interface CharacterCombatProfile {
+  id: string
+  name: string
+  /** ID da Build (Conjunto de Equipamento + Atributos do 0x1234683a) */
+  buildId?: string
+  /** ID do Preset de Artefatos (Camada 2, acoplado ao Conjunto de Equipamento) */
+  artifactPresetId?: string
+  /** ID do Preset de Runas (Camada 3, acoplado ao Conjunto de Equipamento) */
+  runePresetId?: string
+  /** ID do Preset de Maestria de Armas (Camada 1, 0x12341e6b) */
+  masteryPresetId?: string
+  /** ID do Conjunto de Núcleos de Habilidade do jogo (0x12347f79 f181) */
+  skillCoreSetId?: number
+  /** Núcleos ativos selecionados (Arma / Armadura / Acessório) */
+  skillCores?: BuildSkillCores
+  notes?: string
+  updatedAt: string
+}
+
+export interface CharacterProfile {
+  id: string
+  name: string
+  server?: string
+  notes?: string
+  createdAt: string
+  updatedAt: string
+  /** Camada 0 — Base fixa do personagem (zerado de build: Caminho Estelar, Coleções, Títulos, Amitoi, etc.). */
+  baseLayer?: CharacterBaseLayer
+  /** Camada 1 — Presets de Maestria salvos para este personagem (ex.: "Predador · Manoplas + Adagas"). */
+  masteryPresets?: CharacterMasteryPreset[]
+  /** ID do preset de Maestria ativo no personagem */
+  activeMasteryPresetId?: string
+  /** Camada 2 — Presets de Artefatos salvos para este personagem (6 slots + conjunto). */
+  artifactPresets?: CharacterArtifactPreset[]
+  /** ID do preset de Artefatos ativo no personagem */
+  activeArtifactPresetId?: string
+  /** Camada 3 — Presets de Runas & Sinergias salvos para este personagem (14 slots × 3 runas + sinergias). */
+  runePresets?: CharacterRunePreset[]
+  /** ID do preset de Runas ativo no personagem */
+  activeRunePresetId?: string
+  /** Conjuntos de Núcleos de Habilidade capturados do jogo (0x12347f79 f181). */
+  skillCoreSets?: CharacterSkillCoreSet[]
+  /** Perfis de Configurações de Combate (árvore completa igual ao jogo). */
+  combatProfiles?: CharacterCombatProfile[]
+  /** ID do Perfil de Combate ativo */
+  activeCombatProfileId?: string
+  /** Arsenal do personagem (Bolsa + Armazém + Equipados), indexado por UID permanente do catálogo. */
+  ownedEquipment: Record<number, OwnedEquipmentMeta>
+}
+
+export type CharacterMap = Record<string, CharacterProfile>
 
 export type BuildMap = Record<string, Build>
 

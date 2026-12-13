@@ -66,3 +66,9 @@ tools/unreal/ArchiveProbe/obj/
 # Duplicatas obsoletas na raiz (fonte real em src/)
 /App.tsx
 /Dashboard.tsx
+
+# Python bytecode e arquivos temporários de diagnóstico
+__pycache__/
+*.pyc
+.playwright-cli/
+/processes2.txt

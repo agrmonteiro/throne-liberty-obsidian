@@ -8,7 +8,7 @@ máquina ou retomar uma conversa sem o contexto anterior.
 - Remoto: `https://github.com/agrmonteiro/throne-liberty-obsidian.git`.
 - Branch de trabalho observada: `feat/onboarding-usabilidade`.
 - Checkout usado nesta rodada: `C:\projetos\throne_and_liberty_node`.
-- A pasta original do chat, `C:\Users\admin\OneDrive\Documentos\python`, não
+- A pasta original do chat, `C:\projetos`, não
   é a raiz deste app. Verifique `git rev-parse --show-toplevel` antes de editar.
 - Os caminhos absolutos deste documento são referências da máquina atual;
   scripts devem resolver arquivos a partir da raiz ou de sua própria pasta.

@@ -749,8 +749,56 @@ export function resolveOverlayNames(state: OverlayState, names: Record<string, s
       done: { ...healing.done, skills: resolveSkillRows(healing.done.skills, names, icons) },
       received: { ...healing.received, skills: resolveSkillRows(healing.received.skills, names, icons) } } } : {}) } }
 }
+export interface OwnedEquipmentSnapshot {
+  updatedAt: string | null
+  opcodesSeen: Record<string, number>
+  itemUids: number[]
+}
+
+export interface CapturedMasteryPresetRaw {
+  id: number
+  name: string
+  /** weaponId (1..10) -> { nodeNumber -> level (1..10) } */
+  weapons: Record<string, Record<string, number>>
+  /** 4 habilidades de Maestria Geral Unificada (ex.: 30007 = Potencial: +1 em todos os 5 atributos) */
+  unifiedNodes?: number[]
+}
+
+export interface CapturedBuildPresetRaw {
+  index: number
+  name: string
+  attrPoints?: Record<'STR' | 'DEX' | 'WIS' | 'PER' | 'CON', number>
+  equippedSlots?: Record<string, number>
+  artifactSlots?: Record<string, number>
+  runeSlots?: Record<string, Array<{ color: 'Attack' | 'Defense' | 'Assist'; statSymbol: string; level: number; instanceId?: string | null }>>
+  runeSocketsCount?: number
+}
+
+export interface CapturedItemDetailRaw {
+  uid: number
+  itemLevel?: number | null
+  traits: string[]
+  uniqueTrait?: string | null
+  extraStatSymbols: string[]
+}
+
+export interface CapturedCharacterPresetsSnapshot {
+  updatedAt: string | null
+  playerName?: string
+  /** Nome do personagem local identificado ao vivo (fallback quando o pacote de login não foi capturado). */
+  liveName?: string
+  masteryPresets: CapturedMasteryPresetRaw[]
+  buildPresets: CapturedBuildPresetRaw[]
+  itemDetails?: Record<string, CapturedItemDetailRaw>
+  skillSets?: Array<{ id: number; name: string }>
+  skillCoreSets?: Array<{ id: number; name: string; weaponCoreUid?: number | null; armorCoreUid?: number | null; accessoryCoreUid?: number | null }>
+}
+
 export interface OverlayAPI {
   characterStats: () => Promise<import('./characterStats').CharacterStatsResult>
+  entities: () => Promise<import('./entityStore').EntitiesSnapshot>
+  ownedEquipment: () => Promise<OwnedEquipmentSnapshot>
+  characterPresets: () => Promise<CapturedCharacterPresetsSnapshot>
   openBuildImport: () => Promise<void>
   onBuildImport: (callback: () => void) => () => void
   buffs: () => Promise<import('./overlayBuffs').BuffResult>

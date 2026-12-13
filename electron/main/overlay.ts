@@ -23,6 +23,7 @@ import { OverlaySegments } from '../../src/engine/overlaySegments'
 import { classifyEncounterTargets } from '../../src/engine/overlayEncounterClassification'
 import { GroupHealingMeter } from '../../src/engine/groupHealingMeter'
 import { GroupReceivedMeter } from '../../src/engine/groupReceivedMeter'
+import { EntityStore } from '../../src/engine/entityStore'
 import { OverlaySourceRegistry } from '../../src/engine/overlaySourceRegistry'
 import { groupCombatSegments, type OverlayCombatEncounter } from '../../src/engine/overlayCombatEncounters'
 
@@ -68,6 +69,7 @@ export function registerOverlay(owner: BrowserWindow): void {
   const buffs = new OverlayBuffTracker()
   const buffContributions = new OverlayBuffContribution()
   const characterStats = new CharacterStatsLog(path.join(app.getPath('userData'), 'data', 'character-snapshots.json'))
+  const entityStore = new EntityStore()
   const buffLog = new OverlayBuffLog(path.join(app.getPath('userData'), 'logs', 'dps-meter', 'buffs'))
   const buffEffects = buffReference.effects as Record<string, { kind: BuffKind; names: string[] }>
   let encounterId = randomUUID()
@@ -115,6 +117,97 @@ export function registerOverlay(owner: BrowserWindow): void {
   let statusProfileTimer: ReturnType<typeof setTimeout> | undefined
   let soloDamageProbeTimer: ReturnType<typeof setTimeout> | undefined
   let soloDamageProbe: { connectionId: string; firstAt: number; lastAt: number; sources: Map<number, number> } | null = null
+  const ownedEquipFile = path.join(path.dirname(file), 'owned-equipment.json')
+  const presetsFile = path.join(path.dirname(file), 'character-presets.json')
+  let capturedPlayerName: string | null = null
+  let capturedMasteryPresets: unknown[] = []
+  let capturedBuildPresets: unknown[] = []
+  let capturedItemDetails: Record<string, unknown> = {}
+  let capturedSkillCoreSets: unknown[] = []
+  let capturedPresetsUpdatedAt: string | null = null
+  try {
+    if (fs.existsSync(presetsFile)) {
+      const parsed = JSON.parse(fs.readFileSync(presetsFile, 'utf8'))
+      if (typeof parsed?.playerName === 'string' && parsed.playerName.trim()) capturedPlayerName = parsed.playerName.trim()
+      if (Array.isArray(parsed?.masteryPresets)) capturedMasteryPresets = parsed.masteryPresets
+      if (Array.isArray(parsed?.buildPresets)) capturedBuildPresets = parsed.buildPresets
+      if (parsed?.itemDetails && typeof parsed.itemDetails === 'object') capturedItemDetails = parsed.itemDetails
+      if (Array.isArray(parsed?.skillCoreSets)) capturedSkillCoreSets = parsed.skillCoreSets
+      if (typeof parsed?.updatedAt === 'string') capturedPresetsUpdatedAt = parsed.updatedAt
+    }
+  } catch { /* ignora arquivo ausente ou corrompido */ }
+  function saveCapturedPresets(): void {
+    capturedPresetsUpdatedAt = new Date().toISOString()
+    try {
+      fs.mkdirSync(path.dirname(presetsFile), { recursive: true })
+      fs.writeFileSync(
+        presetsFile,
+        JSON.stringify(
+          {
+            schemaVersion: 1,
+            updatedAt: capturedPresetsUpdatedAt,
+            playerName: capturedPlayerName,
+            masteryPresets: capturedMasteryPresets,
+            buildPresets: capturedBuildPresets,
+            itemDetails: capturedItemDetails,
+            skillCoreSets: capturedSkillCoreSets,
+          },
+          null,
+          2,
+        ),
+        'utf8',
+      )
+    } catch { /* ignora erro de disco */ }
+  }
+  const ownedEquipSet = new Set<number>()
+  const ownedOpcodesSeen: Record<string, number> = {}
+  let ownedUpdatedAt: string | null = null
+  try {
+    if (fs.existsSync(ownedEquipFile)) {
+      const parsed = JSON.parse(fs.readFileSync(ownedEquipFile, 'utf8'))
+      if (Array.isArray(parsed?.itemUids)) {
+        for (const u of parsed.itemUids) if (Number.isSafeInteger(u) && u > 0) ownedEquipSet.add(u)
+      }
+      if (parsed?.opcodesSeen && typeof parsed.opcodesSeen === 'object') {
+        Object.assign(ownedOpcodesSeen, parsed.opcodesSeen)
+      }
+      if (typeof parsed?.updatedAt === 'string') ownedUpdatedAt = parsed.updatedAt
+    }
+  } catch { /* ignora arquivo ausente ou corrompido */ }
+  function recordOwnedEquipment(sourceOpcode: string, uids: unknown[]): void {
+    const replaceAll = sourceOpcode === '0x12347f79'
+    if (replaceAll) {
+      ownedEquipSet.clear()
+      for (const k of Object.keys(ownedOpcodesSeen)) delete ownedOpcodesSeen[k]
+    }
+    let added = 0
+    for (const u of uids) {
+      if (typeof u === 'number' && Number.isSafeInteger(u) && u > 0) {
+        if (!ownedEquipSet.has(u)) added += 1
+        ownedEquipSet.add(u)
+      }
+    }
+    ownedOpcodesSeen[sourceOpcode] = replaceAll ? ownedEquipSet.size : (ownedOpcodesSeen[sourceOpcode] ?? 0) + uids.length
+    if (replaceAll || added > 0 || !ownedUpdatedAt) {
+      ownedUpdatedAt = new Date().toISOString()
+      try {
+        fs.mkdirSync(path.dirname(ownedEquipFile), { recursive: true })
+        fs.writeFileSync(
+          ownedEquipFile,
+          JSON.stringify(
+            {
+              schemaVersion: 1,
+              updatedAt: ownedUpdatedAt,
+              opcodesSeen: ownedOpcodesSeen,
+              itemUids: Array.from(ownedEquipSet).sort((a, b) => a - b),
+            },
+            null,
+            2,
+          ),
+        )
+      } catch { /* melhor esforço */ }
+    }
+  }
   function checkpoint(reason = 'current', at = mode === 'replay' ? (replayClock ?? Date.now()) : Date.now()): void {
     characterState()
     if (encounterClosed || !mode) return
@@ -299,7 +392,8 @@ export function registerOverlay(owner: BrowserWindow): void {
     sessionPlayerName = null; encounterConnectionId = null; lastCombatDamageAt = null; firstDamageSeen = false
     config.autoSource = true; config.sourceId = null; config.playerName = undefined
     sources.clear(); sourceLastSeen.clear(); recentDamage = []
-    characterStats.reset(); meter.selectSource(null, at); bindDeathLog()
+    characterStats.reset()
+    entityStore.clear(); entityStore.clear(); meter.selectSource(null, at); bindDeathLog()
     message = 'Reconhecimento reiniciado. Abra a ficha de atributos para priorizar o vínculo; entidade local e sequência solo continuam como fallback.'
     save(); broadcast()
     return state()
@@ -307,7 +401,39 @@ export function registerOverlay(owner: BrowserWindow): void {
   function characterState(): ReturnType<CharacterStatsLog['get']> {
     const player = identity.snapshot()
     const fromStatus = player?.method === 'profile-name' || player?.method === 'status-profile'
-    return characterStats.get(captureId, mode === 'live' && fromStatus && player?.sourceId === config.sourceId ? player : null, sessionPlayerName ?? '')
+    let targetPlayer: { sourceId: number; connectionId: string } | null =
+      mode === 'live' && fromStatus && player?.sourceId === config.sourceId ? player : null
+    // Se o usuário escolheu manualmente o personagem na lista para vincular a leitura pendente:
+    if (!targetPlayer && mode === 'live' && sessionPlayerName) {
+      const matched = sourceRegistry.listProfiles().find(p => configuredPlayerName(p.name))
+      if (matched) targetPlayer = { sourceId: matched.sourceId, connectionId: matched.connectionId }
+      else targetPlayer = characterStats.latestPending()
+    }
+    // Se a entidade local já foi identificada por 0x1234444a, usa a conexão dela diretamente:
+    if (!targetPlayer && mode === 'live') {
+      const local = entityStore.localEntity()
+      if (local) targetPlayer = { sourceId: local.sourceId, connectionId: local.connectionId }
+    }
+    const base = characterStats.get(captureId, targetPlayer, sessionPlayerName ?? entityStore.localEntity()?.name ?? '')
+    if (base.live) {
+      const uids = entityStore.equipmentFor(base.live.sourceId)
+      if (uids.length > 0) base.live = { ...base.live, equippedItemUids: uids }
+    }
+    const seen = new Set<string>()
+    const availableCharacters: NonNullable<typeof base.availableCharacters> = []
+    for (const profile of sourceRegistry.listProfiles()) {
+      const key = profile.name.normalize('NFKC').trim().toLocaleLowerCase('pt-BR')
+      if (seen.has(key)) continue
+      seen.add(key)
+      availableCharacters.push({ name: profile.name, source: 'live', sourceId: profile.sourceId, connectionId: profile.connectionId })
+    }
+    for (const savedName of characterStats.savedPlayerNames()) {
+      const key = savedName.normalize('NFKC').trim().toLocaleLowerCase('pt-BR')
+      if (seen.has(key)) continue
+      seen.add(key)
+      availableCharacters.push({ name: savedName, source: 'saved' })
+    }
+    return { ...base, availableCharacters }
   }
   function bindDeathLog(connectionId = encounterConnectionId ?? identity.snapshot()?.connectionId): void {
     buffs.bind(mode && connectionId && meter.sourceId !== null ? { captureId, connectionId, playerId: meter.sourceId } : null)
@@ -593,10 +719,11 @@ export function registerOverlay(owner: BrowserWindow): void {
     groupDamage.clear(); groupDirectionEvents.clear()
     groupSegments.clear(); segmentDamage.clear(); groupHealing.clear(); segmentHealing.clear(); groupReceived.clear(); config.groupSegmentId = null; config.groupEncounterId = null
     characterStats.reset()
+    entityStore.clear()
     config.reviewEncounterId = null
     const scripts = app.isPackaged ? path.join(process.resourcesPath, 'npcap-overlay') : path.join(app.getAppPath(), 'scripts')
     const worker = path.join(scripts, 'npcap-overlay-worker.py')
-    if (!fs.existsSync(worker)) { status = 'error'; message = 'Componente de captura não encontrado.'; return }
+    if (!fs.existsSync(worker)) { status = 'error'; message = `Componente de captura não encontrado: ${worker}. Reinstale o app (antivírus pode ter removido o arquivo).`; return }
     const healingFile = path.join(app.getPath('userData'), 'data', 'overlay-healing-effects-reference.json')
     try {
       fs.mkdirSync(path.dirname(healingFile), { recursive: true })
@@ -684,6 +811,7 @@ export function registerOverlay(owner: BrowserWindow): void {
             rememberObservedName(data.event.connectionId, data.event.targetId, data.event.targetName)
             const { fields: _fields, ...raw } = event.raw!
             buffLog.append({ type: 'buff', captureId, ...event, raw })
+            entityStore.observeBuff(event, { name: ref?.names?.[0], kind: ref?.kind }, event.connectionId, Date.now())
             if ((identity.snapshot() && !identity.accepts(event.connectionId)) || (encounterConnectionId && encounterConnectionId !== event.connectionId)
               || meter.sourceId === null || (event.sourceId !== meter.sourceId && event.targetId !== meter.sourceId)) continue
             encounterConnectionId ??= event.connectionId
@@ -694,8 +822,48 @@ export function registerOverlay(owner: BrowserWindow): void {
               effectId: event.effectId, skillId: event.skillIdCandidate ?? undefined,
               buff: event, raw: event.raw }, event.connectionId)
             if (link === 'capacity') message = 'Limite de estados observados atingido. Consulte o registro bruto de buffs.'
+          } else if (data.type === 'entity-equipment' && mode === 'live') {
+            if (typeof data.connectionId !== 'string' || !data.connectionId.length || data.connectionId.length > 128
+              || identity.isRetired(data.connectionId) || !Number.isSafeInteger(data.sourceId) || data.sourceId <= 0
+              || !Array.isArray(data.itemUids)) continue
+            entityStore.observeEquipment(data.sourceId, data.itemUids, data.connectionId, Date.now())
+            if (meter.sourceId !== null && data.sourceId === meter.sourceId) {
+              recordOwnedEquipment('equipped', data.itemUids)
+            }
+          } else if (data.type === 'inventory-items' && mode === 'live') {
+            if (typeof data.opcode !== 'string' || !Array.isArray(data.itemUids)) continue
+            recordOwnedEquipment(data.opcode, data.itemUids)
+          } else if (data.type === 'mastery-presets' && mode === 'live') {
+            if (!Array.isArray(data.presets)) continue
+            capturedMasteryPresets = data.presets
+            saveCapturedPresets()
+          } else if (data.type === 'build-presets' && mode === 'live') {
+            if (!Array.isArray(data.presets)) continue
+            capturedBuildPresets = data.presets
+            saveCapturedPresets()
+          } else if (data.type === 'item-details' && mode === 'live') {
+            if (!data.itemDetails || typeof data.itemDetails !== 'object') continue
+            const incomingName = typeof data.playerName === 'string' && data.playerName.trim() ? data.playerName.trim() : null
+            if (incomingName && capturedPlayerName && incomingName.toLowerCase() !== capturedPlayerName.toLowerCase()) {
+              // Trocou de personagem: limpa presets do personagem anterior para não misturar
+              capturedMasteryPresets = []
+              capturedBuildPresets = []
+            }
+            if (incomingName) capturedPlayerName = incomingName
+            // Substitui integralmente pelos itens e conjuntos de núcleos do login atual (0x12347f79)
+            capturedItemDetails = { ...data.itemDetails }
+            if (Array.isArray(data.skillCoreSets)) capturedSkillCoreSets = data.skillCoreSets
+            saveCapturedPresets()
           } else if (data.type === 'entity-state') {
             if (!Number.isSafeInteger(data.targetId) || data.targetId <= 0 || !Number.isFinite(data.time)) continue
+            if (typeof data.connectionId === 'string') {
+              entityStore.observeState(
+                data.targetId,
+                { isAlive: data.deathCandidate === true ? false : undefined },
+                data.connectionId,
+                Date.now(),
+              )
+            }
             observeDeathEvent({ type: 'state', time: data.time, targetId: data.targetId,
               stateCode: Number.isSafeInteger(data.stateCode) ? data.stateCode : undefined, raw: data.raw }, data.connectionId, data.deathCandidate === true)
           } else if (data.type === 'combat-observation' || data.type === 'effect-observation') {
@@ -724,6 +892,7 @@ export function registerOverlay(owner: BrowserWindow): void {
               buffs.bind(null)
             }
             sourceRegistry.close(data.connectionId)
+            entityStore.retireConnection(data.connectionId)
             identity.retire(data.connectionId); broadcast()
           } else if (data.type === 'npc' && mode === 'live') {
             if (typeof data.connectionId !== 'string' || !data.connectionId.length || data.connectionId.length > 128
@@ -731,6 +900,7 @@ export function registerOverlay(owner: BrowserWindow): void {
               || !Number.isSafeInteger(data.npcId) || !overlayNpcNames[String(data.npcId)]
               || !Number.isFinite(data.time) || data.time * 1000 < captureStartedAt) continue
             groupNpc(data.connectionId, data.sourceId, data.npcId)
+            entityStore.observeNpc(data.sourceId, data.npcId, { name: overlayNpcNames[String(data.npcId)] }, data.connectionId, Date.now())
             if (!sourceRegistry.rememberNpc(data.connectionId, data.sourceId, data.npcId)) continue
             broadcast()
           } else if (data.type === 'combat-state' && mode === 'live') {
@@ -751,6 +921,9 @@ export function registerOverlay(owner: BrowserWindow): void {
             }
             broadcast()
           } else if (data.type === 'local-player' && mode === 'live') {
+            if (typeof data.connectionId === 'string' && Number.isSafeInteger(data.sourceId) && data.sourceId > 0) {
+              entityStore.markLocalPlayer(data.sourceId, data.connectionId, Date.now(), sessionPlayerName)
+            }
             const previous = identity.snapshot()
             // O opcode é emitido pelo cliente para a entidade local. Não esperar
             // a ficha: ela pode não ser reenviada numa dungeon já em andamento.
@@ -783,12 +956,14 @@ export function registerOverlay(owner: BrowserWindow): void {
             if (mode === 'live' && identity.snapshot() && !identity.accepts(data.connectionId)
               && !configuredPlayerName(data.name)) continue
             if (mode === 'live') groupProfile(data.connectionId, data.sourceId, data.name)
+            if (mode === 'live') entityStore.observePlayerProfile(data.sourceId, data.name, data.connectionId, Date.now())
             if (mode === 'live') buffLog.append({ type: 'profile-observation', captureId, connectionId: data.connectionId,
               sourceId: data.sourceId, name: data.name, time: data.time })
             if (!sourceRegistry.rememberProfile(data.connectionId, data.sourceId, data.name)) continue
             statusProfiles.observeProfile(data.connectionId, data.sourceId, data.name, Date.now())
             scheduleStatusProfileSettlement()
             if (mode === 'live' && configuredPlayerName(data.name)) {
+                entityStore.markLocalPlayer(data.sourceId, data.connectionId, Date.now(), data.name)
                 const previousPlayer = identity.snapshot()
                 if (previousPlayer && previousPlayer.connectionId === data.connectionId && previousPlayer.sourceId !== data.sourceId) characterStats.retire(data.connectionId)
                 const observedAt = Number.isFinite(data.time) ? data.time * 1000 : Date.now()
@@ -806,6 +981,20 @@ export function registerOverlay(owner: BrowserWindow): void {
             const amount = healing ? event?.healing : event?.damage
             if (!event || !Number.isSafeInteger(event.sourceId) || !Number.isSafeInteger(event.skillId)
               || !Number.isFinite(event.time) || !Number.isFinite(amount) || amount <= 0) continue
+            if (mode === 'live' && typeof data.connectionId === 'string' && !identity.isRetired(data.connectionId)) {
+              if (healing) {
+                entityStore.observeHealing({ sourceId: event.sourceId, targetId: event.targetId, healing: amount }, data.connectionId, Date.now())
+              } else {
+                entityStore.observeDamage({
+                  sourceId: event.sourceId,
+                  targetId: event.targetId,
+                  skillId: event.skillId,
+                  damage: amount,
+                  critical: Boolean(event.critical),
+                  heavy: Boolean(event.heavy),
+                }, data.connectionId, Date.now())
+              }
+            }
             if (healing && !recognizedHealing(event)) continue
             if (!healing && meter.combatEnded && !meter.paused && identity.accepts(data.connectionId)
               && (event.sourceId === meter.sourceId || event.targetId === meter.sourceId) && event.time * 1000 >= lastGameCombatStateAt) {
@@ -945,6 +1134,7 @@ export function registerOverlay(owner: BrowserWindow): void {
   start()
   ipcMain.handle('overlay:get', state)
   ipcMain.handle('overlay:character-stats', characterState)
+  ipcMain.handle('overlay:entities', () => entityStore.snapshot(characterState().live))
   ipcMain.handle('overlay:open-build-import', () => {
     if (owner.isDestroyed()) throw Error('A janela principal não está disponível.')
     if (owner.isMinimized()) owner.restore()
@@ -964,6 +1154,20 @@ export function registerOverlay(owner: BrowserWindow): void {
     return deathLog.list()
   })
   ipcMain.handle('overlay:history', () => { checkpoint(); return history.list() })
+  ipcMain.handle('overlay:owned-equipment', () => ({
+    updatedAt: ownedUpdatedAt,
+    opcodesSeen: { ...ownedOpcodesSeen },
+    itemUids: Array.from(ownedEquipSet).sort((a, b) => a - b),
+  }))
+  ipcMain.handle('overlay:character-presets', () => ({
+    updatedAt: capturedPresetsUpdatedAt,
+    playerName: capturedPlayerName ?? undefined,
+    liveName: (sessionPlayerName || entityStore.localEntity()?.name || undefined) ?? undefined,
+    masteryPresets: capturedMasteryPresets,
+    buildPresets: capturedBuildPresets,
+    itemDetails: capturedItemDetails,
+    skillCoreSets: capturedSkillCoreSets,
+  }))
   ipcMain.handle('overlay:clear-records', () => {
     try {
       clearMeterLogFiles(app.getPath('userData'))
@@ -981,6 +1185,14 @@ export function registerOverlay(owner: BrowserWindow): void {
       // Campo manual é só uma contingência da leitura atual; o próximo login
       // volta a exigir reconhecimento pela ficha, nunca reutiliza este nome.
       sessionPlayerName = config.playerName || null
+      if (mode === 'live' && sessionPlayerName) {
+        const matched = sourceRegistry.listProfiles().find(p => configuredPlayerName(p.name))
+        if (matched) {
+          const observedAt = Date.now()
+          const change = identity.identify(matched.sourceId, matched.connectionId, observedAt, 'profile-name')
+          if (change === 'changed' && config.autoSource !== false) bindSource(matched.sourceId, observedAt, 'profile-name')
+        }
+      }
     }
     if (patch.metricPage && ['damage', 'damageTargets', 'receivedSources', 'receivedSkills', 'healingDone', 'healingReceived'].includes(patch.metricPage)) config.metricPage = patch.metricPage
     if ('reviewEncounterId' in patch) {
@@ -1133,6 +1345,6 @@ export function registerOverlay(owner: BrowserWindow): void {
     globalShortcut.unregister('CommandOrControl+Shift+F9'); globalShortcut.unregister('CommandOrControl+Shift+F10')
     globalShortcut.unregister('CommandOrControl+Shift+F8')
     globalShortcut.unregister('CommandOrControl+Shift+F11')
-    for (const name of ['get', 'character-stats', 'open-build-import', 'buffs', 'history', 'deaths', 'record-death', 'clear-records', 'configure', 'identify', 'start', 'stop', 'pause', 'timer', 'interactive', 'reset', 'bounds', 'replay']) ipcMain.removeHandler(`overlay:${name}`)
+    for (const name of ['get', 'character-stats', 'entities', 'owned-equipment', 'open-build-import', 'buffs', 'history', 'deaths', 'record-death', 'clear-records', 'configure', 'identify', 'start', 'stop', 'pause', 'timer', 'interactive', 'reset', 'bounds', 'replay']) ipcMain.removeHandler(`overlay:${name}`)
   })
 }

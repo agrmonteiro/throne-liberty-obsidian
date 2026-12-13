@@ -1,6 +1,23 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useBuilds } from '../store/useBuilds'
-import { calcAverageDPS, critChanceFromStat, heavyChanceFromStat } from '../engine/calculator'
+import { calcAverageDPS, calcTrueDps } from '../engine/calculator'
+import {
+  EQUIPMENT_BY_UID,
+  GEAR_SLOT_DEFS,
+  computeItemSwapDeltas,
+  equipmentIconUrl,
+  formatItemSummary,
+  getActiveSetBonuses,
+  gradeBorderColor,
+  type CatalogEquipmentItem,
+  type GearSlotKey,
+} from '../engine/equipmentCatalog'
+import { applyStatDeltas, effectiveCritChancePct, effectiveHeavyChancePct } from '../engine/upgradeAnalysis'
+import { EquipmentPicker } from '../components/EquipmentPicker'
+import { WithEquipmentTooltip } from '../components/EquipmentTooltip'
+import { SkillCorePicker, SlotVariableStatsEditor } from '../components/SkillCoreAndVars'
+import { SKILL_CORE_BY_ID, diffExtraStats } from '../engine/skillCoresCatalog'
+import type { BuildSkillCores, SlotExtraStat } from '../engine/types'
 import { DEFAULT_STATS } from '../engine/types'
 import type { Build, BuildStats } from '../engine/types'
 import { useT } from '../i18n/useT'
@@ -122,7 +139,13 @@ interface QueueItem {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): React.ReactElement {
+export function Builds({
+  importRequest = 0,
+  onOpenComparator,
+}: {
+  importRequest?: number
+  onOpenComparator?: (mode: 'compare' | 'simulator', baseBuildId: string) => void
+} = {}): React.ReactElement {
   const t = useT()
   const { builds, saveBuild, deleteBuild, setActive, activeBuildId,
           importFromFile, importFromUrlPython, exportBuild, createEmpty } = useBuilds()
@@ -133,9 +156,13 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
   const importGenRef   = React.useRef(0)
   const queueRef       = React.useRef<QueueItem[]>([])
 
+  const [focusedBuildId, setFocusedBuildId] = useState<string | null>(null)
+  const [applyGearDelta, setApplyGearDelta] = useState(true)
   const [editId,        setEditId]        = useState<string | null>(null)
   const [editData,      setEditData]      = useState<Build | null>(null)
-  const [editTab,       setEditTab]       = useState<'stats' | 'calc'>('stats')
+  const [editTab,       setEditTab]       = useState<'gear' | 'stats' | 'calc'>('gear')
+  const [importTab,     setImportTab]     = useState<'game' | 'questlog' | 'ocr' | 'manual'>('game')
+  const [showImportHub, setShowImportHub] = useState(() => Object.keys(builds).length === 0)
   const [statsFilter,   setStatsFilter]   = useState('')
   const [newName,       setNewName]       = useState('')
   const [newCombo,      setNewCombo]      = useState('')
@@ -155,6 +182,90 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
     return () => window.dataAPI.offOcrProgress()
   }, [])
 
+  useEffect(() => {
+    if (importRequest > 0) {
+      setShowImportHub(true)
+      setImportTab('game')
+    }
+  }, [importRequest])
+
+  const focusedBuild = useMemo(() => {
+    if (focusedBuildId && builds[focusedBuildId]) return builds[focusedBuildId]
+    if (activeBuildId && builds[activeBuildId]) return builds[activeBuildId]
+    return buildList[0] ?? null
+  }, [focusedBuildId, activeBuildId, builds, buildList])
+
+  async function updateFocusedSlot(slotKey: GearSlotKey, newItem: CatalogEquipmentItem | null) {
+    if (!focusedBuild) return
+    const prevUid = focusedBuild.equippedSlots?.[slotKey]
+    const prevItem = prevUid ? EQUIPMENT_BY_UID.get(prevUid) ?? null : null
+    const nextSlots = { ...(focusedBuild.equippedSlots ?? {}) }
+    if (newItem) nextSlots[slotKey] = newItem.uid
+    else delete nextSlots[slotKey]
+
+    let nextStats = focusedBuild.stats
+    // Só aplica delta automático quando ambas ou a anterior existia (evita somar stats brutos duplicados sobre ficha já preenchida)
+    const shouldApplyDelta = applyGearDelta && (prevItem !== null)
+    if (shouldApplyDelta) {
+      const deltas = computeItemSwapDeltas(prevItem, newItem)
+      if (Object.keys(deltas).length > 0) {
+        nextStats = applyStatDeltas(focusedBuild.stats, deltas)
+      }
+    }
+
+    await saveBuild({
+      ...focusedBuild,
+      stats: nextStats,
+      equippedSlots: nextSlots,
+      editedAt: now(),
+    })
+    if (newItem) {
+      showStatus(
+        shouldApplyDelta
+          ? `Peça atualizada: ${newItem.namePt} (delta aplicado no DPS).`
+          : `Peça registrada: ${newItem.namePt} (stats da ficha preservados).`,
+        false,
+      )
+    } else {
+      showStatus('Peça removida do slot.', false)
+    }
+  }
+
+  async function updateFocusedSkillCore(target: keyof BuildSkillCores, coreId: string | undefined) {
+    if (!focusedBuild) return
+    const nextCores: BuildSkillCores = { ...(focusedBuild.skillCores ?? {}) }
+    if (coreId) nextCores[target] = coreId
+    else delete nextCores[target]
+    await saveBuild({
+      ...focusedBuild,
+      skillCores: nextCores,
+      editedAt: now(),
+    })
+  }
+
+  async function updateFocusedSlotExtraStats(slotKey: GearSlotKey, nextVars: SlotExtraStat[]) {
+    if (!focusedBuild) return
+    const prevVars = focusedBuild.slotExtraStats?.[slotKey] ?? []
+    const nextMap = { ...(focusedBuild.slotExtraStats ?? {}) }
+    if (nextVars.length > 0) nextMap[slotKey] = nextVars
+    else delete nextMap[slotKey]
+
+    let nextStats = focusedBuild.stats
+    if (applyGearDelta) {
+      const deltas = diffExtraStats(prevVars, nextVars)
+      if (Object.keys(deltas).length > 0) {
+        nextStats = applyStatDeltas(focusedBuild.stats, deltas)
+      }
+    }
+
+    await saveBuild({
+      ...focusedBuild,
+      stats: nextStats,
+      slotExtraStats: nextMap,
+      editedAt: now(),
+    })
+  }
+
   function startEdit(b: Build) {
     setEditId(b.id)
     setEditData({
@@ -162,9 +273,18 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
       stats:          { ...b.stats },
       rawStats:       { ...(b.rawStats ?? {}) },
       rawAttributes:  { ...(b.rawAttributes ?? {}) },
+      equippedSlots:  { ...(b.equippedSlots ?? {}) },
     })
-    setEditTab('stats')
+    setEditTab(b.equippedSlots && Object.keys(b.equippedSlots).length > 0 ? 'gear' : 'stats')
     setStatsFilter('')
+  }
+
+  function updateEquippedSlot(slotKey: string, item: CatalogEquipmentItem | null) {
+    if (!editData) return
+    const next = { ...(editData.equippedSlots ?? {}) }
+    if (item) next[slotKey] = item.uid
+    else delete next[slotKey]
+    setEditData({ ...editData, equippedSlots: next })
   }
 
   function cancelEdit() { setEditId(null); setEditData(null) }
@@ -666,118 +786,443 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
           </div>
         )}
 
-        {/* Questlog URL import */}
-        <div className="tl-panel" style={{ marginBottom: '1.25rem' }}>
-          <div className="tl-eyebrow" style={{ marginBottom: 8 }}>{t('builds.questlog.title')}</div>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <input
-              className="tl-input"
-              style={{ flex: 1, fontFamily: 'Inter,sans-serif' }}
-              placeholder={t('builds.questlog.placeholder')}
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleUrlImport()}
-            />
-            <button
-              className="tl-btn"
-              onClick={handleUrlImport}
-              disabled={!urlInput.trim()}
-              style={{ whiteSpace: 'nowrap' }}
-            >
-              {t('builds.questlog.button')}
-            </button>
-          </div>
-        </div>
-
-        <ImportCharacterBuild readRequest={importRequest} onImported={build => { startEdit(build);showStatus('Ficha importada. Revise os valores recebidos e os campos usados pela calculadora.',false,Infinity) }} />
-        <div className="tl-panel" style={{ marginBottom: '1.25rem', borderColor: 'rgba(124, 92, 252, 0.45)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 240 }}>
-              <div className="tl-eyebrow" style={{ marginBottom: 5 }}>Importar print (OCR)</div>
-              <div style={{ color: 'var(--text-soft)', fontSize: '0.78rem' }}>
-                Selecione vários prints do mesmo personagem. Apenas os campos reconhecidos serão preenchidos ou complementados.
-              </div>
+        {/* ── Central de Importação em Abas (limpa e recolhível) ───────── */}
+        <div className="tl-panel" style={{ marginBottom: '1.25rem', padding: '0.8rem 1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+              {([
+                { id: 'game',     label: '🎮 Ficha do Jogo (Pacotes)' },
+                { id: 'questlog', label: '🔗 Questlog URL' },
+                { id: 'ocr',      label: '📷 Print (OCR)' },
+                { id: 'manual',   label: '➕ Manual / Arquivo' },
+              ] as const).map((tab) => {
+                const active = showImportHub && importTab === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    className="tl-btn-ghost"
+                    onClick={() => { setImportTab(tab.id); setShowImportHub(true) }}
+                    style={{
+                      fontSize: '0.76rem',
+                      padding: '0.32rem 0.7rem',
+                      borderColor: active ? '#d4af37' : undefined,
+                      color: active ? '#f0cc55' : undefined,
+                      background: active ? 'rgba(212,175,55,0.14)' : undefined,
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                )
+              })}
             </div>
-            <select
-              className="tl-input"
-              value={ocrTargetId}
-              onChange={(event) => setOcrTargetId(event.target.value)}
-              disabled={isReadingOcr}
-              style={{ width: 210, fontFamily: 'Inter,sans-serif' }}
-            >
-              <option value="">Criar nova build</option>
-              {buildList.map((build) => <option key={build.id} value={build.id}>Complementar: {build.name}</option>)}
-            </select>
             <button
-              className="tl-btn"
-              onClick={handleOcrImport}
-              disabled={isReadingOcr}
-              style={{ whiteSpace: 'nowrap', background: 'rgba(124, 92, 252, 0.2)', borderColor: 'rgba(124, 92, 252, 0.6)' }}
+              className="tl-btn-ghost"
+              onClick={() => setShowImportHub((v) => !v)}
+              style={{ fontSize: '0.72rem', padding: '0.25rem 0.6rem' }}
             >
-              {isReadingOcr ? 'Lendo prints…' : '📷 Importar prints'}
+              {showImportHub ? 'Recolher importação ▲' : 'Expandir importação ▼'}
             </button>
           </div>
-          {isReadingOcr && ocrProgress && (
-            <div style={{ marginTop: '0.85rem' }} aria-live="polite">
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginBottom: 6, color: 'var(--text-soft)', fontSize: '0.76rem' }}>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ocrProgress.status}</span>
-                <span style={{ flexShrink: 0, fontFamily: 'JetBrains Mono, monospace' }}>
-                  {ocrProgress.total > 0 ? `${ocrProgress.current}/${ocrProgress.total} · ${ocrProgress.percent}%` : 'Aguardando…'}
-                </span>
-              </div>
-              <div style={{ height: 8, overflow: 'hidden', borderRadius: 999, background: 'rgba(124, 92, 252, 0.16)', border: '1px solid rgba(124, 92, 252, 0.35)' }}>
-                <div
-                  role="progressbar"
-                  aria-label="Progresso da leitura OCR"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={ocrProgress.percent}
-                  style={{ height: '100%', width: `${ocrProgress.percent}%`, minWidth: ocrProgress.percent > 0 ? 6 : 0, borderRadius: 'inherit', background: 'linear-gradient(90deg, #7c5cfc, #bdaeff)', transition: 'width 180ms ease-out' }}
+
+          {showImportHub && (
+            <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+              {importTab === 'game' && (
+                <ImportCharacterBuild
+                  readRequest={importRequest}
+                  onImported={(build) => {
+                    startEdit(build)
+                    showStatus('Ficha importada com equipamentos e atributos. Revise e salve se desejar.', false, Infinity)
+                  }}
                 />
-              </div>
-              {ocrProgress.foundFields && ocrProgress.foundFields.length > 0 && (
-                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 }}>
-                  {ocrProgress.foundFields.map((field) => (
-                    <span key={field} className="tl-tag" style={{ color: '#c9bfff', borderColor: 'rgba(124, 92, 252, 0.45)' }}>{field}</span>
-                  ))}
+              )}
+
+              {importTab === 'questlog' && (
+                <div>
+                  <div className="tl-eyebrow" style={{ marginBottom: 8 }}>{t('builds.questlog.title')}</div>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                    <input
+                      className="tl-input"
+                      style={{ flex: 1, fontFamily: 'Inter,sans-serif' }}
+                      placeholder={t('builds.questlog.placeholder')}
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleUrlImport()}
+                    />
+                    <button
+                      className="tl-btn"
+                      onClick={handleUrlImport}
+                      disabled={!urlInput.trim()}
+                      style={{ whiteSpace: 'nowrap' }}
+                    >
+                      {t('builds.questlog.button')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {importTab === 'ocr' && (
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <div style={{ flex: 1, minWidth: 240 }}>
+                      <div className="tl-eyebrow" style={{ marginBottom: 5 }}>Importar print (OCR)</div>
+                      <div style={{ color: 'var(--text-soft)', fontSize: '0.78rem' }}>
+                        Selecione vários prints do mesmo personagem. Apenas os campos reconhecidos serão preenchidos ou complementados.
+                      </div>
+                    </div>
+                    <select
+                      className="tl-input"
+                      value={ocrTargetId}
+                      onChange={(event) => setOcrTargetId(event.target.value)}
+                      disabled={isReadingOcr}
+                      style={{ width: 210, fontFamily: 'Inter,sans-serif' }}
+                    >
+                      <option value="">Criar nova build</option>
+                      {buildList.map((build) => <option key={build.id} value={build.id}>Complementar: {build.name}</option>)}
+                    </select>
+                    <button
+                      className="tl-btn"
+                      onClick={handleOcrImport}
+                      disabled={isReadingOcr}
+                      style={{ whiteSpace: 'nowrap', background: 'rgba(124, 92, 252, 0.2)', borderColor: 'rgba(124, 92, 252, 0.6)' }}
+                    >
+                      {isReadingOcr ? 'Lendo prints…' : '📷 Importar prints'}
+                    </button>
+                  </div>
+                  {isReadingOcr && ocrProgress && (
+                    <div style={{ marginTop: '0.85rem' }} aria-live="polite">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginBottom: 6, color: 'var(--text-soft)', fontSize: '0.76rem' }}>
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ocrProgress.status}</span>
+                        <span style={{ flexShrink: 0, fontFamily: 'JetBrains Mono, monospace' }}>
+                          {ocrProgress.total > 0 ? `${ocrProgress.current}/${ocrProgress.total} · ${ocrProgress.percent}%` : 'Aguardando…'}
+                        </span>
+                      </div>
+                      <div style={{ height: 8, overflow: 'hidden', borderRadius: 999, background: 'rgba(124, 92, 252, 0.16)', border: '1px solid rgba(124, 92, 252, 0.35)' }}>
+                        <div
+                          role="progressbar"
+                          aria-label="Progresso da leitura OCR"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={ocrProgress.percent}
+                          style={{ height: '100%', width: `${ocrProgress.percent}%`, minWidth: ocrProgress.percent > 0 ? 6 : 0, borderRadius: 'inherit', background: 'linear-gradient(90deg, #7c5cfc, #bdaeff)', transition: 'width 180ms ease-out' }}
+                        />
+                      </div>
+                      {ocrProgress.foundFields && ocrProgress.foundFields.length > 0 && (
+                        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 }}>
+                          {ocrProgress.foundFields.map((field) => (
+                            <span key={field} className="tl-tag" style={{ color: '#c9bfff', borderColor: 'rgba(124, 92, 252, 0.45)' }}>{field}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {ocrSummary.length > 0 && (
+                    <div style={{ marginTop: '0.9rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(124, 92, 252, 0.22)' }}>
+                      <div className="tl-eyebrow" style={{ marginBottom: 7 }}>Resumo da última leitura</div>
+                      <div style={{ maxHeight: 180, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {ocrSummary.map((item) => (
+                          <div key={item.fileName} style={{ fontSize: '0.74rem', color: 'var(--text-soft)' }}>
+                            <div style={{ color: '#c9bfff', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>{item.fileName}</div>
+                            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                              {[...item.attributes, ...item.stats].map((field) => (
+                                <span key={`${item.fileName}-${field}`} className="tl-tag">{field}</span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {importTab === 'manual' && (
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                  <button className="tl-btn-ghost" onClick={handleImport}>{t('builds.import.button')}</button>
+                  <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                    <div>
+                      <div className="tl-eyebrow" style={{ marginBottom: 3 }}>{t('builds.create.name')}</div>
+                      <input className="tl-input" style={{ width: 180, fontFamily: 'Inter,sans-serif' }} placeholder={t('builds.create.placeholder')} value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreate()} />
+                    </div>
+                    <div>
+                      <div className="tl-eyebrow" style={{ marginBottom: 3 }}>{t('builds.create.weapons')}</div>
+                      <input className="tl-input" style={{ width: 150, fontFamily: 'Inter,sans-serif' }} placeholder={t('builds.create.weaponsPlaceholder')} value={newCombo} onChange={(e) => setNewCombo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreate()} />
+                    </div>
+                    <button className="tl-btn" onClick={handleCreate}>{t('builds.create.button')}</button>
+                  </div>
                 </div>
               )}
             </div>
           )}
-          {ocrSummary.length > 0 && (
-            <div style={{ marginTop: '0.9rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(124, 92, 252, 0.22)' }}>
-              <div className="tl-eyebrow" style={{ marginBottom: 7 }}>Resumo da última leitura</div>
-              <div style={{ maxHeight: 180, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {ocrSummary.map((item) => (
-                  <div key={item.fileName} style={{ fontSize: '0.74rem', color: 'var(--text-soft)' }}>
-                    <div style={{ color: '#c9bfff', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>{item.fileName}</div>
-                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                      {[...item.attributes, ...item.stats].map((field) => (
-                        <span key={`${item.fileName}-${field}`} className="tl-tag">{field}</span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Other actions */}
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem', alignItems: 'flex-end' }}>
-          <button className="tl-btn-ghost" onClick={handleImport}>{t('builds.import.button')}</button>
+        {/* ── Ficha Paperdoll da Build em Foco (0 cliques para ver e editar gear) ── */}
+        {focusedBuild && (() => {
+          const fb = focusedBuild
+          const fbTrueDps = calcTrueDps(fb.stats)
+          const fbCast = calcAverageDPS(fb.stats)
+          const fbCrit = effectiveCritChancePct(fb.stats)
+          const fbHeavy = effectiveHeavyChancePct(fb.stats)
+          const activeSets = getActiveSetBonuses(fb.equippedSlots)
+          const equippedCount = GEAR_SLOT_DEFS.filter((d) => Boolean(fb.equippedSlots?.[d.key])).length
+          const armorDefs = GEAR_SLOT_DEFS.filter((d) => ['head', 'cloak', 'chest', 'hands', 'legs', 'feet'].includes(d.key))
+          const accessoryDefs = GEAR_SLOT_DEFS.filter((d) => ['necklace', 'bracelet', 'ring1', 'ring2', 'earring', 'belt', 'brooch'].includes(d.key))
+          const weaponDefs = GEAR_SLOT_DEFS.filter((d) => d.key === 'weaponMain' || d.key === 'weaponOff')
 
-          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'flex-end' }}>
-            <div>
-              <div className="tl-eyebrow" style={{ marginBottom: 3 }}>{t('builds.create.name')}</div>
-              <input className="tl-input" style={{ width: 180, fontFamily: 'Inter,sans-serif' }} placeholder={t('builds.create.placeholder')} value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreate()} />
+          return (
+            <div className="tl-panel" style={{ marginBottom: '1.25rem', borderColor: 'var(--border-gold)', padding: '1rem 1.15rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.85rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: 'Noto Serif, serif', fontSize: '1.08rem', fontWeight: 700, color: '#f0cc55' }}>
+                      {fb.name}
+                    </span>
+                    {fb.weaponCombo && <span className="tl-tag tl-tag-violet">{fb.weaponCombo}</span>}
+                    {fb.id === activeBuildId && <span className="tl-tag tl-tag-gold">{t('builds.card.active')}</span>}
+                    <span className="tl-tag" style={{ background: 'rgba(192,132,252,0.12)', color: '#d8b4fe', border: '1px solid rgba(192,132,252,0.3)' }}>
+                      🛡️ {equippedCount}/14 peças
+                    </span>
+                  </div>
+                  {activeSets.length > 0 && (
+                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: 6 }}>
+                      {activeSets.map((s) => (
+                        <span
+                          key={s.setId}
+                          style={{
+                            fontSize: '0.7rem',
+                            padding: '2px 8px',
+                            borderRadius: 5,
+                            background: s.count >= 2 ? 'rgba(61,214,140,0.12)' : 'rgba(255,255,255,0.04)',
+                            border: `1px solid ${s.count >= 2 ? 'rgba(61,214,140,0.35)' : 'var(--border)'}`,
+                            color: s.count >= 2 ? '#3dd68c' : 'var(--text-muted)',
+                            fontWeight: s.count >= 2 ? 700 : 500,
+                          }}
+                        >
+                          {s.count >= 2 ? '✨ ' : ''}{s.setNamePt} ({s.count}/2)
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                  {onOpenComparator && (
+                    <>
+                      <button
+                        className="tl-btn"
+                        style={{ padding: '0.38rem 0.8rem', fontSize: '0.76rem' }}
+                        onClick={() => onOpenComparator('simulator', fb.id)}
+                      >
+                        🛡️ Simular Upgrades
+                      </button>
+                      <button
+                        className="tl-btn-ghost"
+                        style={{ padding: '0.38rem 0.72rem', fontSize: '0.75rem' }}
+                        onClick={() => onOpenComparator('compare', fb.id)}
+                      >
+                        ⚖️ Comparar
+                      </button>
+                    </>
+                  )}
+                  <button
+                    className="tl-btn-ghost"
+                    style={{ padding: '0.38rem 0.72rem', fontSize: '0.75rem' }}
+                    onClick={() => {
+                      if (editId === fb.id) cancelEdit()
+                      else {
+                        startEdit(fb)
+                        setEditTab('calc')
+                      }
+                    }}
+                  >
+                    {editId === fb.id ? 'Fechar Editor' : '✏️ Editar Stats / Calc'}
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(270px, 1.15fr) minmax(240px, 1fr)', gap: '1rem', alignItems: 'start' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <div className="tl-eyebrow" style={{ color: '#c084fc', marginBottom: 2 }}>🛡️ Armaduras (6)</div>
+                  {armorDefs.map((def) => {
+                    const uid = fb.equippedSlots?.[def.key]
+                    const item = uid ? EQUIPMENT_BY_UID.get(uid) ?? null : null
+                    const slotVars = fb.slotExtraStats?.[def.key] ?? []
+                    const showVars = item?.grade === 'Heroico' || slotVars.length > 0
+                    return (
+                      <div key={def.key}>
+                        <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginBottom: 2 }}>{def.label}</div>
+                        <EquipmentPicker
+                          slot={def.slot}
+                          value={item}
+                          extraStats={slotVars}
+                          compact
+                          placeholder={`Escolher ${def.label}...`}
+                          onChange={(picked) => updateFocusedSlot(def.key, picked)}
+                        />
+                        {showVars && (
+                          <SlotVariableStatsEditor
+                            values={slotVars}
+                            maxRows={item?.randomStatSlots ?? 3}
+                            options={item?.randomStatOptions}
+                            onChange={(next) => updateFocusedSlotExtraStats(def.key, next)}
+                          />
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+                  <div className="tl-eyebrow" style={{ color: '#f0cc55', marginBottom: -4 }}>⚔️ Armas (2)</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                    {weaponDefs.map((def) => {
+                      const uid = fb.equippedSlots?.[def.key]
+                      const item = uid ? EQUIPMENT_BY_UID.get(uid) ?? null : null
+                      const slotVars = fb.slotExtraStats?.[def.key] ?? []
+                      const showVars = item?.grade === 'Heroico' || slotVars.length > 0
+                      return (
+                        <div key={def.key}>
+                          <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginBottom: 2 }}>{def.label}</div>
+                          <EquipmentPicker
+                            slot="weapon"
+                            value={item}
+                            extraStats={slotVars}
+                            placeholder={`Escolher ${def.label}...`}
+                            onChange={(picked) => updateFocusedSlot(def.key, picked)}
+                          />
+                          {showVars && (
+                            <SlotVariableStatsEditor
+                              values={slotVars}
+                              maxRows={item?.randomStatSlots ?? 2}
+                              options={item?.randomStatOptions}
+                              onChange={(next) => updateFocusedSlotExtraStats(def.key, next)}
+                            />
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {/* Núcleos de Habilidade (Arma, Armadura e Acessório) */}
+                  <div style={{ padding: '0.55rem 0.65rem', borderRadius: 8, background: 'rgba(240,150,90,0.05)', border: '1px solid rgba(240,150,90,0.25)' }}>
+                    <div className="tl-eyebrow" style={{ color: '#f0965a', marginBottom: 6 }}>💎 Núcleos de Habilidade</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <SkillCorePicker
+                        target="weapon"
+                        label="⚔️ Núcleo de Arma"
+                        valueId={fb.skillCores?.weapon}
+                        onChange={(id) => updateFocusedSkillCore('weapon', id)}
+                      />
+                      <SkillCorePicker
+                        target="armor"
+                        label="🛡️ Núcleo de Armadura"
+                        valueId={fb.skillCores?.armor}
+                        onChange={(id) => updateFocusedSkillCore('armor', id)}
+                      />
+                      <SkillCorePicker
+                        target="accessory"
+                        label="💍 Núcleo de Acessório"
+                        valueId={fb.skillCores?.accessory}
+                        onChange={(id) => updateFocusedSkillCore('accessory', id)}
+                      />
+                    </div>
+                  </div>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.71rem', color: 'var(--text-soft)', cursor: 'pointer', padding: '0.35rem 0.55rem', borderRadius: 6, background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border)' }}>
+                    <input
+                      type="checkbox"
+                      checked={applyGearDelta}
+                      onChange={(e) => setApplyGearDelta(e.target.checked)}
+                    />
+                    <span>Aplicar diferença de stats no DPS ao substituir peça</span>
+                  </label>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem' }}>
+                    <div className="tl-card" style={{ padding: '0.55rem 0.7rem', cursor: 'default', borderColor: 'rgba(212,175,55,0.35)' }}>
+                      <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>DPS Real</div>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f0cc55', fontFamily: 'JetBrains Mono, monospace' }}>
+                        {fbTrueDps > 0 ? fmt(fbTrueDps) : '—'}
+                      </div>
+                    </div>
+                    <div className="tl-card" style={{ padding: '0.55rem 0.7rem', cursor: 'default' }}>
+                      <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Dano / Cast</div>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#e2e4ec', fontFamily: 'JetBrains Mono, monospace' }}>
+                        {fbCast > 0 ? fmt(fbCast) : '—'}
+                      </div>
+                    </div>
+                    <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default' }}>
+                      <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Crit Efetivo</div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#d4af37', fontFamily: 'JetBrains Mono, monospace' }}>
+                        {fmtPct(fbCrit)}
+                      </div>
+                    </div>
+                    <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default' }}>
+                      <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Heavy Efetivo</div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#a78bfa', fontFamily: 'JetBrains Mono, monospace' }}>
+                        {fmtPct(fbHeavy)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', fontSize: '0.69rem', fontFamily: 'JetBrains Mono, monospace' }}>
+                    <span className="tl-tag">Arma {fb.stats.minWeaponDmg}–{fb.stats.maxWeaponDmg}</span>
+                    <span className="tl-tag">Crit Dmg {fb.stats.critDmgPct}%</span>
+                    <span className="tl-tag">Skill +{fb.stats.skillDmgBoost}</span>
+                    <span className="tl-tag">CDR {fb.stats.cdrPct}%</span>
+                    <span className="tl-tag">Atk Spd {fb.stats.attackSpeedPct}%</span>
+                  </div>
+
+                  {fb.rawAttributes && Object.keys(fb.rawAttributes).length > 0 && (
+                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                      {ATTRIBUTE_NAMES.filter((a) => fb.rawAttributes![a]).map((a) => (
+                        <span key={a} style={{ fontSize: '0.68rem', fontFamily: 'JetBrains Mono, monospace', padding: '2px 7px', background: 'rgba(124,92,252,0.1)', border: '1px solid rgba(124,92,252,0.22)', borderRadius: 4, color: '#a992f8' }}>
+                          {a.slice(0, 3).toUpperCase()} <b style={{ color: '#c4b5fd' }}>{fb.rawAttributes?.[a]?.display}</b>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <div className="tl-eyebrow" style={{ color: '#38bdf8', marginBottom: 2 }}>💍 Acessórios (6)</div>
+                  {accessoryDefs.map((def) => {
+                    const uid = fb.equippedSlots?.[def.key]
+                    const item = uid ? EQUIPMENT_BY_UID.get(uid) ?? null : null
+                    const slotVars = fb.slotExtraStats?.[def.key] ?? []
+                    const showVars = item?.grade === 'Heroico' || slotVars.length > 0
+                    return (
+                      <div key={def.key}>
+                        <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginBottom: 2 }}>{def.label}</div>
+                        <EquipmentPicker
+                          slot={def.slot}
+                          value={item}
+                          extraStats={slotVars}
+                          compact
+                          placeholder={`Escolher ${def.label}...`}
+                          onChange={(picked) => updateFocusedSlot(def.key, picked)}
+                        />
+                        {showVars && (
+                          <SlotVariableStatsEditor
+                            values={slotVars}
+                            maxRows={item?.randomStatSlots ?? 3}
+                            options={item?.randomStatOptions}
+                            onChange={(next) => updateFocusedSlotExtraStats(def.key, next)}
+                          />
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="tl-eyebrow" style={{ marginBottom: 3 }}>{t('builds.create.weapons')}</div>
-              <input className="tl-input" style={{ width: 150, fontFamily: 'Inter,sans-serif' }} placeholder={t('builds.create.weaponsPlaceholder')} value={newCombo} onChange={(e) => setNewCombo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreate()} />
-            </div>
-            <button className="tl-btn-ghost" onClick={handleCreate}>{t('builds.create.button')}</button>
-          </div>
+          )
+        })()}
+
+        {/* ── Cabeçalho da lista de Builds Salvas ──────────────────────── */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: 8 }}>
+          <div className="tl-eyebrow">Suas Builds Salvas ({buildList.length})</div>
+          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            Clique em uma build para abrir na ficha acima · duplo clique para editar stats avançados
+          </span>
         </div>
 
         {buildList.length === 0 ? (
@@ -788,17 +1233,29 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {buildList.map((b) => {
               const isActive  = b.id === activeBuildId
+              const trueDps   = calcTrueDps(b.stats)
               const dps       = calcAverageDPS(b.stats)
-              const crit      = critChanceFromStat(b.stats.critHitChance) * 100
-              const heavy     = heavyChanceFromStat(b.stats.heavyAttackChance) * 100
+              const crit      = effectiveCritChancePct(b.stats)
+              const heavy     = effectiveHeavyChancePct(b.stats)
               const isEditing = editId === b.id
               const statCount = Object.keys(b.rawStats ?? {}).length
               const attrCount = Object.keys(b.rawAttributes ?? {}).length
+              const equippedList = GEAR_SLOT_DEFS
+                .map((def) => ({ def, item: b.equippedSlots?.[def.key] ? EQUIPMENT_BY_UID.get(b.equippedSlots[def.key]) ?? null : null }))
+                .filter((row): row is { def: (typeof GEAR_SLOT_DEFS)[number]; item: CatalogEquipmentItem } => Boolean(row.item))
 
               return (
                 <div key={b.id}>
                   {/* ── Build card ─────────────────────────────────────────── */}
-                  <div className="tl-card" style={{ borderColor: isActive ? 'var(--border-gold)' : undefined, cursor: 'default' }} onDoubleClick={() => { if (!isEditing) startEdit(b) }}>
+                  <div
+                    className="tl-card"
+                    style={{
+                      borderColor: focusedBuild?.id === b.id ? '#f0cc55' : isActive ? 'var(--border-gold)' : undefined,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => setFocusedBuildId(b.id)}
+                    onDoubleClick={() => { if (!isEditing) startEdit(b) }}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -806,14 +1263,20 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
                           {b.weaponCombo && <span className="tl-tag tl-tag-violet">{b.weaponCombo}</span>}
                           {isActive && <span className="tl-tag tl-tag-gold">{t('builds.card.active')}</span>}
                           {b.editedAt && <span className="tl-tag tl-tag-cyan">{t('builds.card.edited')}</span>}
+                          {equippedList.length > 0 && (
+                            <span className="tl-tag" style={{ background: 'rgba(192,132,252,0.12)', color: '#d8b4fe', border: '1px solid rgba(192,132,252,0.3)' }}>
+                              🛡️ {equippedList.length} peça{equippedList.length > 1 ? 's' : ''}
+                            </span>
+                          )}
                           {statCount > 0 && (
                             <span className="tl-tag" style={{ background: 'rgba(61,214,140,0.08)', color: '#3dd68c', border: '1px solid rgba(61,214,140,0.2)' }}>
                               {statCount} {t('builds.card.stats')}
                             </span>
                           )}
                         </div>
-                        <div style={{ display: 'flex', gap: '1rem', marginTop: 6, fontSize: '0.72rem', color: 'var(--text-soft)', fontFamily: 'JetBrains Mono, monospace' }}>
-                          <span>DPS <b style={{ color: '#f0cc55' }}>{dps > 0 ? fmt(dps) : '—'}</b></span>
+                        <div style={{ display: 'flex', gap: '1rem', marginTop: 6, fontSize: '0.72rem', color: 'var(--text-soft)', fontFamily: 'JetBrains Mono, monospace', flexWrap: 'wrap' }}>
+                          <span>DPS Real <b style={{ color: '#f0cc55' }}>{trueDps > 0 ? fmt(trueDps) : '—'}</b></span>
+                          <span>Cast <b style={{ color: '#e2e4ec' }}>{dps > 0 ? fmt(dps) : '—'}</b></span>
                           <span>Crit <b style={{ color: '#d4af37' }}>{fmtPct(crit)}</b></span>
                           <span>Heavy <b style={{ color: '#7c5cfc' }}>{fmtPct(heavy)}</b></span>
                           {attrCount > 0 && <span style={{ color: 'var(--text-muted)' }}>{attrCount} {t('builds.card.attributes')}</span>}
@@ -831,8 +1294,13 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
-                        {!isActive && <button className="tl-btn-ghost" onClick={() => { setActive(b.id); showStatus(`✅ Build "${b.name}" ${t('builds.card.activate')}.`, false) }}>{t('builds.card.activate')}</button>}
+                      <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+                        {onOpenComparator && (
+                          <button className="tl-btn-ghost" style={{ borderColor: 'rgba(212,175,55,0.4)', color: '#f0cc55' }} onClick={() => onOpenComparator('simulator', b.id)}>
+                            🛡️ Simular
+                          </button>
+                        )}
+                        {!isActive && <button className="tl-btn-ghost" onClick={() => { setActive(b.id); setFocusedBuildId(b.id); showStatus(`✅ Build "${b.name}" ${t('builds.card.activate')}.`, false) }}>{t('builds.card.activate')}</button>}
                         <button className="tl-btn-ghost" onClick={() => isEditing ? cancelEdit() : startEdit(b)}>{isEditing ? t('builds.card.close') : t('builds.card.edit')}</button>
                         {b.sourceUrl && (
                           <button
@@ -848,6 +1316,67 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
                         <button className="tl-btn-ghost" style={{ borderColor: 'rgba(242,95,92,0.3)', color: '#f25f5c' }} onClick={() => handleDelete(b.id)}>🗑</button>
                       </div>
                     </div>
+
+                    {/* Preview visual dos equipamentos equipados na build */}
+                    {equippedList.length > 0 && (
+                      <div style={{ display: 'flex', gap: 6, marginTop: 9, flexWrap: 'wrap', alignItems: 'center' }}>
+                        {equippedList.map(({ def, item }) => {
+                          const icon = equipmentIconUrl(item)
+                          const border = gradeBorderColor(item.grade)
+                          return (
+                            <WithEquipmentTooltip key={def.key} item={item} extraStats={b.slotExtraStats?.[def.key]}>
+                              <div
+                                style={{
+                                  width: 32,
+                                  height: 32,
+                                  borderRadius: '50%',
+                                  border: `2px solid ${border}`,
+                                  background: '#0e1017',
+                                  overflow: 'hidden',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  boxShadow: `0 0 6px ${border}44`,
+                                }}
+                              >
+                                {icon && <img src={icon} alt={item.namePt} width={28} height={28} loading="lazy" style={{ objectFit: 'contain' }} />}
+                              </div>
+                            </WithEquipmentTooltip>
+                          )
+                        })}
+                      </div>
+                    )}
+
+                    {/* Núcleos de Habilidade da build (inline preview) */}
+                    {b.skillCores && (b.skillCores.weapon || b.skillCores.armor || b.skillCores.accessory) && (
+                      <div style={{ display: 'flex', gap: '0.4rem', marginTop: 7, flexWrap: 'wrap' }}>
+                        {([
+                          { k: 'weapon', icon: '⚔️', label: 'Arma' },
+                          { k: 'armor', icon: '🛡️', label: 'Armadura' },
+                          { k: 'accessory', icon: '💍', label: 'Acessório' },
+                        ] as const).map(({ k, icon, label }) => {
+                          const cid = b.skillCores?.[k]
+                          const core = cid ? SKILL_CORE_BY_ID.get(cid) : null
+                          if (!core) return null
+                          return (
+                            <span
+                              key={k}
+                              title={`${label}: ${core.namePt} (${core.nameEn})`}
+                              style={{
+                                fontSize: '0.66rem',
+                                padding: '2px 7px',
+                                borderRadius: 4,
+                                background: 'rgba(240,150,90,0.1)',
+                                border: '1px solid rgba(240,150,90,0.3)',
+                                color: '#f4c89a',
+                              }}
+                            >
+                              💎 {icon} <b>{core.namePt}</b>
+                            </span>
+                          )
+                        })}
+                      </div>
+                    )}
 
                     {/* Attribute badges (inline preview) */}
                     {b.rawAttributes && Object.keys(b.rawAttributes).length > 0 && (
@@ -885,7 +1414,7 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
 
                       {/* Tabs */}
                       <div style={{ display: 'flex', gap: 0, marginBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
-                        {(['stats', 'calc'] as const).map((tab) => (
+                        {(['gear', 'stats', 'calc'] as const).map((tab) => (
                           <button
                             key={tab}
                             onClick={() => setEditTab(tab)}
@@ -903,10 +1432,38 @@ export function Builds({ importRequest = 0 }: { importRequest?: number } = {}): 
                               letterSpacing: '0.07em',
                             }}
                           >
-                            {tab === 'stats' ? `${t('builds.editor.statsTab')} ${Object.keys(editData.rawStats ?? {}).length})` : t('builds.editor.calcTab')}
+                            {tab === 'gear'
+                              ? `🛡️ Equipamentos (${Object.keys(editData.equippedSlots ?? {}).length}/14)`
+                              : tab === 'stats'
+                                ? `${t('builds.editor.statsTab')} ${Object.keys(editData.rawStats ?? {}).length})`
+                                : t('builds.editor.calcTab')}
                           </button>
                         ))}
                       </div>
+
+                      {/* ── TAB: Equipamentos (14 slots com fotos e busca) ── */}
+                      {editTab === 'gear' && (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '0.6rem' }}>
+                          {GEAR_SLOT_DEFS.map((def) => {
+                            const uid = editData.equippedSlots?.[def.key]
+                            const item = uid ? EQUIPMENT_BY_UID.get(uid) ?? null : null
+                            return (
+                              <div key={def.key}>
+                                <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 3 }}>
+                                  {def.label}
+                                </div>
+                                <EquipmentPicker
+                                  slot={def.slot}
+                                  value={item}
+                                  compact
+                                  placeholder={`Escolher ${def.label}...`}
+                                  onChange={(picked) => updateEquippedSlot(def.key, picked)}
+                                />
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
 
                       {/* ── TAB: Stats completos ──────────────────────────── */}
                       {editTab === 'stats' && (

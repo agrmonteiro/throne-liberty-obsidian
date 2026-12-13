@@ -71,6 +71,10 @@ export function UpdateNotifier(): React.ReactElement | null {
     background: 'rgba(72, 187, 120, 0.1)',
     borderBottom: '1px solid rgba(72, 187, 120, 0.3)',
     flexShrink: 0,
+    // Fica acima da barra de arrastar da janela (zIndex 9999) e não é área de arraste
+    position: 'relative', zIndex: 10000,
+    // @ts-ignore
+    WebkitAppRegion: 'no-drag',
   }
   const bannerWarn: React.CSSProperties = {
     ...bannerGreen,
