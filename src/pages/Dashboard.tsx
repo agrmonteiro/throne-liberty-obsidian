@@ -7,6 +7,7 @@ import { calcTrueDps, critChanceFromStat, heavyChanceFromStat } from '../engine/
 import { hasCustomBaseLayer } from '../engine/characterLayers'
 import { syncAccountFromLogin } from '../engine/accountSync'
 import { useT } from '../i18n/useT'
+import { NpcapSetupAssistant } from '../components/NpcapSetupAssistant'
 import { TOOLTIP_CONTENT, TOOLTIP_LABEL, TOOLTIP_ITEM } from '../styles/chartStyles'
 import { fmt, fmtP } from '../engine/fmt'
 
@@ -185,6 +186,8 @@ export function Dashboard({ onNavigate }: Props): React.ReactElement {
             ))}
           </div>
         </div>
+
+        <NpcapSetupAssistant hideWhenReady />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
           {/* Passo 1: Overlay */}

@@ -10,9 +10,13 @@ import { spawn, execSync } from 'child_process'
 import { createWorker } from 'tesseract.js'
 import { listGameWindows, focusGameWindow, captureGameWindow, recognizeGameCapture } from './gameWindow'
 import { registerOverlay } from './overlay'
+import { checkCaptureEnvironment, openNpcapDownloadPage } from './systemCheck'
 
 // ─── Data directory (AppData/Roaming/Tier2 Command Lab/data) ──────────────────
 const DATA_DIR = path.join(app.getPath('userData'), 'data')
+
+ipcMain.handle('system:check-environment', () => checkCaptureEnvironment())
+ipcMain.handle('system:open-npcap-download', () => openNpcapDownloadPage())
 
 ipcMain.handle('combat-lab:list-windows', () => listGameWindows())
 ipcMain.handle('combat-lab:capture-window', async (event, sourceId: string) => {

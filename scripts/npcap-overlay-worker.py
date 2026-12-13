@@ -194,27 +194,89 @@ def is_loopback(address):
     return str(address).split('%')[0] in ('127.0.0.1', '::1')
 
 
+def is_ipv4(value):
+    if not value or ':' in str(value):
+        return False
+    parts = str(value).split('.')
+    return len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts)
+
+
 def endpoint_layers(snapshot):
-    """Separa presença do jogo, túnel e rota direta sem inspecionar tráfego amplo."""
+    """Separa presença do jogo, túnel local e rota direta IPv4 sem inspecionar tráfego amplo."""
     tcp = snapshot.get('tcp') or []
     if isinstance(tcp, dict):
         tcp = [tcp]
     loopback = [row for row in tcp if is_loopback(row.get('LocalAddress')) and is_loopback(row.get('RemoteAddress'))]
     ipv4_loopback = [row for row in loopback if row.get('LocalAddress') == row.get('RemoteAddress') == '127.0.0.1']
-    direct = [row for row in tcp if row not in loopback]
+    # Conexões diretas IPv4 do TL.exe (sem ExitLag); ignora HTTP/HTTPS (80/443) de launcher/telemetria.
+    direct = [
+        row for row in tcp
+        if row not in loopback
+        and is_ipv4(row.get('LocalAddress'))
+        and is_ipv4(row.get('RemoteAddress'))
+        and int(row.get('RemotePort', 0)) not in (80, 443)
+    ]
     return loopback, ipv4_loopback, direct
 
 
-def readiness_message(pids, loopback, ipv4_loopback, direct):
+def readiness_message(pids, loopback, ipv4_loopback, direct, capture_mode='loopback'):
     if not pids:
-        return 'Aguardando o processo do Throne and Liberty.'
-    if ipv4_loopback:
-        return 'Túnel local detectado. Aguardando o primeiro pacote de dano.'
+        return 'Aguardando o Throne and Liberty abrir.'
+    if capture_mode == 'loopback' and ipv4_loopback:
+        return 'Conectado ao jogo (via ExitLag / túnel local). Aguardando combate ou login.'
+    if capture_mode == 'direct' and direct:
+        return 'Conectado ao jogo (conexão direta). Aguardando combate ou login.'
     if loopback:
         return 'Túnel local IPv6 detectado; aguardando o fallback compatível de captura.'
     if direct:
-        return 'TL conectado, mas ainda fora do túnel local. Monitorando novas conexões automaticamente.'
-    return 'TL sem conexão de jogo ativa. Aguardando conexão.'
+        return 'Conexão direta do TL detectada. Preparando leitura…'
+    return 'TL aberto, aguardando entrar no servidor do jogo.'
+
+
+def extract_ipv4_packet(frame, link_type):
+    """Extrai o payload IPv4 de frames DLT_NULL (0 = Loopback) ou DLT_EN10MB (1 = Ethernet/Wi-Fi)."""
+    if link_type == 0:
+        return frame[4:] if len(frame) >= 24 else None
+    if link_type == 1:
+        if len(frame) < 34:
+            return None
+        ethertype = struct.unpack_from('!H', frame, 12)[0]
+        offset = 14
+        if ethertype == 0x8100 and len(frame) >= 38:
+            ethertype = struct.unpack_from('!H', frame, 16)[0]
+            offset = 18
+        if ethertype != 0x0800:
+            return None
+        return frame[offset:]
+    return None
+
+
+def select_capture_device(devices, ipv4_loopback, direct):
+    """Escolhe automaticamente Loopback (ExitLag) ou placa física (conexão direta)."""
+    loopback_dev = next((d for d in devices if 'Loopback' in d['name']), None)
+    if ipv4_loopback:
+        if not loopback_dev:
+            raise ValueError('Driver Npcap sem suporte a Loopback. Reinstale o Npcap marcando "Support loopback traffic".')
+        return 'loopback', loopback_dev, ipv4_loopback
+    if direct:
+        local_ips = {str(e['LocalAddress']) for e in direct if e.get('LocalAddress')}
+        direct_dev = next(
+            (d for d in devices if 'Loopback' not in d['name'] and any(ip in (d.get('ipv4s') or ()) for ip in local_ips)),
+            None,
+        )
+        if direct_dev:
+            matched = [e for e in direct if str(e.get('LocalAddress')) in (direct_dev.get('ipv4s') or ())]
+            return 'direct', direct_dev, matched or direct
+    if loopback_dev:
+        return 'loopback', loopback_dev, []
+    # Sem Loopback instalado, tenta a primeira placa física com IPv4 válido (ex.: aguardando TL abrir direto)
+    fallback_dev = next(
+        (d for d in devices if any(not ip.startswith('127.') and not ip.startswith('169.254.') for ip in (d.get('ipv4s') or ()))),
+        None,
+    )
+    if fallback_dev:
+        return 'direct', fallback_dev, []
+    raise ValueError('Nenhuma interface de rede Npcap disponível. Verifique a instalação do Npcap.')
 
 
 def player_identity(body, opcode=0x1234787f):
@@ -636,18 +698,21 @@ def live(reference_server_ports=(), follow=False, roster_diagnostic=False):
     api,directory = capture.load_api()
     api.pcap_datalink.restype = C.c_int
     api.pcap_datalink.argtypes = [C.c_void_p]
+    devices = capture.interfaces(api)
     data = capture.endpoints()
     local, decodable_local, direct = endpoint_layers(data)
-    if follow and not reference_server_ports and decodable_local:
-        reference_server_ports = tuple(sorted({int(e['RemotePort']) for e in decodable_local}))
-    if not decodable_local and not reference_server_ports and not follow:
-        raise ValueError('Conexão local do TL não encontrada. O caminho validado usa ExitLag.')
-    if reference_server_ports and not all(isinstance(port, int) and 0 < port < 65536 for port in reference_server_ports):
-        raise ValueError('Porta de referência inválida.')
-    expression = ('tcp and host 127.0.0.1 and ('+' or '.join(f'port {port}' for port in reference_server_ports)+')') if reference_server_ports else 'tcp and host 127.0.0.1' if follow else capture.filter_expression(dict(tcp=local,udp=[]))
-    device = next((d for d in capture.interfaces(api) if 'Loopback' in d['name']),None)
-    if not device:
-        raise ValueError('Npcap Loopback indisponível.')
+    capture_mode, device, active_rows = select_capture_device(devices, decodable_local, direct)
+    if capture_mode == 'loopback':
+        if follow and not reference_server_ports and active_rows:
+            reference_server_ports = tuple(sorted({int(e['RemotePort']) for e in active_rows}))
+        if not active_rows and not reference_server_ports and not follow:
+            raise ValueError('Conexão do TL não encontrada. Abra o jogo para iniciar a captura.')
+        if reference_server_ports and not all(isinstance(port, int) and 0 < port < 65536 for port in reference_server_ports):
+            raise ValueError('Porta de referência inválida.')
+        expression = ('tcp and host 127.0.0.1 and ('+' or '.join(f'port {port}' for port in reference_server_ports)+')') if reference_server_ports else 'tcp and host 127.0.0.1' if follow else capture.filter_expression(dict(tcp=local,udp=[]))
+    else:
+        reference_server_ports = tuple(sorted({int(e['RemotePort']) for e in active_rows})) if active_rows else ()
+        expression = capture.filter_expression(dict(tcp=active_rows, udp=[])) if active_rows else 'tcp and port 0'
     error = C.create_string_buffer(256)
     handle = api.pcap_open_live(device['name'].encode(),65535,0,100,error)
     if not handle:
@@ -664,11 +729,11 @@ def live(reference_server_ports=(), follow=False, roster_diagnostic=False):
         if api.pcap_setnonblock(handle,1,error):
             raise ValueError(error.value.decode(errors='replace'))
         link = api.pcap_datalink(handle)
-        if link != 0:
-            raise ValueError(f'Formato de interface não validado: {link}')
+        if link not in (0, 1):
+            raise ValueError(f'Formato de interface não suportado: {link}')
         streams = {}
         pending_connections = PendingConnections(reference_server_ports)
-        connections = {(int(e['LocalPort']), int(e['RemotePort'])): uuid4().hex for e in decodable_local}
+        connections = {(int(e['LocalPort']), int(e['RemotePort'])): uuid4().hex for e in active_rows}
         # Nem toda conexão local pertencente ao processo é o fluxo de jogo.
         # Um canal de autenticação/telemetria pode parecer um frame no meio da
         # captura e não deve encerrar o leitor de dano inteiro.
@@ -723,16 +788,22 @@ def live(reference_server_ports=(), follow=False, roster_diagnostic=False):
                     if failures >= 2:
                         rejected_streams.add(stream_key)
                     emit(dict(type='capture-channel-rejected', connectionId=connection, time=at,
-                              attempts=failures, message='Canal local ignorado: formato não reconhecido pelo protocolo do TL.'))
-        # Não declarar leitura ativa antes de o TL estar no túnel local. Após um
-        # reinício é comum o jogo abrir antes do ExitLag e manter TCP direto;
-        # esses bytes são cifrados e não podem ser interpretados pelo medidor.
-        tunnel_ready = bool(decodable_local)
+                              attempts=failures, message='Canal ignorado: formato não reconhecido pelo protocolo do TL.'))
+        tunnel_ready = bool(active_rows)
         emit(dict(type='status', state='live' if tunnel_ready else 'starting',
-                  message=readiness_message(game_pids, local, decodable_local, direct)))
+                  message=readiness_message(game_pids, local, decodable_local, direct, capture_mode)))
         while True:
             if updates:
-                refreshed_pids, refreshed_local, refreshed, refreshed_direct = updates.pop()
+                refreshed_pids, refreshed_local, refreshed_loopback, refreshed_direct = updates.pop()
+                # Se o jogador alternar entre conexão direta e ExitLag (ou abrir o jogo sem ExitLag enquanto estávamos esperando no Loopback),
+                # reinicia o worker limpo para abrir o adaptador correto.
+                if (capture_mode == 'loopback' and not refreshed_loopback and refreshed_direct) or (capture_mode == 'direct' and refreshed_loopback):
+                    raise ValueError('Modo de conexão alterado; reconectando captura…')
+                refreshed = refreshed_loopback if capture_mode == 'loopback' else [
+                    e for e in refreshed_direct if str(e.get('LocalAddress')) in (device.get('ipv4s') or ())
+                ]
+                if capture_mode == 'direct' and refreshed_direct and not refreshed:
+                    raise ValueError('Modo de conexão alterado; reconectando captura…')
                 refreshed_ports = tuple(sorted({int(e['RemotePort']) for e in refreshed}))
                 changed_process = refreshed_pids != game_pids
                 discovering = follow and not reference_server_ports
@@ -755,15 +826,20 @@ def live(reference_server_ports=(), follow=False, roster_diagnostic=False):
                 if now_tunnel_ready != tunnel_ready or changed_process:
                     tunnel_ready = now_tunnel_ready
                     emit(dict(type='status', state='live' if tunnel_ready else 'starting',
-                              message=readiness_message(refreshed_pids, refreshed_local, refreshed, refreshed_direct)))
+                              message=readiness_message(refreshed_pids, refreshed_local, refreshed_loopback, refreshed_direct, capture_mode)))
                 if pairs != set(connections) or changed_process or changed_tunnel:
                     for pair in list(connections):
                         if pair not in pairs:
                             retire(pair)
                     if not refreshed and not reference_server_ports and not follow:
                         raise ValueError('Conexão local do TL não encontrada. Aguardando reconexão.')
-                    if not reference_server_ports or changed_tunnel:
+                    if capture_mode == 'direct':
+                        expression = capture.filter_expression(dict(tcp=refreshed, udp=[])) if refreshed else 'tcp and port 0'
+                    elif not reference_server_ports or changed_tunnel:
                         expression = ('tcp and host 127.0.0.1 and ('+' or '.join(f'port {port}' for port in reference_server_ports)+')') if reference_server_ports else capture.filter_expression(dict(tcp=refreshed, udp=[]))
+                    else:
+                        expression = None
+                    if expression:
                         program = capture.Program()
                         if api.pcap_compile(handle, C.byref(program), expression.encode(), 1, 0xffffffff):
                             raise ValueError(api.pcap_geterr(handle).decode(errors='replace'))
@@ -788,16 +864,16 @@ def live(reference_server_ports=(), follow=False, roster_diagnostic=False):
             seconds, micros, size, _wire = struct.unpack('<IIII',C.string_at(header,16))
             if not 4 <= size <= 65535:
                 raise ValueError('Cabeçalho Npcap incompatível.')
-            raw = C.string_at(pointer,size)[4:]
-            if len(raw) < 20 or raw[0] >> 4 != 4 or raw[9] != 6:
+            raw = extract_ipv4_packet(C.string_at(pointer, size), link)
+            if not raw or len(raw) < 20 or raw[0] >> 4 != 4 or raw[9] != 6:
                 continue
             if struct.unpack_from('!H',raw,6)[0] & 0x3fff:
-                raise ValueError('Fragmentação IP não implementada na leitura ao vivo.')
+                continue
             tcp = raw[(raw[0]&15)*4:struct.unpack_from('!H',raw,2)[0]]
             if len(tcp) < 20:
                 continue
             a,b,seq = struct.unpack_from('!HHI',tcp)
-            if (reference_server_ports or follow) and raw[12:20] != b'\x7f\x00\x00\x01'*2:
+            if capture_mode == 'loopback' and (reference_server_ports or follow) and raw[12:20] != b'\x7f\x00\x00\x01'*2:
                 continue
             server_to_client = (b, a) in connections
             pair = (b, a) if server_to_client else (a, b)

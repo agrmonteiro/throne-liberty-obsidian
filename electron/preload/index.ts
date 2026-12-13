@@ -108,6 +108,8 @@ const dataAPI = {
   scraperReadLog:            ()                               => ipcRenderer.invoke('scraper:read-log'),
   scraperReinstallPlaywright: ()                              => ipcRenderer.invoke('scraper:reinstall-playwright'),
   pickLogFiles:          ()                                   => ipcRenderer.invoke('data:pick-log-files'),
+  checkEnvironment:      ()                                   => ipcRenderer.invoke('system:check-environment'),
+  openNpcapDownload:     ()                                   => ipcRenderer.invoke('system:open-npcap-download'),
 }
 
 // ─── Update API ───────────────────────────────────────────────────────────────

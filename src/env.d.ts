@@ -16,6 +16,17 @@ type ScraperDetection = {
   pythonVersion: string
 }
 
+type EnvironmentCheckResult = {
+  pythonEmbeddedOk: boolean
+  pythonPath: string | null
+  npcapInstalled: boolean
+  npcapLoopbackOk: boolean
+  npcapVersion: string | null
+  ready: boolean
+  readyDirectOnly: boolean
+  checkedAt: number
+}
+
 type OcrImportResult = {
   results?: Array<{ text: string; fileName: string }>
   failures?: string[]
@@ -68,6 +79,8 @@ interface DataAPI {
   scraperOpenLog: () => Promise<DataWriteResult>
   scraperReadLog: () => Promise<string>
   scraperReinstallPlaywright: () => Promise<{ ok: boolean; output?: string; error?: string }>
+  checkEnvironment: () => Promise<EnvironmentCheckResult>
+  openNpcapDownload: () => Promise<{ ok: boolean }>
 }
 
 type GameCaptureResult = {

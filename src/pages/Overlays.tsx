@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { MeterPanel, number } from '../components/MeterPanels'
 import { useOverlay } from '../hooks/useOverlay'
+import { NpcapSetupAssistant } from '../components/NpcapSetupAssistant'
 import { overlaySourceWarning } from '../engine/overlayMeter'
 import { OverlayHistoryView } from '../components/OverlayHistoryView'
 import { OverlaySourcesView } from '../components/OverlaySourcesView'
@@ -42,6 +43,7 @@ export function Overlays(): React.ReactElement {
       <button className="overlay-primary" onClick={() => act(() => busy ? window.overlayAPI.stop() : window.overlayAPI.start())}>
         {busy ? 'Parar leitura' : 'Iniciar leitura'}</button>
     </header>
+    <NpcapSetupAssistant />
     <div className={`overlay-connection ${state.status === 'error' ? 'error' : ''}`} role="status">
       <span className={`meter-dot ${state.status === 'live' && !sourceWarning ? 'on' : ''}`} />
       <span>{sourceWarning ?? state.message}</span>
@@ -128,9 +130,9 @@ export function Overlays(): React.ReactElement {
       </div>
       <div className="overlay-help-sections">
         <details className="overlay-requirements"><summary>Requisitos e compatibilidade</summary>
-          <ul><li>Windows e <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noreferrer">Python de 64 bits</a>. Python testado: 3.14.</li><li><a href="https://npcap.com/#download" target="_blank" rel="noreferrer">Npcap com Loopback disponível</a>. Versão testada: 1.89.</li>
-            <li>ExitLag ativo para TL e personagem conectado.</li></ul>
-          <p>Sem ExitLag, a leitura ao vivo ainda não é suportada. Python e Npcap são instalações separadas. Node.js, Git, Razer e log de combate não são necessários.</p>
+          <ul><li>Motor de captura já embutido no app (não precisa instalar Python).</li><li><a href="https://npcap.com/#download" target="_blank" rel="noreferrer">Npcap com Loopback disponível</a>. Versão testada: 1.89.</li>
+            <li>Funciona automaticamente tanto em <strong>conexão direta (sem ExitLag)</strong> quanto com <strong>ExitLag / NoPing / GearUP</strong>.</li></ul>
+          <p>Apenas o driver Npcap precisa ser instalado separadamente. Python, Node.js, Git, Razer e log de combate não são necessários.</p>
           <p>Use janela ou janela sem bordas para conferir os painéis. Tela cheia exclusiva não foi validada.</p>
         </details>
         <details><summary>Revisar uma captura</summary>

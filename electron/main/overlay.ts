@@ -699,6 +699,10 @@ export function registerOverlay(owner: BrowserWindow): void {
     status = 'stopped'; message = 'Leitura parada. O acumulado foi mantido.'
   }
   function python(): string {
+    const embedded = app.isPackaged
+      ? path.join(process.resourcesPath, 'python-runtime', 'python.exe')
+      : path.join(app.getAppPath(), 'resources', 'python-runtime', 'python.exe')
+    if (fs.existsSync(embedded)) return embedded
     const local = process.env.LOCALAPPDATA ?? ''
     const candidates = [path.join(local, 'Python', 'pythoncore-3.14-64', 'python.exe'),
       path.join(local, 'Programs', 'Python', 'Python314', 'python.exe'),
@@ -1062,15 +1066,15 @@ export function registerOverlay(owner: BrowserWindow): void {
     proc.on('error', error => {
       if (revision !== token) return
       finishEncounter('error')
-      status = 'error'; message = `Python/Npcap indisponível: ${error.message}`; child = null; broadcast()
+      status = 'error'; message = `Motor de captura indisponível: ${error.message}`; child = null; broadcast()
     })
     proc.on('exit', code => {
       if (revision !== token) return
       child = null
       finishEncounter(mode === 'replay' ? 'replay-end' : 'connection-end')
       if (status !== 'error') { status = code ? 'error' : 'stopped'; message = code ? (errors || 'Captura encerrada com erro.') : mode === 'replay' ? 'Reprodução concluída.' : 'Leitura encerrada.' }
-      if (mode === 'live' && /conexão local.*(encerrou|não encontrada)|Abra o TL|TL sem conexões|Lacuna na captura TCP/i.test(message)) {
-        status = 'starting'; message = 'Conexão interrompida. Nova tentativa de captura em 1 s…'
+      if (mode === 'live' && /conexão local.*(encerrou|não encontrada)|Modo de conexão alterado|Abra o TL|TL sem conexões|Lacuna na captura TCP/i.test(message)) {
+        status = 'starting'; message = 'Reconectando captura ao jogo em 1 s…'
         reconnectTimer = setTimeout(() => { reconnectTimer = undefined; start(); broadcast() }, 1000)
       }
       broadcast()

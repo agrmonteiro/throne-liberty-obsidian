@@ -3,7 +3,7 @@
 
 !macro customWelcomePage
   !define MUI_WELCOMEPAGE_TITLE "Bem-vindo ao Tier2 Command Lab"
-  !define MUI_WELCOMEPAGE_TEXT "Este assistente instalará o Tier2 Command Lab no seu computador.$\r$\n$\r$\nPara usar o Overlay de combate ao vivo e a Sincronização da Conta (Login), instale as dependências abaixo:$\r$\n- Python 64 bits: https://www.python.org/downloads/windows/$\r$\n- Npcap (marcar Loopback): https://npcap.com/#download$\r$\n$\r$\nNa tela final você poderá abrir esses links diretamente no navegador.$\r$\n$\r$\nClique em Avançar para continuar."
+  !define MUI_WELCOMEPAGE_TEXT "Este assistente instalará o Tier2 Command Lab no seu computador.$\r$\n$\r$\nO motor de captura já vem embutido — você não precisa instalar Python.$\r$\nPara usar o Overlay ao vivo e a Sincronização da Conta, basta ter o driver Npcap (com Loopback marcado):$\r$\n- Npcap: https://npcap.com/#download$\r$\n$\r$\nClique em Avançar para continuar."
   !insertmacro MUI_PAGE_WELCOME
 !macroend
 
@@ -23,16 +23,15 @@
   !endif
 
   Function OpenDependenciesLinks
-    ${StdUtils.ExecShellAsUser} $0 "https://www.python.org/downloads/windows/" "open" ""
     ${StdUtils.ExecShellAsUser} $0 "https://npcap.com/#download" "open" ""
   FunctionEnd
 
-  !define MUI_FINISHPAGE_TEXT "O Tier2 Command Lab foi instalado com sucesso.$\r$\n$\r$\nDependências para o Overlay ao vivo e Sincronização da Conta:$\r$\n- Python 64 bits: https://www.python.org/downloads/windows/$\r$\n- Npcap (com Loopback): https://npcap.com/#download"
+  !define MUI_FINISHPAGE_TEXT "O Tier2 Command Lab foi instalado com sucesso.$\r$\n$\r$\nSe ainda não tiver o driver de captura instalado, baixe o Npcap (marcando 'Support loopback traffic'):$\r$\n- https://npcap.com/#download"
   !define MUI_FINISHPAGE_SHOWREADME ""
   !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-  !define MUI_FINISHPAGE_SHOWREADME_TEXT "Abrir links das dependências no navegador (Python 64 bits e Npcap)"
+  !define MUI_FINISHPAGE_SHOWREADME_TEXT "Abrir download do Npcap no navegador (se ainda não instalado)"
   !define MUI_FINISHPAGE_SHOWREADME_FUNCTION "OpenDependenciesLinks"
-  !define MUI_FINISHPAGE_LINK "Guia de instalação e links das dependências (GitHub Release)"
+  !define MUI_FINISHPAGE_LINK "Guia de instalação e novidades (GitHub Release)"
   !define MUI_FINISHPAGE_LINK_LOCATION "https://github.com/agrmonteiro/tier2-command-lab-releases/releases/latest"
   !insertmacro MUI_PAGE_FINISH
 !macroend

@@ -72,3 +72,6 @@ __pycache__/
 *.pyc
 .playwright-cli/
 /processes2.txt
+
+# Runtime Python embarcado (baixado automaticamente por npm run ensure-python)
+resources/python-runtime/

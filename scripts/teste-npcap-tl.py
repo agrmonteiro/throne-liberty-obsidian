@@ -18,12 +18,29 @@ SCHEDULE = [(0, 'Parado, alvo selecionado, ataque automático desligado'),
             (95, 'Não pressione mais habilidades'), (100, 'Fim: encerre o log de combate')]
 
 
+class SockAddr(C.Structure):
+    _fields_ = [('sa_family', C.c_ushort), ('sa_data', C.c_ubyte * 14)]
+
+
+class PcapAddr(C.Structure):
+    pass
+
+
+PcapAddr._fields_ = [
+    ('next', C.POINTER(PcapAddr)),
+    ('addr', C.POINTER(SockAddr)),
+    ('netmask', C.c_void_p),
+    ('broadaddr', C.c_void_p),
+    ('dstaddr', C.c_void_p),
+]
+
+
 class Interface(C.Structure):
     pass
 
 
 Interface._fields_ = [('next', C.POINTER(Interface)), ('name', C.c_char_p),
-                     ('description', C.c_char_p), ('addresses', C.c_void_p), ('flags', C.c_uint)]
+                     ('description', C.c_char_p), ('addresses', C.POINTER(PcapAddr)), ('flags', C.c_uint)]
 
 
 class Program(C.Structure):
@@ -68,7 +85,20 @@ def interfaces(api):
         pointer = head
         while pointer:
             item = pointer.contents
-            result.append(dict(name=item.name.decode(), description=(item.description or b'').decode(errors='replace'), flags=item.flags))
+            ipv4s = []
+            addr_ptr = item.addresses
+            while addr_ptr:
+                addr_item = addr_ptr.contents
+                if addr_item.addr and addr_item.addr.contents.sa_family == 2:  # AF_INET
+                    raw = bytes(addr_item.addr.contents.sa_data[2:6])
+                    ipv4s.append('.'.join(str(b) for b in raw))
+                addr_ptr = addr_item.next
+            result.append(dict(
+                name=item.name.decode(),
+                description=(item.description or b'').decode(errors='replace'),
+                flags=item.flags,
+                ipv4s=ipv4s,
+            ))
             pointer = item.next
     finally:
         api.pcap_freealldevs(head)
