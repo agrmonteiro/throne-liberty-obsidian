@@ -11,12 +11,25 @@ import { createWorker } from 'tesseract.js'
 import { listGameWindows, focusGameWindow, captureGameWindow, recognizeGameCapture } from './gameWindow'
 import { registerOverlay } from './overlay'
 import { checkCaptureEnvironment, openNpcapDownloadPage } from './systemCheck'
+import {
+  getMcpOverviewStatus,
+  connectMcpClient,
+  disconnectMcpClient,
+  testMcpServer,
+  autoStartMcpBridgeIfEnabled,
+  stopMcpHttpBridge,
+  type McpClientId,
+} from './mcpManager'
 
 // ─── Data directory (AppData/Roaming/Tier2 Command Lab/data) ──────────────────
 const DATA_DIR = path.join(app.getPath('userData'), 'data')
 
 ipcMain.handle('system:check-environment', () => checkCaptureEnvironment())
 ipcMain.handle('system:open-npcap-download', () => openNpcapDownloadPage())
+ipcMain.handle('mcp:status', () => getMcpOverviewStatus())
+ipcMain.handle('mcp:connect', (_e, clientId: McpClientId) => connectMcpClient(clientId))
+ipcMain.handle('mcp:disconnect', (_e, clientId: McpClientId) => disconnectMcpClient(clientId))
+ipcMain.handle('mcp:test', () => testMcpServer())
 
 ipcMain.handle('combat-lab:list-windows', () => listGameWindows())
 ipcMain.handle('combat-lab:capture-window', async (event, sourceId: string) => {
@@ -1318,6 +1331,7 @@ if (singleInstance) app.whenReady().then(() => {
   ensureDataDir()
   const mainWindow = createWindow()
   registerOverlay(mainWindow)
+  autoStartMcpBridgeIfEnabled()
   if (migrationResult) {
     mainWindow.webContents.once('did-finish-load', () => {
       mainWindow.webContents.send('migration:done', migrationResult)
@@ -1327,6 +1341,10 @@ if (singleInstance) app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+})
+
+app.on('before-quit', () => {
+  stopMcpHttpBridge()
 })
 
 app.on('window-all-closed', () => {

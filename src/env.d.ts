@@ -27,6 +27,36 @@ type EnvironmentCheckResult = {
   checkedAt: number
 }
 
+type McpClientId = 'claude-desktop' | 'antigravity' | 'cursor' | 'windsurf' | 'vscode' | 'claude-code' | 'ollama'
+
+type McpClientStatus = {
+  id: McpClientId
+  name: string
+  description: string
+  installed: boolean
+  connected: boolean
+  configPath: string
+  extraInfo?: string
+  ollamaModels?: string[]
+  httpUrl?: string
+}
+
+type McpOverviewStatus = {
+  bundleReady: boolean
+  bundlePath: string
+  httpBridgeRunning: boolean
+  httpBridgeUrl: string
+  clients: McpClientStatus[]
+  snippetJson: string
+}
+
+type McpTestResult = {
+  ok: boolean
+  toolsCount: number
+  elapsedMs: number
+  error?: string
+}
+
 type OcrImportResult = {
   results?: Array<{ text: string; fileName: string }>
   failures?: string[]
@@ -81,6 +111,10 @@ interface DataAPI {
   scraperReinstallPlaywright: () => Promise<{ ok: boolean; output?: string; error?: string }>
   checkEnvironment: () => Promise<EnvironmentCheckResult>
   openNpcapDownload: () => Promise<{ ok: boolean }>
+  mcpStatus: () => Promise<McpOverviewStatus>
+  mcpConnect: (clientId: McpClientId) => Promise<{ ok: boolean; error?: string }>
+  mcpDisconnect: (clientId: McpClientId) => Promise<{ ok: boolean; error?: string }>
+  mcpTest: () => Promise<McpTestResult>
 }
 
 type GameCaptureResult = {

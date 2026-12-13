@@ -75,3 +75,6 @@ __pycache__/
 
 # Runtime Python embarcado (baixado automaticamente por npm run ensure-python)
 resources/python-runtime/
+
+# Bundle MCP compilado (gerado automaticamente por npm run build-mcp)
+resources/mcp/

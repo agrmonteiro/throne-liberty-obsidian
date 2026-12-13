@@ -4,6 +4,7 @@ import { useLocale } from '../store/useLocale'
 import { useT } from '../i18n/useT'
 import type { Lang } from '../i18n/translations'
 import { detectTier, type UiScalePref } from '../hooks/useAutoScale'
+import { McpConnectionsPanel } from '../components/McpConnectionsPanel'
 
 interface ScraperStatus {
   scraperFound: boolean
@@ -96,6 +97,9 @@ export function Settings(): React.ReactElement {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', maxWidth: 1040 }}>
+
+        {/* ── Assistentes de IA (MCP Server) ──────────────────────────── */}
+        <McpConnectionsPanel />
 
         {/* ── Scraper ─────────────────────────────────────────────────── */}
         <section className="tl-panel" style={{ gridColumn: '1 / -1' }}>

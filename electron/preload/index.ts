@@ -110,6 +110,10 @@ const dataAPI = {
   pickLogFiles:          ()                                   => ipcRenderer.invoke('data:pick-log-files'),
   checkEnvironment:      ()                                   => ipcRenderer.invoke('system:check-environment'),
   openNpcapDownload:     ()                                   => ipcRenderer.invoke('system:open-npcap-download'),
+  mcpStatus:             ()                                   => ipcRenderer.invoke('mcp:status'),
+  mcpConnect:            (clientId: string)                   => ipcRenderer.invoke('mcp:connect', clientId),
+  mcpDisconnect:         (clientId: string)                   => ipcRenderer.invoke('mcp:disconnect', clientId),
+  mcpTest:               ()                                   => ipcRenderer.invoke('mcp:test'),
 }
 
 // ─── Update API ───────────────────────────────────────────────────────────────

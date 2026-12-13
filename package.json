@@ -8,17 +8,20 @@
   "type": "module",
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "electron-vite build",
+    "build": "npm run build-mcp && electron-vite build",
+    "build-mcp": "node scripts/build-mcp.mjs",
     "ensure-python": "node scripts/ensure-python-runtime.mjs",
-    "package": "npm run ensure-python && electron-vite build && electron-builder --win",
+    "package": "npm run ensure-python && npm run build-mcp && electron-vite build && electron-builder --win",
     "preview": "electron-vite preview",
     "notify": "node scripts/notify-discord.mjs",
-    "publish": "npm run ensure-python && electron-vite build && electron-builder --win -p always"
+    "publish": "npm run ensure-python && npm run build-mcp && electron-vite build && electron-builder --win -p always"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "electron-updater": "^6.8.3",
     "recharts": "^2.12.7",
     "tesseract.js": "^5.1.1",
+    "zod": "^4.6.7",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
@@ -77,6 +80,10 @@
       {
         "from": "resources/python-runtime",
         "to": "python-runtime"
+      },
+      {
+        "from": "resources/mcp",
+        "to": "mcp"
       },
       {
         "from": "resources/questlog_scraper.exe",
