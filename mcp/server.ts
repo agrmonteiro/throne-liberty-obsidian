@@ -39,6 +39,9 @@ import {
   optimizeTopBisFromArsenal,
   evaluateEquipmentBuild,
   BIS_PRESETS,
+  DEFAULT_BIS_WEIGHTS,
+  type BisPriorityWeights,
+  type BisConstraints,
 } from '../src/engine/arsenalOptimizer'
 import {
   compareBuildsForUpgrade,
@@ -81,6 +84,65 @@ function errorResult(message: string) {
     isError: true,
     content: [{ type: 'text' as const, text: JSON.stringify({ error: message }) }],
   }
+}
+
+const WEAPON_ALIASES: Record<string, string> = {
+  crossbow: 'Crossbow', xbow: 'Crossbow', kcrossbow: 'Crossbow', balestra: 'Crossbow', besta: 'Crossbow',
+  bow: 'Bow', longbow: 'Bow', kbow: 'Bow', arco: 'Bow', 'arco longo': 'Bow',
+  dagger: 'Dagger', daggers: 'Dagger', kdagger: 'Dagger', adaga: 'Dagger', adagas: 'Dagger',
+  gauntlet: 'Gauntlet', gauntlets: 'Gauntlet', kgauntlet: 'Gauntlet', manopla: 'Gauntlet', manoplas: 'Gauntlet',
+  sword2h: 'Sword2h', greatsword: 'Sword2h', gs: 'Sword2h', ksword2h: 'Sword2h', 'espada larga': 'Sword2h', 'espada grande': 'Sword2h', montante: 'Sword2h',
+  sword: 'Sword', sns: 'Sword', ksword: 'Sword', espada: 'Sword', 'espada e escudo': 'Sword', escudo: 'Sword',
+  staff: 'Staff', kstaff: 'Staff', cajado: 'Staff', bastao: 'Staff', 'bastão': 'Staff',
+  wand: 'Wand', kwand: 'Wand', varinha: 'Wand', livro: 'Wand',
+  spear: 'Spear', kspear: 'Spear', lanca: 'Spear', 'lança': 'Spear',
+  orb: 'Orb', korb: 'Orb', orbe: 'Orb',
+}
+
+function normalizeWeaponCategory(input?: string): string | undefined {
+  if (!input) return undefined
+  const key = input.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  return WEAPON_ALIASES[key] ?? WEAPON_ALIASES[input.toLowerCase().trim()] ?? input
+}
+
+function inferAttackType(weaponMain?: string, weaponOff?: string): 'melee' | 'ranged' | 'magic' {
+  const m = normalizeWeaponCategory(weaponMain)
+  const o = normalizeWeaponCategory(weaponOff)
+  if (m === 'Crossbow' || m === 'Bow') return 'ranged'
+  if (m === 'Staff' || m === 'Wand' || m === 'Orb') return 'magic'
+  if (o === 'Crossbow' || o === 'Bow') return 'ranged'
+  if (o === 'Staff' || o === 'Wand' || o === 'Orb') return 'magic'
+  return 'melee'
+}
+
+type BuildFocus = 'balanced' | 'bonusDmg' | 'crit' | 'heavy' | 'attackSpeed' | 'cdr' | 'skillDmgBoost' | 'survivability'
+
+function weightsForFocus(focus: BuildFocus = 'balanced', custom?: Partial<BisPriorityWeights>): Partial<BisPriorityWeights> {
+  const base: Partial<BisPriorityWeights> = { ...DEFAULT_BIS_WEIGHTS }
+  switch (focus) {
+    case 'bonusDmg':
+      Object.assign(base, { dps: 75, bonusDmg: 100, attackSpeed: 65, cdr: 45, crit: 35, heavy: 45, skillDmgBoost: 30 })
+      break
+    case 'crit':
+      Object.assign(base, { dps: 85, crit: 100, attackSpeed: 40, cdr: 35, heavy: 45, bonusDmg: 20 })
+      break
+    case 'heavy':
+      Object.assign(base, { dps: 85, heavy: 100, crit: 45, attackSpeed: 40, cdr: 35, bonusDmg: 25 })
+      break
+    case 'attackSpeed':
+      Object.assign(base, { dps: 80, attackSpeed: 100, cdr: 60, bonusDmg: 55, crit: 40, heavy: 40 })
+      break
+    case 'cdr':
+      Object.assign(base, { dps: 80, cdr: 100, attackSpeed: 60, skillDmgBoost: 50, crit: 40, heavy: 40 })
+      break
+    case 'skillDmgBoost':
+      Object.assign(base, { dps: 85, skillDmgBoost: 100, crit: 50, heavy: 55, cdr: 45 })
+      break
+    case 'survivability':
+      Object.assign(base, { dps: 50, hp: 85, endurance: 80, evasion: 70, skillDmgResist: 75, hit: 60 })
+      break
+  }
+  return { ...base, ...(custom ?? {}) }
 }
 
 function summarizeBuild(b: Build, activeBuildId: string | null) {
@@ -642,6 +704,136 @@ export function createTier2McpServer(): McpServer {
   // ═══════════════════════════════════════════════════════════════════════════
 
   server.tool(
+    'design_build_from_scratch',
+    'Monta uma build completa do zero para qualquer combinação de armas e foco (ex.: "balestra e arco focada em bonus damage"): escolhe os 15 equipamentos ideais, distribui os 59 pontos de atributo (cap 130), calcula DPS Real / Crítico / Heavy / Bonus Damage na Engine v2, indica onde dropar/craftar cada item e opcionalmente já salva a build no app.',
+    {
+      weaponMain: z.string().describe('Arma principal em PT-BR ou EN (ex.: "balestra", "Crossbow", "manopla", "cajado")'),
+      weaponOff: z.string().describe('Arma secundária em PT-BR ou EN (ex.: "arco", "Bow", "adaga", "varinha")'),
+      focus: z.enum(['balanced', 'bonusDmg', 'crit', 'heavy', 'attackSpeed', 'cdr', 'skillDmgBoost', 'survivability']).optional().default('balanced').describe('Foco principal da build'),
+      attackType: z.enum(['melee', 'ranged', 'magic']).optional().describe('Opcional — inferido automaticamente das armas se omitido'),
+      poolMode: z.enum(['all', 'owned']).optional().default('all').describe('"all" = todos os 1.320 itens do jogo; "owned" = apenas o arsenal do jogador'),
+      character: z.string().optional().describe('Personagem opcional para marcar itens já possuídos no baú'),
+      constraints: z.record(z.number()).optional().describe('Metas mínimas opcionais (ex.: { minHit: 1200, minCrit: 1800, minHeavy: 800 })'),
+      topN: z.number().int().min(1).max(3).optional().default(3),
+      saveTop1AsName: z.string().optional().describe('Se informado, salva automaticamente a melhor build (#1) dentro do Tier2 Command Lab com este nome'),
+    },
+    async ({ weaponMain, weaponOff, focus, attackType, poolMode, character, constraints, topN, saveTop1AsName }) => {
+      const wMain = normalizeWeaponCategory(weaponMain)
+      const wOff = normalizeWeaponCategory(weaponOff)
+      const atkType = attackType ?? inferAttackType(wMain, wOff)
+      const ch = resolveCharacter(character)
+      const owned = ch?.ownedEquipment ?? {}
+      const weights = weightsForFocus(focus as BuildFocus)
+
+      const results = optimizeTopBisFromArsenal({
+        ownedEquipment: owned,
+        poolMode,
+        attackType: atkType,
+        weaponMainCategory: wMain,
+        weaponOffCategory: wOff,
+        shortFight60s: true,
+        weights,
+        constraints: constraints as BisConstraints | undefined,
+        baseLayer: ch?.baseLayer ?? null,
+      }, topN)
+
+      if (!results.length) {
+        return errorResult(`Não foi possível montar combinações para ${wMain} + ${wOff} no modo ${poolMode}.`)
+      }
+
+      const sourcesMap = ((equipmentSourcesRaw as any)?.byUid ?? {}) as Record<string, any>
+      const formatted = results.map((r, idx) => {
+        const stats = r.stats
+        const critPct = critChanceFromStat(stats.critHitChance + (stats.bossCritChance || 0), stats.targetEndurance) * 100
+        const heavyPct = heavyChanceFromStat(stats.heavyAttackChance + (stats.bossHeavyChance || 0), stats.targetHeavyEvasion || 0) * 100
+        const resCalc = calcResult(stats)
+        const sim60 = simulateTimeline60s(stats, { durationSec: 60 })
+        return {
+          rank: idx + 1,
+          summary: {
+            trueDps: Math.round(r.trueDps),
+            avgDamagePerCast: Math.round(resCalc.avgDamage),
+            totalDmg60s: Math.round(sim60.totalDmg60s || resCalc.totalDmg60s),
+            effectiveDps60s: Math.round((sim60.totalDmg60s || resCalc.totalDmg60s) / 60),
+            score: Number(r.score.toFixed(1)),
+          },
+          keyStats: {
+            bonusDmg: Math.round(stats.bonusDmg),
+            critHitChance: Math.round(stats.critHitChance),
+            bossCritChance: Math.round(stats.bossCritChance || 0),
+            critChancePct: Number(critPct.toFixed(1)),
+            critDmgPct: Number(stats.critDmgPct.toFixed(1)),
+            heavyAttackChance: Math.round(stats.heavyAttackChance),
+            bossHeavyChance: Math.round(stats.bossHeavyChance || 0),
+            heavyChancePct: Number(heavyPct.toFixed(1)),
+            heavyAttackDmgComp: Number(stats.heavyAttackDmgComp.toFixed(1)),
+            skillDmgBoost: Math.round(stats.skillDmgBoost),
+            attackSpeedPct: Number(stats.attackSpeedPct.toFixed(1)),
+            cdrPct: Number(stats.cdrPct.toFixed(1)),
+            minWeaponDmg: Math.round(stats.minWeaponDmg),
+            maxWeaponDmg: Math.round(stats.maxWeaponDmg),
+          },
+          attributesDistribution: r.attrs,
+          defense: r.defense,
+          activeSets: getActiveSetBonuses(r.equippedSlots),
+          items: Object.entries(r.equippedSlots).map(([slot, uid]) => {
+            const cat = EQUIPMENT_BY_UID.get(uid)
+            const src = sourcesMap[String(uid)] ?? null
+            return {
+              slot,
+              slotPt: cat ? SLOT_LABELS_PT[cat.slot] : slot,
+              uid,
+              namePt: cat?.namePt ?? `#${uid}`,
+              grade: cat?.grade ?? '',
+              setNamePt: cat?.setNamePt ?? null,
+              status: owned[uid] ? 'JA_POSSUI' : 'FARMAR',
+              obtainment: src ? {
+                craftable: src.craftable,
+                sources: src.sources,
+              } : null,
+            }
+          }),
+        }
+      })
+
+      let savedBuildId: string | null = null
+      if (saveTop1AsName && results[0]) {
+        const state = loadBuildsState()
+        const now = new Date().toISOString()
+        const id = `mcp-${randomUUID().slice(0, 8)}`
+        const top1 = results[0]
+        state.builds[id] = {
+          id,
+          name: saveTop1AsName,
+          weaponCombo: `${wMain} + ${wOff}`,
+          notes: `Montada via MCP (foco: ${focus}, tipo: ${atkType})`,
+          createdAt: now,
+          updatedAt: now,
+          stats: top1.stats,
+          equippedSlots: top1.equippedSlots,
+          slotExtraStats: top1.slotExtraStats,
+          skillCores: top1.skillCores,
+        }
+        saveBuildsState(state)
+        savedBuildId = id
+      }
+
+      const foods = (((consumablesCatalogRaw as any)?.items ?? []) as Array<any>)
+        .filter(f => f.category === 'food')
+        .filter(f => /dano|cr[ií]tico|pesado|chefe|ataque|banquete/i.test(`${f.namePt} ${f.descriptionPt}`))
+        .slice(0, 5)
+        .map(f => ({ namePt: f.namePt, descriptionPt: f.descriptionPt }))
+
+      return jsonResult({
+        request: { weaponMain: wMain, weaponOff: wOff, attackType: atkType, focus, poolMode },
+        savedBuildId,
+        topBuilds: formatted,
+        suggestedFoods: foods,
+      })
+    },
+  )
+
+  server.tool(
     'optimize_bis_from_arsenal',
     'Calcula as melhores combinações BiS usando APENAS os equipamentos que o personagem já possui na bolsa/armazém/equipados.',
     {
@@ -662,9 +854,9 @@ export function createTier2McpServer(): McpServer {
       const results = optimizeTopBisFromArsenal({
         ownedEquipment: ch.ownedEquipment,
         poolMode: 'owned',
-        attackType,
-        weaponMainCategory,
-        weaponOffCategory,
+        attackType: attackType ?? inferAttackType(weaponMainCategory, weaponOffCategory),
+        weaponMainCategory: normalizeWeaponCategory(weaponMainCategory),
+        weaponOffCategory: normalizeWeaponCategory(weaponOffCategory),
         weights: preset?.weights,
         constraints: preset?.constraints,
         baseBuild,
@@ -710,9 +902,9 @@ export function createTier2McpServer(): McpServer {
       const results = optimizeTopBisFromArsenal({
         ownedEquipment: owned,
         poolMode: 'all',
-        attackType,
-        weaponMainCategory,
-        weaponOffCategory,
+        attackType: attackType ?? inferAttackType(weaponMainCategory, weaponOffCategory),
+        weaponMainCategory: normalizeWeaponCategory(weaponMainCategory),
+        weaponOffCategory: normalizeWeaponCategory(weaponOffCategory),
         weights: preset?.weights,
         constraints: preset?.constraints,
         baseBuild,
@@ -1005,6 +1197,24 @@ export function createTier2McpServer(): McpServer {
   // ═══════════════════════════════════════════════════════════════════════════
   // PROMPTS PRONTOS PARA JOGADORES CASUAIS
   // ═══════════════════════════════════════════════════════════════════════════
+
+  server.prompt(
+    'montar-build-do-zero',
+    'Monta uma build completa a partir de duas armas e um foco (ex.: balestra e arco focada em bonus damage), mostrando os 15 itens ideais, onde dropar, atributos e resultado na Engine v2.',
+    {
+      armas: z.string().describe('Ex.: balestra e arco'),
+      foco: z.string().describe('Ex.: bonus damage, critico, ataque pesado, velocidade'),
+    },
+    async ({ armas, foco }) => ({
+      messages: [{
+        role: 'user',
+        content: {
+          type: 'text',
+          text: `Use a ferramenta design_build_from_scratch do Tier2 Command Lab para montar uma build de ${armas} focada em ${foco}. Apresente em português claro para um jogador casual: 1) Os 15 itens ideais + onde dropar/craftar cada um, 2) Os bônus de conjunto (sets) ativos, 3) Como distribuir os pontos de atributo (STR/DEX/WIS/PER/CON), 4) O resultado final de DPS, Bonus Damage, Crítico e Ataque Pesado, e pergunte se quero salvar essa build direto no app.`,
+        },
+      }],
+    }),
+  )
 
   server.prompt(
     'avaliar-minha-build',

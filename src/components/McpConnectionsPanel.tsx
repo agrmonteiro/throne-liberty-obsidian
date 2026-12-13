@@ -11,8 +11,9 @@ const CLIENT_ICONS: Record<McpClientId, string> = {
 }
 
 const SAMPLE_PROMPTS = [
+  'Quero montar uma build de balestra e arco focada em bonus damage usando o Tier2 Command Lab. Me ajuda a achar os itens ideais, montar os status e ver como ficaria o resultado.',
   'Analise minha build do Tier2 Command Lab e me diga em linguagem simples o que posso trocar grátis usando o que já está no meu baú.',
-  'Use o Otimizador BiS global do Tier2 Command Lab para me dizer quais 3 peças devo farmar primeiro e quanto de DPS cada uma dá.',
+  'Use o Otimizador BiS global do Tier2 Command Lab para me dizer quais 3 peças devo farmar primeiro e onde dropar cada uma.',
   'Compare meu último boss capturado no Overlay com meu potencial teórico e me dê 3 dicas práticas.',
 ]
 
