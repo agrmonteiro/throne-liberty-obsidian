@@ -1,5 +1,8 @@
 import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
+import equipmentSourcesRaw from '../data/equipmentSources.json'
+
+const SOURCES_BY_UID = ((equipmentSourcesRaw as { byUid?: Record<string, { craftable?: boolean; sources?: string[]; dropsFrom?: string[] }> }).byUid ?? {})
 import {
   SLOT_LABELS_PT,
   STAT_LABELS_PT,
@@ -252,6 +255,21 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
           💎 Peça Heroica · aceita status variáveis e Núcleo de Habilidade
         </div>
       )}
+
+      {(() => {
+        const src = SOURCES_BY_UID[String(item.uid)]
+        if (!src) return null
+        const labels = [
+          ...(src.sources ?? []),
+          ...(src.craftable ? ['Craftável (Ferreiro / Litografia)'] : []),
+        ]
+        if (!labels.length) return null
+        return (
+          <div style={{ marginTop: 7, padding: '0.32rem 0.5rem', borderRadius: 6, background: 'rgba(56,189,248,0.08)', border: '1px solid rgba(56,189,248,0.25)', fontSize: '0.67rem', color: '#bae6fd' }}>
+            <strong>📍 Onde conseguir:</strong> {labels.join(' · ')}
+          </div>
+        )
+      })()}
 
       <div style={{ marginTop: 8, paddingTop: 5, borderTop: '1px solid rgba(255,255,255,0.06)', fontSize: '0.62rem', color: '#6b7280', fontFamily: 'JetBrains Mono, monospace', display: 'flex', justifyContent: 'space-between' }}>
         <span>UID {item.uid}</span>

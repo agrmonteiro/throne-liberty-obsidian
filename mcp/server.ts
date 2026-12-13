@@ -56,6 +56,9 @@ import {
   type RuneColor,
 } from '../src/engine/types'
 import equipmentSetsRaw from '../src/data/equipmentSets.json'
+import equipmentSourcesRaw from '../src/data/equipmentSources.json'
+import consumablesCatalogRaw from '../src/data/consumablesCatalog.json'
+import traitResonanceRaw from '../src/data/traitResonanceCatalog.json'
 
 import {
   resolveDataDir,
@@ -363,10 +366,14 @@ export function createTier2McpServer(): McpServer {
       if (!item) return errorResult(`Equipamento UID ${uid} não encontrado no catálogo.`)
       const ch = resolveCharacter()
       const ownedMeta = ch?.ownedEquipment?.[uid] ?? null
+      const sourceInfo = (equipmentSourcesRaw as any)?.byUid?.[String(uid)] ?? null
+      const resonanceInfo = (traitResonanceRaw as any)?.byUid?.[String(uid)] ?? null
       return jsonResult({
         ...item,
         ownedByActiveCharacter: Boolean(ownedMeta),
         ownedMeta,
+        obtainment: sourceInfo,
+        traitResonance: resonanceInfo,
       })
     },
   )
@@ -436,6 +443,81 @@ export function createTier2McpServer(): McpServer {
         cores: results.slice(0, 50),
         variableStatOptions: VARIABLE_STAT_OPTIONS,
       })
+    },
+  )
+
+  server.tool(
+    'get_equipment_sources',
+    'Responde onde dropar ou se é possível craftar qualquer equipamento (Chefe Mundial, Masmorra, Raid de Guilda, Abismo ou Craft) pelo UID ou nome.',
+    {
+      uid: z.number().int().optional().describe('UID oficial do equipamento'),
+      query: z.string().optional().describe('Nome do equipamento em PT-BR ou EN (se não souber o UID)'),
+    },
+    async ({ uid, query }) => {
+      const sourcesMap = ((equipmentSourcesRaw as any)?.byUid ?? {}) as Record<string, any>
+      if (uid) {
+        const item = EQUIPMENT_BY_UID.get(uid)
+        if (!item) return errorResult(`Equipamento UID ${uid} não encontrado.`)
+        return jsonResult({
+          uid,
+          namePt: item.namePt,
+          nameEn: item.nameEn,
+          obtainment: sourcesMap[String(uid)] ?? { craftable: false, sources: [], dropsFrom: [] },
+        })
+      }
+      if (!query) return errorResult('Informe uid ou query (nome do item).')
+      const matches = searchEquipment(query, { limit: 10 })
+      return jsonResult({
+        total: matches.length,
+        items: matches.map(m => ({
+          uid: m.uid,
+          namePt: m.namePt,
+          slot: m.slot,
+          obtainment: sourcesMap[String(m.uid)] ?? { craftable: false, sources: [], dropsFrom: [] },
+        })),
+      })
+    },
+  )
+
+  server.tool(
+    'search_consumables',
+    'Pesquisa comidas oficiais de culinária, elixires e remédios do Throne and Liberty com nome PT-BR/EN e descrição dos efeitos.',
+    {
+      query: z.string().optional().describe('Busca por nome ou efeito (ex.: Banquete, Crítico, Pesado, Chefe)'),
+      category: z.enum(['food', 'elixir', 'remedy']).optional(),
+      limit: z.number().int().min(1).max(100).optional().default(30),
+    },
+    async ({ query, category, limit }) => {
+      const all = ((consumablesCatalogRaw as any)?.items ?? []) as Array<any>
+      const q = query?.toLowerCase().trim()
+      const filtered = all
+        .filter(i => !category || i.category === category)
+        .filter(i => !q || `${i.namePt} ${i.nameEn} ${i.descriptionPt}`.toLowerCase().includes(q))
+      return jsonResult({ total: filtered.length, items: filtered.slice(0, limit) })
+    },
+  )
+
+  server.tool(
+    'list_trait_resonances',
+    'Consulta os custos e grupos oficiais de Ressonância de Trait por slot ou por equipamento (UID).',
+    {
+      uid: z.number().int().optional().describe('UID específico de um equipamento'),
+      slot: z.string().optional().describe('Slot opcional (weapon, head, chest, hands, legs, feet, cloak, necklace, bracelet, ring, belt, earring, brooch)'),
+    },
+    async ({ uid, slot }) => {
+      const resData = traitResonanceRaw as any
+      if (uid) {
+        const item = EQUIPMENT_BY_UID.get(uid)
+        return jsonResult({
+          uid,
+          namePt: item?.namePt ?? `#${uid}`,
+          resonance: resData?.byUid?.[String(uid)] ?? null,
+        })
+      }
+      if (slot) {
+        return jsonResult({ slot, summary: resData?.bySlot?.[slot] ?? null })
+      }
+      return jsonResult({ totalMapped: resData?.totalMapped ?? 0, bySlot: resData?.bySlot ?? {} })
     },
   )
 
@@ -651,6 +733,7 @@ export function createTier2McpServer(): McpServer {
             namePt: EQUIPMENT_BY_UID.get(uid)?.namePt ?? `#${uid}`,
             rarity: EQUIPMENT_BY_UID.get(uid)?.rarity ?? 'unknown',
             status: owned[uid] ? 'JA_POSSUI' : 'FARMAR',
+            obtainment: owned[uid] ? undefined : ((equipmentSourcesRaw as any)?.byUid?.[String(uid)] ?? null),
           })),
         })),
       })
