@@ -20,6 +20,7 @@ import {
 import { useLangText } from '../i18n/useT'
 import { EquipmentIcon } from '../components/EquipmentPicker'
 import { WithEquipmentTooltip } from '../components/EquipmentTooltip'
+import { HelpTip } from '../components/HelpTip'
 import { SkillCorePicker } from '../components/SkillCoreAndVars'
 import { SKILL_CORE_BY_ID } from '../engine/skillCoresCatalog'
 import {
@@ -932,6 +933,47 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     <><strong>{tr('todos os itens do catálogo oficial', 'all items in the official catalog')}</strong></>
                   )}.
                 </div>
+                <details
+                  style={{
+                    marginTop: 8,
+                    maxWidth: 540,
+                    width: '100%',
+                    textAlign: 'left',
+                    background: 'rgba(255,255,255,0.025)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    borderRadius: 8,
+                    padding: '0.55rem 0.8rem',
+                    fontSize: '0.73rem',
+                    color: 'var(--text-soft)',
+                  }}
+                >
+                  <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#93c5fd' }}>
+                    {tr('ℹ️ Nota Técnica: por que o DPS Index é menor que um parse de 900k no Guild Boss?', 'ℹ️ Technical Note: why is DPS Index lower than a 900k Guild Boss parse?')}
+                  </summary>
+                  <div style={{ marginTop: 6, lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    <div>
+                      <strong>{tr('• DPS Index (Offline):', '• DPS Index (Offline):')}</strong>{' '}
+                      {tr(
+                        'É um índice padronizado sem buffs de PT (sem Marca Mortal, Foco Elevado, Devoção de Sangue, Guardião ou Estelarita) feito para comparar trocas de peças e ganhos percentuais (+% DPS) de forma exata e sem ruído.',
+                        'A standardized unbuffed baseline (no party buffs like Deadly Marker, High Focus, Blood Devotion, Guardian, or Stellarite) designed for clean, apples-to-apples % DPS comparisons across gear swaps.',
+                      )}
+                    </div>
+                    <div>
+                      <strong>{tr('• Modo Híbrido (Overlay Pull):', '• Hybrid Mode (Overlay Pull):')}</strong>{' '}
+                      {tr(
+                        'Quando você seleciona um combate real capturado no Overlay na barra superior, a simulação calibra sobre a sua rotação real de skills.',
+                        'Select a real boss pull captured in the Overlay above to calibrate the simulation against your actual skill rotation.',
+                      )}
+                    </div>
+                    <div>
+                      <strong>{tr('• Regras reais da Engine v2:', '• Engine v2 In-Game Rules:')}</strong>{' '}
+                      {tr(
+                        'Cap de 130 nos atributos, 1 Armadura + 1 Acessório Heroicos obrigatórios para ativar Núcleos, 122 Núcleos de Habilidade modelados, Dano Pesado 1:1 (ID 288) e proteção contra acúmulo duplo de sets.',
+                        '130 attribute cap, mandatory 1 Heroic Armor + 1 Heroic Accessory for Skill Core activation, 122 modeled Skill Cores, 1:1 Heavy Attack Damage (ID 288), and non-stacking set protection.',
+                      )}
+                    </div>
+                  </div>
+                </details>
               </div>
             ) : (
               <>
@@ -955,22 +997,22 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                           <span style={{ fontWeight: 800, fontSize: '0.82rem', color: i === 0 ? '#f0cc55' : '#e2e4ec' }}>
-                            {i === 0 ? '🏆 #1 BiS' : `#${i + 1} Alternativa`}
+                            {i === 0 ? '🏆 #1 BiS' : tr(`#${i + 1} Alternativa`, `#${i + 1} Alternative`)}
                           </span>
                           {totalChecks > 0 && (
                             <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: 4, fontWeight: 700, background: r.allConstraintsMet ? 'rgba(61,214,140,0.16)' : 'rgba(245,158,11,0.16)', color: r.allConstraintsMet ? '#3dd68c' : '#fbbf24' }}>
-                              {r.allConstraintsMet ? '✅ Todas metas' : `⚠️ ${metCount}/${totalChecks}`}
+                              {r.allConstraintsMet ? tr('✅ Todas metas', '✅ All goals') : `⚠️ ${metCount}/${totalChecks}`}
                             </span>
                           )}
                         </div>
                         <div className="font-mono" style={{ fontSize: '0.92rem', fontWeight: 700, color: '#3dd68c', display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-                          <span>{fmt(r.timelineSim ? r.timelineSim.dps : r.trueDps)} DPS</span>
+                          <span>{fmt(r.timelineSim ? r.timelineSim.dps : r.trueDps)} {simulationMode === 'overlayPull' ? 'DPS (Pull)' : 'DPS Index'}</span>
                           {r.baseBuildDps && r.baseBuildDps > 0 && (() => {
                             const deltaPct = ((r.trueDps - r.baseBuildDps) / r.baseBuildDps) * 100
                             const col = deltaPct >= 0.05 ? '#3dd68c' : deltaPct <= -0.05 ? '#f87171' : '#f0cc55'
                             return (
                               <span style={{ fontSize: '0.66rem', fontWeight: 700, color: col }}>
-                                ({deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% vs Ficha)
+                                ({deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% {tr('vs Ficha', 'vs Sheet')})
                               </span>
                             )
                           })()}
@@ -989,7 +1031,13 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <div>
                         <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#f0cc55', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span>{selectedRank === 0 ? '🏆 #1 Combinação BiS' : `#${selectedRank + 1} Alternativa BiS`} · {currentResult.filledSlots}/14 slots</span>
+                          <span>{selectedRank === 0 ? tr('🏆 #1 Combinação BiS', '🏆 #1 BiS Setup') : tr(`#${selectedRank + 1} Alternativa BiS`, `#${selectedRank + 1} BiS Alternative`)} · {currentResult.filledSlots}/14 slots</span>
+                          <HelpTip
+                            help={tr(
+                              'O DPS Index é uma base padronizada sem buffs de PT (sem Marca Mortal / Foco Elevado / Guardião / Estelarita) para medir ganhos % exatos entre peças — por isso é menor que um parse buffado de 800k–900k em Guild Boss.',
+                              'DPS Index is a standardized unbuffed baseline (no Deadly Marker / High Focus / Blood Devotion / Guardian / Stellarite) built for exact % gear comparisons — it is intentionally not a raid-buffed 800k–900k Guild Boss parse.',
+                            )}
+                          />
                           {currentResult.baseBuildDps && currentResult.baseBuildDps > 0 && (() => {
                             const deltaPct = ((currentResult.trueDps - currentResult.baseBuildDps) / currentResult.baseBuildDps) * 100
                             const isUp = deltaPct >= 0.05
@@ -1007,15 +1055,15 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                                   color: isUp ? '#3dd68c' : isDown ? '#fca5a5' : '#f0cc55',
                                 }}
                               >
-                                {deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% vs Ficha Real ({fmt(currentResult.baseBuildDps)} DPS)
+                                {deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% {tr('vs Ficha Real', 'vs Live Sheet')} ({fmt(currentResult.baseBuildDps)} {tr('Índice', 'Index')})
                               </span>
                             )
                           })()}
                         </div>
                         <div style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
-                          Score ponderado: <strong style={{ color: '#e2e4ec' }}>{fmt(currentResult.score)}</strong>
+                          {tr('Score ponderado:', 'Weighted score:')} <strong style={{ color: '#e2e4ec' }}>{fmt(currentResult.score)}</strong>
                           {currentResult.calibratedFromBase && selectedBaseBuild && (
-                            <span style={{ color: '#3dd68c', marginLeft: 8 }}>· Calibrado sobre "{selectedBaseBuild.name}"</span>
+                            <span style={{ color: '#3dd68c', marginLeft: 8 }}>· {tr('Calibrado sobre', 'Calibrated on')} "{selectedBaseBuild.name}"</span>
                           )}
                         </div>
                       </div>
@@ -1029,7 +1077,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                         </button>
                         {onOpenBuilds && (
                           <button className="tl-btn-ghost" style={{ fontSize: '0.74rem' }} onClick={onOpenBuilds}>
-                            📁 Ir para Builds
+                            {tr('📁 Ir para Builds', '📁 Go to Builds')}
                           </button>
                         )}
                       </div>

@@ -311,7 +311,7 @@ export function createTier2McpServer(): McpServer {
   const server = new McpServer(
     {
       name: 'tier2-command-lab',
-      version: '2.0.2',
+      version: '2.0.3',
     },
     {
       instructions: MCP_SPECIALIST_INSTRUCTIONS,

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import { useLangText } from '../i18n/useT'
 
 interface Props {
   /** Explicação principal — o que é o campo */
@@ -14,6 +15,7 @@ const TIP_W = 280
  * bounding rect do ícone, então nunca é cortado por containers com overflow.
  */
 export function HelpTip({ help, where }: Props): React.ReactElement {
+  const { tr } = useLangText()
   const ref = useRef<HTMLSpanElement>(null)
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
 
@@ -54,7 +56,7 @@ export function HelpTip({ help, where }: Props): React.ReactElement {
           <div>{help}</div>
           {where && (
             <div style={{ marginTop: 5, color: 'var(--gold-l, #f0cc55)' }}>
-              <strong>📍 Onde achar:</strong> {where}
+              <strong>{tr('📍 Onde achar:', '📍 Where to find:')}</strong> {where}
             </div>
           )}
         </div>
