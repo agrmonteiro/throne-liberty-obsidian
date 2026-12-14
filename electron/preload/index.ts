@@ -97,8 +97,11 @@ const dataAPI = {
   onMigration:           (cb: (payload: { files: string[] }) => void) => {
     ipcRenderer.once('migration:done', (_e, p) => cb(p))
   },
-  // Error report
+  // Error report & Feedback
   sendReport:            (note: string)                       => ipcRenderer.invoke('report:send', note),
+  sendFeedback:          (payload: { category: 'bug' | 'feature' | 'build' | 'other'; message: string; playerName?: string; activePage?: string; includeLogs?: boolean }) =>
+    ipcRenderer.invoke('feedback:send', payload),
+  openFeedbackGithub:    ()                                   => ipcRenderer.invoke('feedback:open-github'),
   // Scraper setup
   scraperGetPath:        ()                                   => ipcRenderer.invoke('scraper:get-path'),
   scraperSetPath:        (p: string)                          => ipcRenderer.invoke('scraper:set-path', p),

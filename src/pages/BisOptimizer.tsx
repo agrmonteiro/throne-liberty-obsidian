@@ -392,9 +392,53 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                 onChange={(e) => applyPreset(e.target.value)}
                 style={{ fontSize: '0.77rem', padding: '0.3rem 0.55rem', width: '100%' }}
               >
-                {BIS_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>📋 {p.name}</option>
-                ))}
+                {[
+                  {
+                    label: '⚔️ DPS Corpo a Corpo (PvE & PvP)',
+                    match: (p: typeof BIS_PRESETS[number]) =>
+                      p.attackType === 'melee' &&
+                      !p.id.startsWith('tank_') &&
+                      !p.id.startsWith('templar_') &&
+                      p.id !== 'pvp_defensivo' &&
+                      p.id !== 'pure_dps',
+                  },
+                  {
+                    label: '🏹 DPS à Distância (PvE & PvP)',
+                    match: (p: typeof BIS_PRESETS[number]) => p.attackType === 'ranged',
+                  },
+                  {
+                    label: '🔮 DPS Mágico (PvE & PvP)',
+                    match: (p: typeof BIS_PRESETS[number]) =>
+                      p.attackType === 'magic' &&
+                      !p.id.startsWith('healer_') &&
+                      !p.id.startsWith('wand_orb_healer_'),
+                  },
+                  {
+                    label: '🛡️ Tanks (PvE & PvP)',
+                    match: (p: typeof BIS_PRESETS[number]) =>
+                      p.id.startsWith('tank_') || p.id.startsWith('templar_'),
+                  },
+                  {
+                    label: '💚 Healers (PvE & PvP)',
+                    match: (p: typeof BIS_PRESETS[number]) =>
+                      p.id.startsWith('healer_') || p.id.startsWith('wand_orb_healer_'),
+                  },
+                  {
+                    label: '⚙️ Genéricos',
+                    match: (p: typeof BIS_PRESETS[number]) =>
+                      p.id === 'pvp_defensivo' || p.id === 'pure_dps',
+                  },
+                ].map((group) => {
+                  const items = BIS_PRESETS.filter(group.match)
+                  if (items.length === 0) return null
+                  return (
+                    <optgroup key={group.label} label={group.label}>
+                      {items.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </optgroup>
+                  )
+                })}
                 {presetId === 'custom' && <option value="custom">🎛️ Personalizado</option>}
               </select>
             </div>

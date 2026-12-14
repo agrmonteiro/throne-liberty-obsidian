@@ -102,6 +102,14 @@ interface DataAPI {
   combatlogDeleteFile: (filePath: string) => Promise<DataWriteResult>
   onMigration: (cb: (payload: { files: string[] }) => void) => void
   sendReport: (note: string) => Promise<DataWriteResult>
+  sendFeedback: (payload: {
+    category: 'bug' | 'feature' | 'build' | 'other'
+    message: string
+    playerName?: string
+    activePage?: string
+    includeLogs?: boolean
+  }) => Promise<DataWriteResult>
+  openFeedbackGithub: () => Promise<DataWriteResult>
   scraperGetPath: () => Promise<string | null>
   scraperSetPath: (path: string) => Promise<DataWriteResult>
   scraperPickFile: () => Promise<string | null>

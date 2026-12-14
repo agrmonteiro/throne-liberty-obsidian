@@ -128,6 +128,12 @@ export function importCharacterSnapshot(
   const direct: Array<[string, keyof BuildStats]> = [['kAttackSpeedModifier','attackSpeedPct'],['kSkillCooldownModifier','cdrPct'],
     ['kSkillPowerAmplification','skillDmgBoost'],['kDamageReductionPenetration','bonusDmg'],['kCriticalDamageDealtModifier','critDmgPct']]
   for (const [symbol,key] of direct) if (values.has(symbol)) patch[key] = values.get(symbol)!
+  // kDoubleDamageDealtModifier (ID 288): ficha inicia em +100% (multiplicador 2.0x);
+  // excedente acima de 100% é o bônus heavyAttackDmgComp (ex.: 116% -> 16.0).
+  if (values.has('kDoubleDamageDealtModifier')) {
+    const rawHeavyDmg = values.get('kDoubleDamageDealtModifier')!
+    patch.heavyAttackDmgComp = Math.max(0, Number((rawHeavyDmg - 100).toFixed(1)))
+  }
   const family = attackType ? { melee:'Melee', ranged:'Range', magic:'Magic' }[attackType] : undefined
   if (family) {
     const crit = values.get(`k${family}CriticalAttack`) ?? values.get('kAllCriticalAttack')

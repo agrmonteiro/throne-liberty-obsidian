@@ -35,6 +35,7 @@ import {
   searchSkillCores,
   VARIABLE_STAT_OPTIONS,
 } from '../src/engine/skillCoresCatalog'
+import { SKILL_CORE_EFFECTS } from '../src/engine/skillCoreEffects'
 import {
   optimizeTopBisFromArsenal,
   evaluateEquipmentBuild,
@@ -235,11 +236,87 @@ function buildHealthDiagnosis(stats: BuildStats) {
   }
 }
 
+const MCP_SPECIALIST_INSTRUCTIONS = [
+  'Você está conectado ao Tier2 Command Lab (Throne and Liberty · Engine v2), o motor oficial de análise de builds, arsenal e logs de combate do jogador.',
+  '',
+  '=== REGRAS DE OURO DO JOGO (VALIDE SEMPRE ANTES DE RECOMENDAR) ===',
+  '1. HEROICOS E NÚCLEOS DE HABILIDADE: 1 Armadura Heroica + 1 Acessório Heroico são OBRIGATÓRIOS na build para habilitar os Núcleos de Habilidade correspondentes. A Arma Heroica é OPCIONAL (várias builds preferem Archboss T2 ou dependem do núcleo da arma). Limite máximo: 1 Heroico por categoria (arma/armadura/acessório).',
+  '2. DANO DE ATAQUE PESADO (ID 288): Na ficha do jogo, Dano Pesado começa em 100% (base 2.0x). Ex.: 116% na ficha significa +16% líquido (heavyAttackDmgComp = 16). Nunca confunda 116% com +116% extra.',
+  '3. BÔNUS NÃO ACUMULÁVEIS: Sets como Ordem Secreta (+12% Dano Crítico / +14% Dano Pesado) e Conjunto Mortal NÃO acumulam com outros bônus não acumuláveis do mesmo atributo. Núcleos de amplificação de Trovão (Cajado) também não acumulam entre si (prevalece o maior).',
+  '4. DOTS DE MALDIÇÃO (VARINHA): Usam dano médio fixo da arma por tick (0% Crítico), mas fazem snapshot oculto de Ataque Pesado no cast (não aparece como Heavy=1 no combat log).',
+  '5. SINERGIAS-CHAVE DO META: Arco PvE (Darkseeker/Liberator/Infiltrator) gira em torno de Olho de Ventius (Armadura) + Última Tentativa Nobre / Lofty Last Shot (Arma) — fortíssimo em PvE e penalizado (-90%) em PvP. Em PvP melee/bruiser, Gravação Carmesim e Defesa/Esquiva/Resist. Crítica dominam.',
+  '6. CAP DE ATRIBUTOS & CDR: Atributos primários (FOR/DES/SAB/PER/CON) têm teto prático em 130. Velocidade de Recarga (CDR) tem retorno decrescente forte acima de ~110-120%.',
+  '',
+  '=== PLAYBOOK RECOMENDADO PARA ANÁLISE DE BUILDS ===',
+  '1. Comece lendo o estado real do jogador: get_latest_character_snapshot + get_character_arsenal (e list_pull_history se houver log recente).',
+  '2. Diagnostique gargalos com diagnose_build_health e liste ganhos grátis com get_quick_wins.',
+  '3. Use list_bis_presets para escolher o preset PvE ou PvP certo (36 presets cobrindo todas as combinações populares) e rode optimize_bis_from_arsenal / optimize_bis_global.',
+  '4. Ao propor trocas ou compras em Lucent, simule o impacto real com simulate_equipment_swap e entregue uma matriz objetiva: Slot | Atual -> Novo | Ganho % DPS | Prioridade.',
+  '5. Para detalhes completos de fórmulas, núcleos e presets, chame get_domain_guide ou leia os resources tier2://rules/game-mechanics e tier2://meta/presets.',
+].join('\n')
+
+function buildGameMechanicsGuide() {
+  return {
+    engineVersion: '2.0.1',
+    primaryAttributeCap: 130,
+    primaryAttributes: ['STR', 'DEX', 'WIS', 'PER', 'CON'],
+    heroicLimits: {
+      maxPerCategory: 1,
+      categories: ['weapon', 'armor', 'accessory'],
+      mandatoryForCoreActivation: ['armor', 'accessory'],
+      weaponHeroicOptional: true,
+      variableStatLines: { weapon: 2, armor: 3, accessory: 3 },
+      critDamageAllowedOnHeroicRolls: false,
+      ruleSummary: '1 Armadura Heroica + 1 Acessório Heroico são obrigatórios para ativar Núcleos de Habilidade; Arma Heroica é opcional.',
+    },
+    heavyAttackDamageRule: {
+      snapshotStatId: 288,
+      characterSheetBasePct: 100,
+      example: '116% na ficha do jogo (snapshot 11600) = +16% líquido (heavyAttackDmgComp = 16.0).',
+    },
+    curseDotMechanics: {
+      canCrit: false,
+      damageRoll: 'Usa o dano médio fixo da arma por tick (não rola min-max por tick).',
+      heavyAttackSnapshot: 'Aplica snapshot oculto de Ataque Pesado no momento do cast (não aparece como Heavy=1 no TLCombatLog).',
+    },
+    nonStackingRules: {
+      equipmentSets: 'Efeitos marcados como "não acumulável" / "não pode ser aplicado enquanto outro" (ex.: Ordem Secreta, Conjunto Mortal) aplicam apenas o maior valor em critDmgPct e heavyAttackDmgComp.',
+      skillCores: 'Núcleos do mesmo nonStackingGroup (ex.: lightning_amp) aplicam apenas o maior multiplicador.',
+    },
+    keyMetaSynergies: [
+      { name: 'Darkseeker / Liberator / Infiltrator (Arco PvE)', cores: ['Olho de Ventius (Armadura)', 'Última Tentativa Nobre / Lofty Last Shot (Arma)'], note: 'Explosão de DPS em PvE (+260% aftershocks em Disparo Decisivo), mas -90% em PvP.' },
+      { name: 'Predator (Manopla / Adaga PvE)', cores: ['Pacto Verde-Gris (lutas ≤ 60s)', 'Ambush / Off-Hand'], note: 'Prioridade em DES/SAB, CDR ~110-120% e Off-Hand.' },
+      { name: 'Scout (Arco / Balestra PvE)', cores: ['Bônus de Dano + Dano Pesado', 'Cordy / Bellandir / Calanthia'], note: 'Altíssimo escalonamento com multi-hit + Bônus de Dano.' },
+      { name: 'PvP Bruiser / Melee (Predator / Mauler / Ravager / Gladiator)', cores: ['Gravação Carmesim'], note: 'Foco em Esquiva / Resistência Crítica / Vida Máxima / Hit.' },
+    ],
+    damageFormulaV2: 'Skill Damage Boost linear (1 + SDB/1000), Species Damage Boost somado no dano base, Glancing Hit quando Endurance > Crit, Heavy Evasion reduz Heavy Attack, Hit vs Evasion gera Miss, Multi-hit escala Bonus Damage, Skill Cores avaliados por modo (PvE/PvP) e arma equipada.',
+    analysisPlaybook: [
+      '1. Ler ficha real: get_latest_character_snapshot + get_character_profile',
+      '2. Checar arsenal disponível: get_character_arsenal',
+      '3. Diagnosticar gargalos e ganhos imediatos: diagnose_build_health + get_quick_wins',
+      '4. Selecionar preset adequado (36 opções PvE/PvP): list_bis_presets',
+      '5. Otimizar no baú e no global: optimize_bis_from_arsenal + optimize_bis_global',
+      '6. Simular cada troca e ranquear por ganho %: simulate_equipment_swap',
+    ],
+    catalogStats: {
+      totalEquipment: EQUIPMENT_CATALOG.length,
+      totalSkillCoresCatalog: SKILL_CORES_CATALOG.length,
+      modeledSkillCoreEffects: Object.keys(SKILL_CORE_EFFECTS).length,
+      totalBisPresets: BIS_PRESETS.length,
+    },
+  }
+}
+
 export function createTier2McpServer(): McpServer {
-  const server = new McpServer({
-    name: 'tier2-command-lab',
-    version: '1.1.0',
-  })
+  const server = new McpServer(
+    {
+      name: 'tier2-command-lab',
+      version: '2.0.1',
+    },
+    {
+      instructions: MCP_SPECIALIST_INSTRUCTIONS,
+    },
+  )
 
   // ═══════════════════════════════════════════════════════════════════════════
   // GRUPO 1 — CONTA & PERSONAGEM
@@ -1171,25 +1248,87 @@ export function createTier2McpServer(): McpServer {
     }
   })
 
+  server.tool(
+    'get_domain_guide',
+    'Retorna o manual completo de mecânicas reais do Throne and Liberty (Engine v2), regras de Heroicos/Núcleos, DoTs, não-acumulação, sinergias do meta e playbook de análise para IAs.',
+    {},
+    async () => jsonResult(buildGameMechanicsGuide()),
+  )
+
+  server.tool(
+    'list_bis_presets',
+    'Lista os 36 presets oficiais de BiS (PvE e PvP para todas as combinações populares de armas do QuestLog: DPS Melee, Ranged, Mágico, Tank e Healer), com armas, núcleos e prioridades.',
+    {
+      mode: z.enum(['all', 'pve', 'pvp']).optional().describe('Filtra por modo: pve, pvp ou all (padrão: all)'),
+      weapon: z.string().optional().describe('Filtra por categoria ou apelido de arma (ex.: bow, arco, gauntlet, manopla, staff, wand, spear, orb)'),
+      role: z.enum(['all', 'dps', 'tank', 'healer']).optional().describe('Filtra por função: dps, tank, healer ou all'),
+    },
+    async ({ mode = 'all', weapon, role = 'all' }) => {
+      const normalizedWeapon = weapon ? resolveWeaponAlias(weapon) : undefined
+      const filtered = BIS_PRESETS.filter(p => {
+        const isPvp = p.id.includes('pvp')
+        if (mode === 'pve' && isPvp) return false
+        if (mode === 'pvp' && !isPvp) return false
+
+        const isTank = p.id.startsWith('tank_') || p.id.startsWith('templar_')
+        const isHealer = p.id.startsWith('healer_') || p.id.startsWith('wand_orb_healer_')
+        if (role === 'tank' && !isTank) return false
+        if (role === 'healer' && !isHealer) return false
+        if (role === 'dps' && (isTank || isHealer)) return false
+
+        if (normalizedWeapon) {
+          if (p.weaponMainCategory !== normalizedWeapon && p.weaponOffCategory !== normalizedWeapon) return false
+        }
+        return true
+      })
+
+      return jsonResult({
+        total: filtered.length,
+        presets: filtered.map(p => ({
+          id: p.id,
+          name: p.name,
+          mode: p.id.includes('pvp') ? 'pvp' : 'pve',
+          attackType: p.attackType,
+          weaponMainCategory: p.weaponMainCategory,
+          weaponOffCategory: p.weaponOffCategory,
+          shortFight60s: p.shortFight60s,
+          skillCores: p.skillCores,
+          constraints: p.constraints,
+        })),
+      })
+    },
+  )
+
   server.resource('game-mechanics-rules', 'tier2://rules/game-mechanics', async () => {
-    const rules = {
-      primaryAttributeCap: 130,
-      primaryAttributes: ['STR', 'DEX', 'WIS', 'PER', 'CON'],
-      heroicLimits: {
-        maxPerCategory: 1,
-        categories: ['weapon', 'armor', 'accessory'],
-        variableStatLines: { weapon: 2, armor: 3, accessory: 3 },
-        critDamageAllowedOnHeroicRolls: false,
-      },
-      skillCoresRule: 'Núcleos de Habilidade pertencem à Build (3 espaços: Arma/Armadura/Acessório), não ao item. Equipar uma peça Heroica ativa o espaço correspondente.',
-      damageFormulaV2: 'Skill Damage Boost linear (1 + SDB/1000), Species Damage Boost somado no dano base, Glancing Hit quando Endurance > Crit, Heavy Evasion reduz Heavy Attack, Hit vs Evasion gera Miss, Multi-hit escala Bonus Damage.',
-      catalogStats: { totalEquipment: EQUIPMENT_CATALOG.length },
-    }
+    const rules = buildGameMechanicsGuide()
     return {
       contents: [{
         uri: 'tier2://rules/game-mechanics',
         mimeType: 'application/json',
         text: JSON.stringify(rules, null, 2),
+      }],
+    }
+  })
+
+  server.resource('meta-presets', 'tier2://meta/presets', async () => {
+    const data = {
+      total: BIS_PRESETS.length,
+      presets: BIS_PRESETS.map(p => ({
+        id: p.id,
+        name: p.name,
+        mode: p.id.includes('pvp') ? 'pvp' : 'pve',
+        attackType: p.attackType,
+        weaponMainCategory: p.weaponMainCategory,
+        weaponOffCategory: p.weaponOffCategory,
+        skillCores: p.skillCores,
+        constraints: p.constraints,
+      })),
+    }
+    return {
+      contents: [{
+        uri: 'tier2://meta/presets',
+        mimeType: 'application/json',
+        text: JSON.stringify(data, null, 2),
       }],
     }
   })
@@ -1256,6 +1395,23 @@ export function createTier2McpServer(): McpServer {
         content: {
           type: 'text',
           text: 'Use optimize_bis_global e get_character_arsenal para identificar as peças que ainda não possuo. Ordene minha lista de farm da peça que dá o maior ganho imediato para a menor.',
+        },
+      }],
+    }),
+  )
+
+  server.prompt(
+    'plano-de-compras-lucent',
+    'Monta uma matriz de compras priorizada por ganho % de DPS (usando simulate_equipment_swap) comparando seu arsenal com o BiS global.',
+    {
+      classe: z.string().optional().describe('Ex.: predator, darkseeker, scout, liberator, ravager'),
+    },
+    async ({ classe }) => ({
+      messages: [{
+        role: 'user',
+        content: {
+          type: 'text',
+          text: `Use get_domain_guide, list_bis_presets${classe ? ` (filtrando por "${classe}")` : ''}, get_character_arsenal, optimize_bis_global e simulate_equipment_swap. Monte uma tabela priorizada de compras em Lucent com: 1) Slot, 2) Item atual -> Item BiS (respeitando 1 Armadura Heroica + 1 Acessório Heroico obrigatórios), 3) Ganho estimado de DPS em % de cada troca isolada e ganho total acumulado, 4) Onde dropar ou se compensa comprar na Casa de Leilões.`,
         },
       }],
     }),

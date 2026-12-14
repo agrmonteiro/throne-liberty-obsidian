@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useT } from '../i18n/useT'
 import { useOverlay } from '../hooks/useOverlay'
 import { useSettings } from '../store/useSettings'
+import { FeedbackModal } from './FeedbackModal'
 import { version } from '../../package.json'
 import '../styles/sidebar.css'
 
@@ -79,6 +80,7 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
   const { uiMode, setUiMode } = useSettings()
   const overlayLive = overlayState.status === 'live'
   const [checkState, setCheckState] = useState<CheckState>('idle')
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<NavGroup[]>(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]')
@@ -219,6 +221,30 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
 
       {/* Footer */}
       <div className="app-sidebar-footer">
+        <div style={{ padding: '0 0.55rem 0.4rem' }}>
+          <button
+            onClick={() => setFeedbackOpen(true)}
+            title="Reportar bug, sugerir ideia ou ajuste de build direto para o Discord da Tier II"
+            style={{
+              width: '100%',
+              padding: '0.46rem 0.65rem',
+              borderRadius: 7,
+              cursor: 'pointer',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.08))',
+              border: '1px solid rgba(212,175,55,0.55)',
+              color: '#f6e08a',
+              boxShadow: '0 0 12px rgba(212,175,55,0.12)',
+            }}
+          >
+            <span>💬 Feedback / Ideias</span>
+            <span style={{ fontSize: '0.68rem', opacity: 0.9 }}>↗</span>
+          </button>
+        </div>
         <div style={{ padding: '0 0.55rem 0.45rem' }}>
           <button
             onClick={() => {
@@ -267,6 +293,7 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
           </button>
         </div>
       </div>
+      <FeedbackModal open={feedbackOpen} activePage={active} onClose={() => setFeedbackOpen(false)} />
     </aside>
   )
 }

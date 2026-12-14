@@ -1,6 +1,7 @@
 import { calcResult } from './calculator'
 import { EQUIPMENT_BY_UID, EQUIPMENT_CATALOG, EQUIPMENT_SETS, WEAPON_CATEGORY_LABELS_PT, getEquipmentSet, getItemTraitGroup, type CatalogEquipmentItem, type DefenseStats, type GearSlotKey } from './equipmentCatalog'
 import { SKILL_CORE_BY_ID } from './skillCoresCatalog'
+import { evaluateActiveSkillCoreEffects } from './skillCoreEffects'
 import { DEFAULT_STATS, type Build, type BuildSkillCores, type BuildStats, type CharacterArtifactPreset, type CharacterBaseLayer, type CharacterMasteryPreset, type CharacterRunePreset, type OwnedEquipmentMeta, type SlotExtraStat } from './types'
 import { hasCustomBaseLayer } from './characterLayers'
 import { effectiveCritChancePct, effectiveHeavyChancePct } from './upgradeAnalysis'
@@ -166,6 +167,839 @@ export const BIS_PRESETS: BisPreset[] = [
       attrPER: 15,
       attrCON: 10,
       ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'gs_gauntlet_heavy',
+    name: '⚔️ GS + Manopla · Burst Pesado (130 FOR)',
+    description: 'Maximiza Força (130), Dano de Ataque Pesado e Chance de Pesado com Onda Cortante + Garras Sanguinárias.',
+    attackType: 'melee',
+    weaponMainCategory: 'Gauntlet',
+    weaponOffCategory: 'Sword2h',
+    shortFight60s: true,
+    skillCores: {
+      armor: 'Perk_EA_21_431',
+      accessory: 'core_armor_bloodthirsty_claws',
+    },
+    constraints: {},
+    weights: {
+      dps: 90,
+      critChance: 35,
+      critDmg: 45,
+      heavyChance: 65,
+      heavyDmg: 75,
+      bonusDmg: 15,
+      attackSpeed: 25,
+      cdr: 35,
+      blockOffhand: 35,
+      attrSTR: 70,
+      attrDEX: 35,
+      attrWIS: 25,
+      attrPER: 20,
+      attrCON: 15,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'ravager_gs_dagger',
+    name: '⚔️ Ravager · GS / Adaga (Burst & Execução)',
+    description: 'Foco em Dano Crítico, Ataque Pesado e Dano Base para burst rápido em chefes e PvP.',
+    attackType: 'melee',
+    weaponMainCategory: 'Sword2h',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: true,
+    skillCores: {
+      weapon: 'Perk_sword2h_aa_t2_polymorph_002',
+      armor: 'Perk_EA_21_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 90,
+      critChance: 50,
+      critDmg: 65,
+      heavyChance: 55,
+      heavyDmg: 55,
+      bonusDmg: 15,
+      attackSpeed: 25,
+      cdr: 30,
+      blockOffhand: 0,
+      attrSTR: 55,
+      attrDEX: 55,
+      attrWIS: 20,
+      attrPER: 25,
+      attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'darkseeker_ventius_pve',
+    name: '🏹 Darkseeker / Seeker · Arco / Varinha (Olho de Ventius)',
+    description: 'Meta PvE S-Tier de Arco + Varinha: Olho de Ventius + Última Tentativa Nobre (Lofty Last Shot) com 120% CDR, Crit à Distância e Dano Pesado.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Wand',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_bow_aa_t5_boss_003',
+      armor: 'Perk_EA_29_431',
+      accessory: 'Perk_EA_38_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 95,
+      critChance: 55,
+      critDmg: 65,
+      heavyChance: 55,
+      heavyDmg: 60,
+      bonusDmg: 15,
+      attackSpeed: 30,
+      cdr: 60,
+      blockOffhand: 0,
+      attrSTR: 25,
+      attrDEX: 65,
+      attrWIS: 45,
+      attrPER: 30,
+      attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'scout_bonus_heavy',
+    name: '🏹 Scout · Arco / Balestra (Bônus de Dano + Dano Pesado)',
+    description: 'Maximiza Bônus de Dano + Dano de Ataque Pesado para multi-hit da Balestra com Cordy, Barragem Concentrada e Tempestade de Lâminas.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Crossbow',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_crossbow_aa_t2_polymorph_002',
+      armor: 'Perk_EA_52_431',
+      accessory: 'Perk_EA_32_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 85,
+      critChance: 35,
+      critDmg: 40,
+      heavyChance: 65,
+      heavyDmg: 80,
+      bonusDmg: 85,
+      attackSpeed: 40,
+      cdr: 45,
+      blockOffhand: 0,
+      attrSTR: 15,
+      attrDEX: 60,
+      attrWIS: 40,
+      attrPER: 35,
+      attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'liberator_bow_staff',
+    name: '🏹 Liberator · Arco / Cajado (Ventius + Trovão)',
+    description: 'DPS à distância para raids e chefes combinando Olho de Ventius no Arco com Explosão de Nuvens de Trovão no Cajado.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Staff',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_bow_aa_t5_boss_003',
+      armor: 'Perk_EA_29_431',
+      accessory: 'Perk_EA_47_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 95,
+      critChance: 50,
+      critDmg: 65,
+      heavyChance: 50,
+      heavyDmg: 55,
+      bonusDmg: 15,
+      attackSpeed: 30,
+      cdr: 55,
+      blockOffhand: 0,
+      attrSTR: 15,
+      attrDEX: 65,
+      attrWIS: 50,
+      attrPER: 25,
+      attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'invoker_magic_dps',
+    name: '🔮 Invoker · Varinha / Cajado (DPS Mágico PvE)',
+    description: 'Combina Fome de Tevent em Fúria + Explosão de Nuvens de Trovão + Círculo Mágico Sagrado com 120% CDR e Dano Pesado.',
+    attackType: 'magic',
+    weaponMainCategory: 'Wand',
+    weaponOffCategory: 'Staff',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_wand_aa_t2_polymorph_003',
+      armor: 'Perk_EA_47_431',
+      accessory: 'Perk_EA_38_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 95,
+      critChance: 45,
+      critDmg: 55,
+      heavyChance: 55,
+      heavyDmg: 65,
+      bonusDmg: 15,
+      attackSpeed: 30,
+      cdr: 55,
+      blockOffhand: 0,
+      attrSTR: 15,
+      attrDEX: 55,
+      attrWIS: 60,
+      attrPER: 25,
+      attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'tank_pve_sns_gs',
+    name: '🛡️ Tank PvE · SNS / GS (Mitigação + Aggro)',
+    description: 'Linha de frente para Raids e Masmorras: Vida Máxima, Redução de Dano, CDR e Escudo Urrante mantendo dano para segurar ameaça.',
+    attackType: 'melee',
+    weaponMainCategory: 'Sword',
+    weaponOffCategory: 'Sword2h',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_sword_aa_t1_normal_009',
+      armor: 'Perk_EA_54_431',
+      accessory: 'Perk_EA_34_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 45,
+      critChance: 15,
+      critDmg: 15,
+      heavyChance: 35,
+      heavyDmg: 25,
+      bonusDmg: 10,
+      attackSpeed: 20,
+      cdr: 55,
+      blockOffhand: 40,
+      attrSTR: 70,
+      attrDEX: 15,
+      attrWIS: 20,
+      attrPER: 25,
+      attrCON: 65,
+      meleeEvasion: 20,
+      rangedEvasion: 20,
+      magicEvasion: 20,
+      allEvasion: 25,
+      meleeEndurance: 55,
+      rangedEndurance: 55,
+      magicEndurance: 55,
+      allEndurance: 65,
+      heavyEvasion: 60,
+      damageReduction: 80,
+      skillDamageResist: 75,
+      maxHealth: 85,
+    },
+  },
+  {
+    id: 'tank_pvp_sns_gs',
+    name: '🛡️ Tank PvP / GvG · SNS / GS (Resistência + Peel)',
+    description: 'Muralha para Cerco/GvG: Resistência Crítica, Evasão Pesada, Resist. a Habilidade e Vida Máxima com Escudo Urrante + Grilhões.',
+    attackType: 'melee',
+    weaponMainCategory: 'Sword',
+    weaponOffCategory: 'Sword2h',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_sword_aa_t2_polymorph_002',
+      armor: 'Perk_EA_54_431',
+      accessory: 'Perk_EA_34_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 20,
+      critChance: 10,
+      critDmg: 10,
+      heavyChance: 20,
+      heavyDmg: 15,
+      bonusDmg: 5,
+      attackSpeed: 15,
+      cdr: 45,
+      blockOffhand: 50,
+      attrSTR: 60,
+      attrDEX: 10,
+      attrWIS: 15,
+      attrPER: 35,
+      attrCON: 85,
+      meleeEvasion: 35,
+      rangedEvasion: 35,
+      magicEvasion: 35,
+      allEvasion: 40,
+      meleeEndurance: 85,
+      rangedEndurance: 85,
+      magicEndurance: 85,
+      allEndurance: 95,
+      heavyEvasion: 90,
+      damageReduction: 85,
+      skillDamageResist: 90,
+      maxHealth: 90,
+    },
+  },
+  {
+    id: 'healer_pve_seeker',
+    name: '💚 Healer PvE · Varinha / Arco (Cura + Buff PT)',
+    description: 'Máximo CDR (120%), Sabedoria, Vida e Núcleos de suporte (Círculo Mágico Sagrado + Estrela Redentora) para Raids e Masmorras.',
+    attackType: 'magic',
+    weaponMainCategory: 'Wand',
+    weaponOffCategory: 'Bow',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_wand_aa_S1_arch_001',
+      armor: 'Perk_EA_38_431',
+      accessory: 'Perk_EA_56_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 30,
+      critChance: 20,
+      critDmg: 15,
+      heavyChance: 45,
+      heavyDmg: 20,
+      bonusDmg: 5,
+      attackSpeed: 35,
+      cdr: 95,
+      blockOffhand: 0,
+      attrSTR: 45,
+      attrDEX: 20,
+      attrWIS: 85,
+      attrPER: 35,
+      attrCON: 40,
+      meleeEvasion: 20,
+      rangedEvasion: 20,
+      magicEvasion: 20,
+      allEvasion: 25,
+      meleeEndurance: 45,
+      rangedEndurance: 45,
+      magicEndurance: 45,
+      allEndurance: 55,
+      heavyEvasion: 50,
+      damageReduction: 55,
+      skillDamageResist: 60,
+      maxHealth: 75,
+    },
+  },
+  {
+    id: 'healer_pvp_seeker',
+    name: '💚 Healer PvP · Varinha / Arco (Cleanse + Sobrevivência)',
+    description: 'Sobrevivência extrema sob foco inimigo (Resist. Crítica, Evasão Pesada, Vida, CDR) com Estrela Purificadora + Orquestra dos Pesadelos.',
+    attackType: 'magic',
+    weaponMainCategory: 'Wand',
+    weaponOffCategory: 'Bow',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_wand_aa_t2_polymorph_002',
+      armor: 'Perk_EA_06_431',
+      accessory: 'Perk_EA_58_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 15,
+      critChance: 10,
+      critDmg: 10,
+      heavyChance: 35,
+      heavyDmg: 10,
+      bonusDmg: 5,
+      attackSpeed: 25,
+      cdr: 80,
+      blockOffhand: 0,
+      attrSTR: 50,
+      attrDEX: 15,
+      attrWIS: 65,
+      attrPER: 30,
+      attrCON: 75,
+      meleeEvasion: 60,
+      rangedEvasion: 60,
+      magicEvasion: 60,
+      allEvasion: 70,
+      meleeEndurance: 85,
+      rangedEndurance: 85,
+      magicEndurance: 85,
+      allEndurance: 95,
+      heavyEvasion: 90,
+      damageReduction: 80,
+      skillDamageResist: 85,
+      maxHealth: 90,
+    },
+  },
+  {
+    id: 'predator_pvp',
+    name: '⚔️ [PvP] Predator · Manopla / Adaga (Esquiva + Gravação Carmesim)',
+    description: 'PvP Small-Scale/GvG: Gravação Carmesim (dano fixo ignorando defesa) + Esquiva, Resist. Crítica e Vida.',
+    attackType: 'melee',
+    weaponMainCategory: 'Gauntlet',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      armor: 'Perk_EA_60_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 55, critChance: 35, critDmg: 35, heavyChance: 35, heavyDmg: 25, bonusDmg: 10, attackSpeed: 25, cdr: 25, blockOffhand: 25,
+      attrSTR: 35, attrDEX: 45, attrWIS: 10, attrPER: 35, attrCON: 45,
+      meleeEvasion: 70, rangedEvasion: 70, magicEvasion: 70, allEvasion: 80,
+      meleeEndurance: 65, rangedEndurance: 65, magicEndurance: 65, allEndurance: 75,
+      heavyEvasion: 70, damageReduction: 55, skillDamageResist: 70, maxHealth: 65,
+    },
+  },
+  {
+    id: 'gs_gauntlet_pvp',
+    name: '⚔️ [PvP] Mauler · GS / Manopla (Bruiser + Gravação Carmesim)',
+    description: 'Bruiser de linha de frente PvP: Gravação Carmesim + Onda Cortante com Resistência Crítica, Evasão Pesada e Vida.',
+    attackType: 'melee',
+    weaponMainCategory: 'Gauntlet',
+    weaponOffCategory: 'Sword2h',
+    shortFight60s: false,
+    skillCores: {
+      armor: 'Perk_EA_60_431',
+      accessory: 'Perk_EA_21_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 50, critChance: 25, critDmg: 25, heavyChance: 45, heavyDmg: 35, bonusDmg: 10, attackSpeed: 20, cdr: 30, blockOffhand: 30,
+      attrSTR: 60, attrDEX: 20, attrWIS: 15, attrPER: 35, attrCON: 65,
+      meleeEvasion: 45, rangedEvasion: 45, magicEvasion: 45, allEvasion: 50,
+      meleeEndurance: 80, rangedEndurance: 80, magicEndurance: 80, allEndurance: 90,
+      heavyEvasion: 85, damageReduction: 75, skillDamageResist: 80, maxHealth: 85,
+    },
+  },
+  {
+    id: 'ravager_pvp',
+    name: '⚔️ [PvP] Ravager · GS / Adaga (Dive Assassin)',
+    description: 'Assassino de mergulho PvP: Execução + Pântano Venenoso com Esquiva, Percepção (Acerto) e Burst Pesado.',
+    attackType: 'melee',
+    weaponMainCategory: 'Sword2h',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_sword2h_aa_t2_polymorph_002',
+      armor: 'Perk_EA_23_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 60, critChance: 45, critDmg: 45, heavyChance: 45, heavyDmg: 35, bonusDmg: 10, attackSpeed: 25, cdr: 25, blockOffhand: 0,
+      attrSTR: 45, attrDEX: 50, attrWIS: 10, attrPER: 45, attrCON: 35,
+      meleeEvasion: 75, rangedEvasion: 75, magicEvasion: 75, allEvasion: 85,
+      meleeEndurance: 50, rangedEndurance: 50, magicEndurance: 50, allEndurance: 60,
+      heavyEvasion: 65, damageReduction: 50, skillDamageResist: 65, maxHealth: 60,
+    },
+  },
+  {
+    id: 'spear_dagger_pve',
+    name: '⚔️ [PvE] Shadowdancer · Lança / Adaga (DPS Cleave & Boss)',
+    description: 'Lança + Adaga PvE: Fome de Bellandir + Pântano Venenoso com Crítico, Dano Pesado e Vel. de Ataque.',
+    attackType: 'melee',
+    weaponMainCategory: 'Spear',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: true,
+    skillCores: {
+      weapon: 'Perk_spear_aa_t1_Arch_005',
+      armor: 'Perk_EA_53_431',
+      accessory: 'Perk_EA_33_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 95, critChance: 55, critDmg: 65, heavyChance: 55, heavyDmg: 55, bonusDmg: 20, attackSpeed: 40, cdr: 35, blockOffhand: 0,
+      attrSTR: 45, attrDEX: 60, attrWIS: 25, attrPER: 25, attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'spear_dagger_pvp',
+    name: '⚔️ [PvP] Shadowdancer · Lança / Adaga (Skirmisher)',
+    description: 'PvP móvel com Lança + Adaga: Fome de Bellandir + Massacre com Esquiva alta e Burst.',
+    attackType: 'melee',
+    weaponMainCategory: 'Spear',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_spear_aa_t1_Arch_005',
+      armor: 'Perk_EA_33_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 60, critChance: 45, critDmg: 45, heavyChance: 40, heavyDmg: 30, bonusDmg: 10, attackSpeed: 30, cdr: 25, blockOffhand: 0,
+      attrSTR: 35, attrDEX: 55, attrWIS: 10, attrPER: 45, attrCON: 35,
+      meleeEvasion: 75, rangedEvasion: 75, magicEvasion: 75, allEvasion: 85,
+      meleeEndurance: 55, rangedEndurance: 55, magicEndurance: 55, allEndurance: 65,
+      heavyEvasion: 65, damageReduction: 50, skillDamageResist: 65, maxHealth: 60,
+    },
+  },
+  {
+    id: 'gladiator_pve',
+    name: '⚔️ [PvE] Gladiator · Lança / GS (Bruiser DPS)',
+    description: 'Lança + Espada Grande PvE: 130 FOR, Dano Pesado e Cleave com Fome de Bellandir + Onda Cortante.',
+    attackType: 'melee',
+    weaponMainCategory: 'Spear',
+    weaponOffCategory: 'Sword2h',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_spear_aa_t1_Arch_005',
+      armor: 'Perk_EA_21_431',
+      accessory: 'Perk_EA_23_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 90, critChance: 40, critDmg: 50, heavyChance: 65, heavyDmg: 70, bonusDmg: 15, attackSpeed: 30, cdr: 35, blockOffhand: 0,
+      attrSTR: 70, attrDEX: 40, attrWIS: 20, attrPER: 25, attrCON: 15,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'gladiator_pvp',
+    name: '⚔️ [PvP] Gladiator · Lança / GS (Frontline Bruiser)',
+    description: 'Bruiser de linha de frente em GvG/Cerco: Resistência Crítica, Evasão Pesada, Vida + Onda Cortante e Execução.',
+    attackType: 'melee',
+    weaponMainCategory: 'Spear',
+    weaponOffCategory: 'Sword2h',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_spear_aa_S1_000',
+      armor: 'Perk_EA_21_431',
+      accessory: 'Perk_EA_23_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 45, critChance: 25, critDmg: 25, heavyChance: 45, heavyDmg: 35, bonusDmg: 10, attackSpeed: 20, cdr: 30, blockOffhand: 0,
+      attrSTR: 60, attrDEX: 20, attrWIS: 15, attrPER: 40, attrCON: 65,
+      meleeEvasion: 45, rangedEvasion: 45, magicEvasion: 45, allEvasion: 50,
+      meleeEndurance: 80, rangedEndurance: 80, magicEndurance: 80, allEndurance: 90,
+      heavyEvasion: 85, damageReduction: 75, skillDamageResist: 80, maxHealth: 85,
+    },
+  },
+  {
+    id: 'scout_pvp',
+    name: '🏹 [PvP] Scout · Arco / Balestra (Skirmisher Móvel)',
+    description: 'PvP móvel de Arco + Balestra: Cordy + Tempestade de Lâminas + Tiro Perfurante com Esquiva e Burst.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Crossbow',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_crossbow_aa_t2_polymorph_002',
+      armor: 'Perk_EA_32_431',
+      accessory: 'Perk_EA_49_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 60, critChance: 40, critDmg: 40, heavyChance: 40, heavyDmg: 35, bonusDmg: 40, attackSpeed: 35, cdr: 35, blockOffhand: 0,
+      attrSTR: 20, attrDEX: 55, attrWIS: 20, attrPER: 45, attrCON: 35,
+      meleeEvasion: 70, rangedEvasion: 70, magicEvasion: 70, allEvasion: 80,
+      meleeEndurance: 55, rangedEndurance: 55, magicEndurance: 55, allEndurance: 65,
+      heavyEvasion: 65, damageReduction: 50, skillDamageResist: 65, maxHealth: 60,
+    },
+  },
+  {
+    id: 'scorpion_pve',
+    name: '🏹 [PvE] Scorpion · Balestra / Adaga (Single-Target Boss)',
+    description: 'Rei de Bônus de Dano em alvo único: Fragmento de Akman em Fúria + Barragem Concentrada + Pântano Venenoso.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Crossbow',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: true,
+    skillCores: {
+      weapon: 'Perk_crossbow_aa_S1_000',
+      armor: 'Perk_EA_52_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 90, critChance: 45, critDmg: 50, heavyChance: 60, heavyDmg: 65, bonusDmg: 90, attackSpeed: 45, cdr: 40, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 65, attrWIS: 35, attrPER: 30, attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'scorpion_pvp',
+    name: '🏹 [PvP] Scorpion · Balestra / Adaga (Assassino Backline)',
+    description: 'Rei do PvP Small-Scale: Cordy + Tempestade de Lâminas + Pântano Venenoso com Esquiva máxima e burst.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Crossbow',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_crossbow_aa_t2_polymorph_002',
+      armor: 'Perk_EA_32_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 60, critChance: 45, critDmg: 45, heavyChance: 40, heavyDmg: 30, bonusDmg: 50, attackSpeed: 35, cdr: 30, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 60, attrWIS: 15, attrPER: 45, attrCON: 30,
+      meleeEvasion: 80, rangedEvasion: 80, magicEvasion: 80, allEvasion: 90,
+      meleeEndurance: 45, rangedEndurance: 45, magicEndurance: 45, allEndurance: 55,
+      heavyEvasion: 60, damageReduction: 45, skillDamageResist: 65, maxHealth: 55,
+    },
+  },
+  {
+    id: 'infiltrator_pve',
+    name: '🏹 [PvE] Infiltrator · Arco / Adaga (Olho de Ventius + Crit)',
+    description: 'Arco + Adaga PvE: Olho de Ventius + Última Tentativa Nobre + Massacre para explosões de Crítico à distância.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_bow_aa_t5_boss_003',
+      armor: 'Perk_EA_29_431',
+      accessory: 'Perk_EA_33_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 95, critChance: 60, critDmg: 75, heavyChance: 50, heavyDmg: 55, bonusDmg: 15, attackSpeed: 30, cdr: 55, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 70, attrWIS: 35, attrPER: 30, attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'infiltrator_pvp',
+    name: '🏹 [PvP] Infiltrator · Arco / Adaga (Pick Assassin)',
+    description: 'Sniper furtivo PvP: Bombardeio de Tevent + Tiro Perfurante + Massacre com Esquiva e Acerto à distância.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_bow_aa_t1_nomal_009',
+      armor: 'Perk_EA_49_431',
+      accessory: 'Perk_EA_33_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 60, critChance: 50, critDmg: 50, heavyChance: 35, heavyDmg: 30, bonusDmg: 10, attackSpeed: 25, cdr: 35, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 60, attrWIS: 15, attrPER: 50, attrCON: 30,
+      meleeEvasion: 75, rangedEvasion: 75, magicEvasion: 75, allEvasion: 85,
+      meleeEndurance: 50, rangedEndurance: 50, magicEndurance: 50, allEndurance: 60,
+      heavyEvasion: 60, damageReduction: 45, skillDamageResist: 65, maxHealth: 55,
+    },
+  },
+  {
+    id: 'liberator_pvp',
+    name: '🏹 [PvP] Liberator · Arco / Cajado (Sniper GvG)',
+    description: 'Sniper de longo alcance para GvG/Cerco: Tevent + Tiro Perfurante + Zero Absoluto com Resist. Crítica e Vida.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Bow',
+    weaponOffCategory: 'Staff',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_bow_aa_t1_nomal_009',
+      armor: 'Perk_EA_49_431',
+      accessory: 'Perk_EA_07_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 55, critChance: 45, critDmg: 45, heavyChance: 40, heavyDmg: 35, bonusDmg: 10, attackSpeed: 25, cdr: 45, blockOffhand: 0,
+      attrSTR: 25, attrDEX: 55, attrWIS: 30, attrPER: 45, attrCON: 40,
+      meleeEvasion: 55, rangedEvasion: 55, magicEvasion: 55, allEvasion: 65,
+      meleeEndurance: 75, rangedEndurance: 75, magicEndurance: 75, allEndurance: 85,
+      heavyEvasion: 75, damageReduction: 60, skillDamageResist: 75, maxHealth: 70,
+    },
+  },
+  {
+    id: 'spellblade_pve',
+    name: '🔮 [PvE] Spellblade · Cajado / Adaga (Burst Mágico)',
+    description: 'Cajado + Adaga PvE: Fúria de Daigon + Explosão de Nuvens de Trovão + Pântano Venenoso com alto Dano Crítico.',
+    attackType: 'magic',
+    weaponMainCategory: 'Staff',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_staff_aa_S1_000',
+      armor: 'Perk_EA_47_431',
+      accessory: 'Perk_EA_53_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 95, critChance: 55, critDmg: 70, heavyChance: 55, heavyDmg: 55, bonusDmg: 15, attackSpeed: 30, cdr: 50, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 65, attrWIS: 50, attrPER: 25, attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'spellblade_pvp',
+    name: '🔮 [PvP] Spellblade · Cajado / Adaga (Burst & Gelo)',
+    description: 'Caster assassino PvP: Bellandir/Daigon + Zero Absoluto + Explosão Gélida com Esquiva e Burst Mágico.',
+    attackType: 'magic',
+    weaponMainCategory: 'Staff',
+    weaponOffCategory: 'Dagger',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_staff_aa_t1_nomal_009',
+      armor: 'Perk_EA_07_431',
+      accessory: 'Perk_EA_57_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 60, critChance: 45, critDmg: 45, heavyChance: 40, heavyDmg: 35, bonusDmg: 10, attackSpeed: 25, cdr: 40, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 55, attrWIS: 30, attrPER: 45, attrCON: 35,
+      meleeEvasion: 75, rangedEvasion: 75, magicEvasion: 75, allEvasion: 85,
+      meleeEndurance: 55, rangedEndurance: 55, magicEndurance: 55, allEndurance: 65,
+      heavyEvasion: 65, damageReduction: 50, skillDamageResist: 70, maxHealth: 60,
+    },
+  },
+  {
+    id: 'invoker_pvp',
+    name: '🔮 [PvP] Invoker · Varinha / Cajado (Controle & Burst)',
+    description: 'Invoker PvP/GvG: Zero Absoluto + Orquestra dos Pesadelos com Resistência Crítica, Evasão Pesada e CDR.',
+    attackType: 'magic',
+    weaponMainCategory: 'Wand',
+    weaponOffCategory: 'Staff',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_wand_aa_t2_polymorph_003',
+      armor: 'Perk_EA_07_431',
+      accessory: 'Perk_EA_58_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 50, critChance: 35, critDmg: 35, heavyChance: 40, heavyDmg: 35, bonusDmg: 10, attackSpeed: 25, cdr: 55, blockOffhand: 0,
+      attrSTR: 25, attrDEX: 35, attrWIS: 45, attrPER: 40, attrCON: 50,
+      meleeEvasion: 55, rangedEvasion: 55, magicEvasion: 55, allEvasion: 65,
+      meleeEndurance: 75, rangedEndurance: 75, magicEndurance: 75, allEndurance: 85,
+      heavyEvasion: 80, damageReduction: 65, skillDamageResist: 80, maxHealth: 75,
+    },
+  },
+  {
+    id: 'battleweaver_pve',
+    name: '🔮 [PvE] Battleweaver · Balestra / Cajado (Híbrido Multi-hit)',
+    description: 'Balestra + Cajado PvE: Fragmento de Akman + Barragem Concentrada + Nuvens de Trovão (Bônus de Dano + CDR).',
+    attackType: 'ranged',
+    weaponMainCategory: 'Crossbow',
+    weaponOffCategory: 'Staff',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_crossbow_aa_S1_000',
+      armor: 'Perk_EA_52_431',
+      accessory: 'Perk_EA_47_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 90, critChance: 45, critDmg: 50, heavyChance: 55, heavyDmg: 60, bonusDmg: 70, attackSpeed: 40, cdr: 50, blockOffhand: 0,
+      attrSTR: 15, attrDEX: 60, attrWIS: 45, attrPER: 30, attrCON: 10,
+      ...ZERO_DEFENSE_WEIGHTS,
+    },
+  },
+  {
+    id: 'battleweaver_pvp',
+    name: '🔮 [PvP] Battleweaver · Balestra / Cajado (Skirmisher)',
+    description: 'PvP versátil: Cordy + Tempestade de Lâminas + Zero Absoluto com Esquiva e controle.',
+    attackType: 'ranged',
+    weaponMainCategory: 'Crossbow',
+    weaponOffCategory: 'Staff',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_crossbow_aa_t2_polymorph_002',
+      armor: 'Perk_EA_32_431',
+      accessory: 'Perk_EA_07_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 55, critChance: 40, critDmg: 40, heavyChance: 40, heavyDmg: 30, bonusDmg: 40, attackSpeed: 30, cdr: 40, blockOffhand: 0,
+      attrSTR: 20, attrDEX: 55, attrWIS: 25, attrPER: 45, attrCON: 35,
+      meleeEvasion: 70, rangedEvasion: 70, magicEvasion: 70, allEvasion: 80,
+      meleeEndurance: 55, rangedEndurance: 55, magicEndurance: 55, allEndurance: 65,
+      heavyEvasion: 65, damageReduction: 50, skillDamageResist: 65, maxHealth: 60,
+    },
+  },
+  {
+    id: 'wand_orb_healer_pve',
+    name: '💚 [PvE] Healer · Varinha / Orbe (Cura Pura + Buff PT)',
+    description: 'Healer PvE S-Tier para Raids: 120% CDR, Sabedoria, Vida + Círculo Mágico Sagrado e Eco de Nébula (+5% cura).',
+    attackType: 'magic',
+    weaponMainCategory: 'Wand',
+    weaponOffCategory: 'Orb',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_wand_aa_S1_arch_001',
+      armor: 'Perk_EA_38_431',
+      accessory: 'Perk_EA_36_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 25, critChance: 15, critDmg: 10, heavyChance: 45, heavyDmg: 15, bonusDmg: 5, attackSpeed: 35, cdr: 95, blockOffhand: 0,
+      attrSTR: 45, attrDEX: 15, attrWIS: 90, attrPER: 30, attrCON: 45,
+      meleeEvasion: 20, rangedEvasion: 20, magicEvasion: 20, allEvasion: 25,
+      meleeEndurance: 45, rangedEndurance: 45, magicEndurance: 45, allEndurance: 55,
+      heavyEvasion: 50, damageReduction: 55, skillDamageResist: 65, maxHealth: 75,
+    },
+  },
+  {
+    id: 'wand_orb_healer_pvp',
+    name: '💚 [PvP] Healer · Varinha / Orbe (Cleanse & Imortal)',
+    description: 'Healer PvP/GvG: Estrela Purificadora + Pulsação de Nébula com Resistência Crítica, Evasão Pesada e Vida Máxima.',
+    attackType: 'magic',
+    weaponMainCategory: 'Wand',
+    weaponOffCategory: 'Orb',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_wand_aa_t2_polymorph_002',
+      armor: 'Perk_EA_06_431',
+      accessory: 'Perk_EA_46_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 10, critChance: 10, critDmg: 5, heavyChance: 35, heavyDmg: 10, bonusDmg: 0, attackSpeed: 25, cdr: 85, blockOffhand: 0,
+      attrSTR: 50, attrDEX: 10, attrWIS: 70, attrPER: 25, attrCON: 80,
+      meleeEvasion: 55, rangedEvasion: 55, magicEvasion: 55, allEvasion: 65,
+      meleeEndurance: 85, rangedEndurance: 85, magicEndurance: 85, allEndurance: 95,
+      heavyEvasion: 90, damageReduction: 85, skillDamageResist: 90, maxHealth: 95,
+    },
+  },
+  {
+    id: 'templar_pve',
+    name: '🛡️ [PvE] Templar · SNS / Varinha (Sustain Tank)',
+    description: 'Tank de sustentação para Raids: Escudo Urrante + Círculo Mágico Sagrado + Vida, Redução de Dano e CDR.',
+    attackType: 'melee',
+    weaponMainCategory: 'Sword',
+    weaponOffCategory: 'Wand',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_sword_aa_t1_normal_009',
+      armor: 'Perk_EA_54_431',
+      accessory: 'Perk_EA_38_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 30, critChance: 10, critDmg: 10, heavyChance: 35, heavyDmg: 15, bonusDmg: 5, attackSpeed: 20, cdr: 75, blockOffhand: 45,
+      attrSTR: 65, attrDEX: 10, attrWIS: 50, attrPER: 25, attrCON: 75,
+      meleeEvasion: 20, rangedEvasion: 20, magicEvasion: 20, allEvasion: 25,
+      meleeEndurance: 65, rangedEndurance: 65, magicEndurance: 65, allEndurance: 75,
+      heavyEvasion: 70, damageReduction: 85, skillDamageResist: 85, maxHealth: 90,
+    },
+  },
+  {
+    id: 'templar_pvp',
+    name: '🛡️ [PvP] Templar · SNS / Varinha (Cerco / Imortal)',
+    description: 'Rei de Cerco e GvG: Escudo Urrante + Orquestra dos Pesadelos com mitigação, Resist. Crítica e Evasão Pesada máximas.',
+    attackType: 'melee',
+    weaponMainCategory: 'Sword',
+    weaponOffCategory: 'Wand',
+    shortFight60s: false,
+    skillCores: {
+      weapon: 'Perk_sword_aa_t2_polymorph_002',
+      armor: 'Perk_EA_54_431',
+      accessory: 'Perk_EA_58_431',
+    },
+    constraints: {},
+    weights: {
+      dps: 10, critChance: 5, critDmg: 5, heavyChance: 20, heavyDmg: 10, bonusDmg: 0, attackSpeed: 15, cdr: 65, blockOffhand: 55,
+      attrSTR: 55, attrDEX: 10, attrWIS: 40, attrPER: 30, attrCON: 90,
+      meleeEvasion: 35, rangedEvasion: 35, magicEvasion: 35, allEvasion: 40,
+      meleeEndurance: 90, rangedEndurance: 90, magicEndurance: 90, allEndurance: 100,
+      heavyEvasion: 95, damageReduction: 90, skillDamageResist: 95, maxHealth: 95,
     },
   },
   {
@@ -882,6 +1716,21 @@ function evaluateCandidate(
 
   const activeBonuses: string[] = []
   let extraBlockOffhandPct = 0
+  // Regra oficial: efeitos marcados como "não acumulável" (ex.: Ordem Secreta, Conjunto Mortal)
+  // não acumulam com outros conjuntos de Dano Crítico ou Dano de Ataque Pesado — prevalece o maior.
+  let stackingCritDmg = 0
+  let nonStackingCritDmg = 0
+  let stackingHeavyDmg = 0
+  let nonStackingHeavyDmg = 0
+
+  const isNonStackingStat = (desc: string | undefined, stat: string): boolean => {
+    if (!desc) return false
+    const d = desc.toLowerCase()
+    if (!d.includes('não acumulável') && !d.includes('não pode ser aplicado enquanto outro')) return false
+    if (stat === 'critDmgPct') return d.includes('dano crítico')
+    if (stat === 'heavyAttackDmgComp') return d.includes('dano de ataque pesado')
+    return false
+  }
 
   // Bônus de Conjuntos 100% lidos da tabela oficial (TLItemSetBonus + TLFormulaParameterNew -> equipmentSets.json)
   for (const [sid, count] of Object.entries(setCounts)) {
@@ -903,12 +1752,26 @@ function evaluateCandidate(
         if (eff.stat === 'blockOffhandPct') {
           extraBlockOffhandPct = Number((extraBlockOffhandPct + delta).toFixed(2))
           summaryParts.push(`+${delta}% Bloqueio/Off-Hand`)
+        } else if (eff.stat === 'critDmgPct') {
+          if (isNonStackingStat(bonus.descriptionPt, 'critDmgPct')) {
+            nonStackingCritDmg = Math.max(nonStackingCritDmg, delta)
+            summaryParts.push(`+${delta}% Dano Crítico (não acumulável)`)
+          } else {
+            stackingCritDmg = Number((stackingCritDmg + delta).toFixed(3))
+            summaryParts.push(`+${delta}% Dano Crítico`)
+          }
+        } else if (eff.stat === 'heavyAttackDmgComp') {
+          if (isNonStackingStat(bonus.descriptionPt, 'heavyAttackDmgComp')) {
+            nonStackingHeavyDmg = Math.max(nonStackingHeavyDmg, delta)
+            summaryParts.push(`+${delta}% Dano Pesado (não acumulável)`)
+          } else {
+            stackingHeavyDmg = Number((stackingHeavyDmg + delta).toFixed(3))
+            summaryParts.push(`+${delta}% Dano Pesado`)
+          }
         } else if (eff.stat in stats) {
           const k = eff.stat as keyof BuildStats
           stats[k] = Number(((stats[k] ?? 0) + delta).toFixed(3))
-          if (k === 'critDmgPct') summaryParts.push(`+${delta}% Dano Crítico`)
-          else if (k === 'heavyAttackDmgComp') summaryParts.push(`+${delta}% Dano Pesado`)
-          else if (k === 'critHitChance') summaryParts.push(`${delta > 0 ? '+' : ''}${delta} Crit`)
+          if (k === 'critHitChance') summaryParts.push(`${delta > 0 ? '+' : ''}${delta} Crit`)
           else if (k === 'heavyAttackChance') summaryParts.push(`${delta > 0 ? '+' : ''}${delta} Heavy`)
           else if (k === 'attackSpeedPct') summaryParts.push(`+${delta}% Vel. Atk`)
           else if (k === 'cdrPct') summaryParts.push(`+${delta}% CDR`)
@@ -929,6 +1792,12 @@ function evaluateCandidate(
         activeBonuses.push(`${setDef.namePt} (${bonus.count}p): ${summaryParts.join(' · ')}`)
       }
     }
+  }
+  if (stackingCritDmg > 0 || nonStackingCritDmg > 0) {
+    stats.critDmgPct = Number(((stats.critDmgPct ?? 0) + Math.max(stackingCritDmg, nonStackingCritDmg)).toFixed(3))
+  }
+  if (stackingHeavyDmg > 0 || nonStackingHeavyDmg > 0) {
+    stats.heavyAttackDmgComp = Number(((stats.heavyAttackDmgComp ?? 0) + Math.max(stackingHeavyDmg, nonStackingHeavyDmg)).toFixed(3))
   }
 
   stats.cdrPct = Math.min(120, Number(stats.cdrPct.toFixed(1)))
@@ -992,6 +1861,15 @@ function evaluateCandidate(
           : `DESATIVADO — requer ${reqLabel} equipada`,
     })
     if (!active && requireCoreActivation) corePenalty += 8000
+  } else if (requireCoreActivation && !hasHeroicArmor) {
+    // Armadura Heroica é sempre obrigatória para habilitar o Núcleo de Armadura (ex.: Olho de Ventius)
+    coreStatuses.push({
+      slot: 'armor',
+      coreName: 'Núcleo de Armadura',
+      active: false,
+      reason: 'DESATIVADO — requer 1 Armadura Heroica equipada',
+    })
+    corePenalty += 8000
   }
 
   if (skillCores.accessory) {
@@ -1012,6 +1890,15 @@ function evaluateCandidate(
           : `DESATIVADO — requer ${reqLabel} equipada`,
     })
     if (!active && requireCoreActivation) corePenalty += 8000
+  } else if (requireCoreActivation && !hasHeroicAccessory) {
+    // Acessório Heroico é sempre obrigatório para habilitar o Núcleo de Acessório
+    coreStatuses.push({
+      slot: 'accessory',
+      coreName: 'Núcleo de Acessório',
+      active: false,
+      reason: 'DESATIVADO — requer 1 Acessório Heroico equipado',
+    })
+    corePenalty += 8000
   }
 
   // Conversão de Chance de Bloqueio -> Chance de Golpe Off-Hand (Manoplas / Eclipse de Sangue)
@@ -1029,8 +1916,26 @@ function evaluateCandidate(
     else stats.hitsPerCast = 1
   }
 
+  // Aplica efeitos reais dos Núcleos de Habilidade ativos (ex.: Olho de Ventius, Barragem Concentrada, Círculo Mágico Sagrado, Cordy, Tevent)
+  const activeCoreIds: string[] = []
+  for (const cs of coreStatuses) {
+    if (!cs.active) continue
+    const id = cs.slot === 'weapon' ? skillCores.weapon : cs.slot === 'armor' ? skillCores.armor : skillCores.accessory
+    if (id) activeCoreIds.push(id)
+  }
+  const coreContext: 'pve' | 'pvp' = (weights.pvpDefense ?? 0) >= 40 ? 'pvp' : 'pve'
+  const coreEffects = evaluateActiveSkillCoreEffects(activeCoreIds, equippedWeaponCategories, coreContext)
+  for (const [k, v] of Object.entries(coreEffects.statDeltas)) {
+    if (typeof v === 'number' && v !== 0 && k in stats) {
+      const sk = k as keyof BuildStats
+      stats[sk] = Number(((stats[sk] ?? 0) + v).toFixed(3))
+    }
+  }
+  stats.cdrPct = Math.min(120, Number(stats.cdrPct.toFixed(1)))
+  for (const s of coreEffects.summaries) activeBonuses.push(s)
+
   const res = calcResult(stats)
-  const eclipseAdjustedDps = res.trueDps
+  const eclipseAdjustedDps = Number((res.trueDps * coreEffects.dpsMultiplier).toFixed(1))
 
   const { checks, allMet, penalty } = checkConstraints(stats, attrs, effectiveOffhandFromBlock, constraints)
   const allCoresOk = !requireCoreActivation || coreStatuses.every((c) => c.active)

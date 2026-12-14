@@ -1249,6 +1249,87 @@ ipcMain.handle('report:send', async (_event, userNote: string) => {
 
 // ─── Window ────────────────────────────────────────────────────────────────────
 
+ipcMain.handle(
+  'feedback:send',
+  async (
+    _event,
+    payload: {
+      category: 'bug' | 'feature' | 'build' | 'other'
+      message: string
+      playerName?: string
+      activePage?: string
+      includeLogs?: boolean
+    },
+  ) => {
+    const webhookUrl = __DISCORD_WEBHOOK__
+    if (!webhookUrl) return { ok: false, error: 'Webhook do Discord não configurado neste build.' }
+    const text = (payload?.message ?? '').trim()
+    if (text.length < 4) return { ok: false, error: 'Escreva pelo menos 4 caracteres.' }
+
+    const metaByCat: Record<string, { title: string; color: number; label: string }> = {
+      bug:     { title: '🐛 Bug Reportado',            color: 0xe53e3e, label: 'Bug' },
+      feature: { title: '💡 Nova Ideia / Sugestão',    color: 0xd4af37, label: 'Sugestão' },
+      build:   { title: '⚖️ Ajuste de Build / Engine', color: 0x7c5cfc, label: 'Build / Engine' },
+      other:   { title: '💬 Feedback Geral',           color: 0x38bdf8, label: 'Outro' },
+    }
+    const meta = metaByCat[payload.category] ?? metaByCat.other
+    const version = app.getVersion()
+    const osVer = process.getSystemVersion?.() ?? 'desconhecido'
+
+    const fields: Array<{ name: string; value: string; inline: boolean }> = [
+      { name: 'Categoria', value: meta.label, inline: true },
+      { name: 'Versão', value: `v${version}`, inline: true },
+      { name: 'Jogador', value: (payload.playerName || '').trim() || 'Anônimo', inline: true },
+    ]
+    if (payload.activePage) {
+      fields.push({ name: 'Tela aberta', value: payload.activePage, inline: true })
+    }
+    fields.push({ name: 'Sistema', value: `${process.platform} (${osVer})`, inline: true })
+    fields.push({ name: '📝 Mensagem', value: text.slice(0, 1024), inline: false })
+
+    if (payload.includeLogs) {
+      try {
+        if (fs.existsSync(SCRAPER_LOG_FILE)) {
+          const tail = fs.readFileSync(SCRAPER_LOG_FILE, 'utf-8').slice(-950)
+          if (tail.trim()) {
+            fields.push({ name: '📄 Log técnico', value: `\`\`\`\n${tail}\n\`\`\``, inline: false })
+          }
+        }
+      } catch { /* ignora */ }
+    }
+
+    try {
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          embeds: [{
+            title: `${meta.title} — Command Lab v${version}`,
+            color: meta.color,
+            timestamp: new Date().toISOString(),
+            fields,
+            footer: { text: 'Tier2 Command Lab — Central de Feedback' },
+          }],
+        }),
+      })
+      if (!res.ok) {
+        const body = await res.text().catch(() => '')
+        console.error('[feedback] Discord webhook error:', res.status, body)
+        return { ok: false, error: `Discord retornou ${res.status}` }
+      }
+      return { ok: true }
+    } catch (err: any) {
+      console.error('[feedback] Falha ao enviar feedback:', err)
+      return { ok: false, error: err?.message ?? String(err) }
+    }
+  },
+)
+
+ipcMain.handle('feedback:open-github', async () => {
+  await shell.openExternal('https://github.com/agrmonteiro/tier2-command-lab-releases/issues/new')
+  return { ok: true }
+})
+
 function createWindow(): BrowserWindow {
   const mainWindow = new BrowserWindow({
     width:           1280,
