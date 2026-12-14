@@ -646,7 +646,7 @@ export function createTier2McpServer(): McpServer {
       if (!curr) return errorResult(`Equipamento atual UID ${currentUid} não encontrado.`)
       if (!cand) return errorResult(`Equipamento candidato UID ${candidateUid} não encontrado.`)
       const deltas = computeItemSwapDeltas(curr, cand)
-      const sim = simulateUpgradeOption(b.stats, deltas, metric as ComparisonMetric)
+      const sim = simulateUpgradeOption(b.stats, `${curr.namePt} → ${cand.namePt}`, deltas)
       return jsonResult({
         build: b.name,
         swap: { from: curr.namePt, to: cand.namePt },
