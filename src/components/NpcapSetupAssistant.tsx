@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { useLangText } from '../i18n/useT'
 
 interface Props {
   /** Quando true, não renderiza nada se o ambiente estiver 100% pronto. */
@@ -6,6 +7,7 @@ interface Props {
 }
 
 export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.ReactElement | null {
+  const { tr } = useLangText()
   const [env, setEnv] = useState<EnvironmentCheckResult | null>(null)
   const [checking, setChecking] = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -58,7 +60,7 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
         }}
       >
         <span>
-          <strong>✓ Ambiente pronto</strong> — Motor embutido + Npcap com Loopback ativos (funciona com e sem ExitLag).
+          <strong>{tr('✓ Ambiente pronto', '✓ Environment ready')}</strong> — {tr('Motor embutido + Npcap com Loopback ativos (funciona com e sem ExitLag).', 'Embedded engine + Npcap Loopback active (works with and without ExitLag).')}
         </span>
         {env.npcapVersion && (
           <span className="font-mono" style={{ fontSize: '0.7rem', opacity: 0.8 }}>
@@ -85,23 +87,23 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--gold-l)', fontWeight: 700 }}>
-            PREPARAÇÃO RÁPIDA · 30 SEGUNDOS
+            {tr('PREPARAÇÃO RÁPIDA · 30 SEGUNDOS', 'QUICK SETUP · 30 SECONDS')}
           </div>
           <h3 style={{ margin: '0.2rem 0 0.3rem', fontSize: '1rem', color: 'var(--text-primary)' }}>
             {missingNpcap
-              ? 'Falta só instalar o driver de captura (Npcap)'
-              : 'Npcap instalado — faltou marcar o Loopback (para ExitLag)'}
+              ? tr('Falta só instalar o driver de captura (Npcap)', 'Only one step left: install the capture driver (Npcap)')
+              : tr('Npcap instalado — faltou marcar o Loopback (para ExitLag)', 'Npcap installed — Loopback option is missing (for ExitLag)')}
           </h3>
           <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', maxWidth: 660 }}>
             {missingNpcap
-              ? 'O motor do Command Lab já vem embutido (você não precisa instalar Python). Para o Overlay ao vivo e a Sincronização da Conta funcionarem, instale o Npcap gratuito abaixo.'
-              : 'Em conexão direta (sem ExitLag) a captura já funciona! Se você usa ExitLag, NoPing ou GearUP, rode o instalador do Npcap mais uma vez marcando a caixinha destacada abaixo.'}
+              ? tr('O motor do Command Lab já vem embutido (você não precisa instalar Python). Para o Overlay ao vivo e a Sincronização da Conta funcionarem, instale o Npcap gratuito abaixo.', 'The Command Lab engine is already embedded (no Python install needed). To enable Live Overlay and 1-Click Account Sync, install the free Npcap driver below.')
+              : tr('Em conexão direta (sem ExitLag) a captura já funciona! Se você usa ExitLag, NoPing ou GearUP, rode o instalador do Npcap mais uma vez marcando a caixinha destacada abaixo.', 'On direct connections (no ExitLag), capture already works! If you use ExitLag, NoPing, or GearUP, run the Npcap installer once more and check the highlighted box below.')}
           </p>
         </div>
 
         <button
           onClick={() => setDismissed(true)}
-          title="Ocultar aviso nesta sessão"
+          title={tr('Ocultar aviso nesta sessão', 'Dismiss notice for this session')}
           style={{
             background: 'transparent',
             border: '1px solid rgba(255,255,255,0.12)',
@@ -112,15 +114,15 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
             fontSize: '0.75rem',
           }}
         >
-          Depois
+          {tr('Depois', 'Later')}
         </button>
       </div>
 
       {/* Pills de status em tempo real */}
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.75rem' }}>
-        <StatusPill ok={env.pythonEmbeddedOk} label="Motor embutido" detail={env.pythonEmbeddedOk ? 'Pronto' : 'Ausente'} />
-        <StatusPill ok={env.npcapInstalled} label="Driver Npcap" detail={env.npcapInstalled ? 'Instalado' : 'Não encontrado'} />
-        <StatusPill ok={env.npcapLoopbackOk} label="Loopback (ExitLag)" detail={env.npcapLoopbackOk ? 'Ativo' : 'Não marcado'} />
+        <StatusPill ok={env.pythonEmbeddedOk} label={tr('Motor embutido', 'Embedded engine')} detail={env.pythonEmbeddedOk ? tr('Pronto', 'Ready') : tr('Ausente', 'Missing')} />
+        <StatusPill ok={env.npcapInstalled} label={tr('Driver Npcap', 'Npcap Driver')} detail={env.npcapInstalled ? tr('Instalado', 'Installed') : tr('Não encontrado', 'Not found')} />
+        <StatusPill ok={env.npcapLoopbackOk} label="Loopback (ExitLag)" detail={env.npcapLoopbackOk ? tr('Ativo', 'Active') : tr('Não marcado', 'Unchecked')} />
       </div>
 
       {/* Guia visual + ações */}
@@ -137,7 +139,7 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
           }}
         >
           <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 700 }}>
-            NA TELA DO INSTALADOR DO NPCAP, MARQUE ESTA CAIXINHA:
+            {tr('NA TELA DO INSTALADOR DO NPCAP, MARQUE ESTA CAIXINHA:', 'IN THE NPCAP INSTALLER, CHECK THIS BOX:')}
           </div>
           <div style={{ opacity: 0.55, marginBottom: 4 }}>☐ Restrict Npcap driver's access to Administrators only</div>
           <div
@@ -173,12 +175,12 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
               cursor: 'pointer',
             }}
           >
-            ⬇ {missingNpcap ? 'Baixar Driver Npcap (Grátis)' : 'Abrir Download do Npcap'}
+            ⬇ {missingNpcap ? tr('Baixar Driver Npcap (Grátis)', 'Download Npcap Driver (Free)') : tr('Abrir Download do Npcap', 'Open Npcap Download')}
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
             <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-              {checking ? 'Verificando ambiente…' : 'Detectamos automaticamente assim que você terminar.'}
+              {checking ? tr('Verificando ambiente…', 'Checking environment…') : tr('Detectamos automaticamente assim que você terminar.', 'We auto-detect as soon as you finish.')}
             </span>
             <button
               onClick={() => void runCheck()}
@@ -193,7 +195,7 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
                 cursor: checking ? 'wait' : 'pointer',
               }}
             >
-              Verificar agora
+              {tr('Verificar agora', 'Check now')}
             </button>
           </div>
         </div>
@@ -201,7 +203,7 @@ export function NpcapSetupAssistant({ hideWhenReady = false }: Props): React.Rea
 
       {missingLoopback && (
         <div style={{ marginTop: '0.65rem', fontSize: '0.75rem', color: '#a7f3d0' }}>
-          💡 Dica: se você <strong>não usa ExitLag</strong>, já pode clicar em <em>Depois</em> e iniciar o Overlay normalmente!
+          💡 {tr('Dica: se você', 'Tip: if you')} <strong>{tr('não usa ExitLag', 'do not use ExitLag')}</strong>, {tr('já pode clicar em', 'you can click')} <em>{tr('Depois', 'Later')}</em> {tr('e iniciar o Overlay normalmente!', 'and start the Overlay right away!')}
         </div>
       )}
     </div>

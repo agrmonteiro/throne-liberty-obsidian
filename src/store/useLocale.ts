@@ -16,10 +16,19 @@ function getByPath(obj: Record<string, unknown>, path: string): string {
   }, obj as unknown) as string ?? path
 }
 
+function detectInitialLang(): Lang {
+  try {
+    const nav = typeof navigator !== 'undefined' ? (navigator.language || '') : ''
+    return nav.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en'
+  } catch {
+    return 'pt-BR'
+  }
+}
+
 export const useLocale = create<LocaleState>()(
   persist(
     (set, get) => ({
-      lang: 'pt-BR' as Lang,
+      lang: detectInitialLang(),
       setLang: (lang: Lang) => set({ lang }),
       t: (path: string) => {
         const translations = TRANSLATIONS[get().lang] as unknown as Record<string, unknown>

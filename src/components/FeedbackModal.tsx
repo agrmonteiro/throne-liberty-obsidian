@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useCharacters } from '../store/useCharacters'
+import { useLangText } from '../i18n/useT'
 
 export type FeedbackCategory = 'bug' | 'feature' | 'build' | 'other'
 
@@ -9,14 +10,15 @@ interface Props {
   onClose: () => void
 }
 
-const CATEGORIES: Array<{ id: FeedbackCategory; icon: string; label: string; placeholder: string }> = [
-  { id: 'feature', icon: '💡', label: 'Sugerir Ideia',   placeholder: 'Qual recurso ou melhoria deixaria o Command Lab ainda melhor?' },
-  { id: 'bug',     icon: '🐛', label: 'Reportar Bug',    placeholder: 'O que aconteceu? Em qual tela ou ação o erro apareceu?' },
-  { id: 'build',   icon: '⚖️', label: 'Build / Engine',  placeholder: 'Algum item, núcleo, set ou cálculo de DPS parece fora do jogo real?' },
-  { id: 'other',   icon: '💬', label: 'Outro',           placeholder: 'Escreva sua dúvida, crítica ou comentário...' },
+const CATEGORIES: Array<{ id: FeedbackCategory; icon: string; labelPt: string; labelEn: string; placeholderPt: string; placeholderEn: string }> = [
+  { id: 'feature', icon: '💡', labelPt: 'Sugerir Ideia',  labelEn: 'Suggest Idea',   placeholderPt: 'Qual recurso ou melhoria deixaria o Command Lab ainda melhor?', placeholderEn: 'What feature or improvement would make Command Lab even better?' },
+  { id: 'bug',     icon: '🐛', labelPt: 'Reportar Bug',   labelEn: 'Report Bug',     placeholderPt: 'O que aconteceu? Em qual tela ou ação o erro apareceu?', placeholderEn: 'What happened? Which screen or action triggered the issue?' },
+  { id: 'build',   icon: '⚖️', labelPt: 'Build / Engine', labelEn: 'Build / Engine', placeholderPt: 'Algum item, núcleo, set ou cálculo de DPS parece fora do jogo real?', placeholderEn: 'Does any item, skill core, set, or DPS math differ from in-game?' },
+  { id: 'other',   icon: '💬', labelPt: 'Outro',          labelEn: 'Other',          placeholderPt: 'Escreva sua dúvida, crítica ou comentário...', placeholderEn: 'Share your question, feedback, or comment...' },
 ]
 
 export function FeedbackModal({ open, activePage, onClose }: Props): React.ReactElement | null {
+  const { isEn, tr } = useLangText()
   const activeChar = useCharacters(s => s.activeCharacterId ? s.characters[s.activeCharacterId] : null)
   const [category, setCategory] = useState<FeedbackCategory>('feature')
   const [playerName, setPlayerName] = useState<string>(() => activeChar?.name ?? '')
@@ -33,7 +35,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
     e.preventDefault()
     if (sending) return
     if (message.trim().length < 4) {
-      setStatus({ kind: 'err', text: 'Escreva pelo menos 4 caracteres antes de enviar.' })
+      setStatus({ kind: 'err', text: tr('Escreva pelo menos 4 caracteres antes de enviar.', 'Please write at least 4 characters before sending.') })
       return
     }
     setSending(true)
@@ -47,17 +49,17 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
         includeLogs: category === 'bug' && includeLogs,
       })
       if (res?.ok) {
-        setStatus({ kind: 'ok', text: 'Feedback enviado para o Discord da Tier II! Obrigado por ajudar a evoluir o app.' })
+        setStatus({ kind: 'ok', text: tr('Feedback enviado para o Discord da Tier II! Obrigado por ajudar a evoluir o app.', 'Feedback sent to Discord! Thank you for helping improve the app.') })
         setMessage('')
         setTimeout(() => {
           setStatus(null)
           onClose()
         }, 1600)
       } else {
-        setStatus({ kind: 'err', text: res?.error || 'Não foi possível enviar agora. Tente pelo GitHub Issues abaixo.' })
+        setStatus({ kind: 'err', text: res?.error || tr('Não foi possível enviar agora. Tente pelo GitHub Issues abaixo.', 'Could not send right now. Try GitHub Issues below.') })
       }
     } catch (err: any) {
-      setStatus({ kind: 'err', text: err?.message ?? 'Erro inesperado ao enviar.' })
+      setStatus({ kind: 'err', text: err?.message ?? tr('Erro inesperado ao enviar.', 'Unexpected error while sending.') })
     } finally {
       setSending(false)
     }
@@ -92,13 +94,13 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
               Tier2 Command Lab
             </div>
             <h3 style={{ margin: '2px 0 0', fontSize: '1.08rem', fontWeight: 700, color: '#fff' }}>
-              💬 Enviar Feedback ou Ideia
+              {tr('💬 Enviar Feedback ou Ideia', '💬 Send Feedback or Idea')}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('Fechar', 'Close')}
             style={{
               background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)',
               color: '#cbd5e1', borderRadius: 6, width: 28, height: 28, cursor: 'pointer', fontSize: '0.9rem',
@@ -132,7 +134,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
                   }}
                 >
                   <span>{c.icon}</span>
-                  <span>{c.label}</span>
+                  <span>{isEn ? c.labelEn : c.labelPt}</span>
                 </button>
               )
             })}
@@ -141,13 +143,13 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
           {/* Nome no jogo */}
           <div>
             <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted, #94a3b8)', marginBottom: 4 }}>
-              Seu nick no jogo (opcional)
+              {tr('Seu nick no jogo (opcional)', 'Your in-game name (optional)')}
             </label>
             <input
               type="text"
               value={playerName}
               onChange={e => setPlayerName(e.target.value)}
-              placeholder={activeChar?.name || 'Ex.: AgrMonteiro'}
+              placeholder={activeChar?.name || tr('Ex.: AgrMonteiro', 'e.g. AgrMonteiro')}
               maxLength={40}
               style={{
                 width: '100%', boxSizing: 'border-box',
@@ -162,7 +164,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
               <label style={{ fontSize: '0.72rem', color: 'var(--text-muted, #94a3b8)' }}>
-                Mensagem
+                {tr('Mensagem', 'Message')}
               </label>
               <span style={{ fontSize: '0.68rem', color: 'var(--text-muted, #94a3b8)' }}>
                 {message.length}/1000
@@ -171,7 +173,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
             <textarea
               value={message}
               onChange={e => setMessage(e.target.value)}
-              placeholder={currentCat.placeholder}
+              placeholder={isEn ? currentCat.placeholderEn : currentCat.placeholderPt}
               rows={4}
               maxLength={1000}
               required
@@ -192,7 +194,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
                 checked={includeLogs}
                 onChange={e => setIncludeLogs(e.target.checked)}
               />
-              Anexar log técnico recente para ajudar na correção
+              {tr('Anexar log técnico recente para ajudar na correção', 'Attach recent technical log to help troubleshoot')}
             </label>
           )}
 
@@ -218,7 +220,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
                 fontSize: '0.72rem', color: '#94a3b8', textDecoration: 'underline',
               }}
             >
-              Abrir no GitHub Issues ↗
+              {tr('Abrir no GitHub Issues ↗', 'Open on GitHub Issues ↗')}
             </button>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
@@ -230,7 +232,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
                   background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', color: '#cbd5e1',
                 }}
               >
-                Cancelar
+                {tr('Cancelar', 'Cancel')}
               </button>
               <button
                 type="submit"
@@ -245,7 +247,7 @@ export function FeedbackModal({ open, activePage, onClose }: Props): React.React
                   opacity: sending || message.trim().length < 4 ? 0.55 : 1,
                 }}
               >
-                {sending ? '⏳ Enviando…' : '🚀 Enviar para o Discord'}
+                {sending ? tr('⏳ Enviando…', '⏳ Sending…') : tr('🚀 Enviar para o Discord', '🚀 Send to Discord')}
               </button>
             </div>
           </div>

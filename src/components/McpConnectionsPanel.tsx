@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { useLangText } from '../i18n/useT'
 
 const CLIENT_ICONS: Record<McpClientId, string> = {
   'claude-desktop': '🟠',
@@ -10,14 +11,23 @@ const CLIENT_ICONS: Record<McpClientId, string> = {
   ollama: '🦙',
 }
 
-const SAMPLE_PROMPTS = [
+const SAMPLE_PROMPTS_PT = [
   'Quero montar uma build de balestra e arco focada em bonus damage usando o Tier2 Command Lab. Me ajuda a achar os itens ideais, montar os status e ver como ficaria o resultado.',
   'Analise minha build do Tier2 Command Lab e me diga em linguagem simples o que posso trocar grátis usando o que já está no meu baú.',
   'Use o Otimizador BiS global do Tier2 Command Lab para me dizer quais 3 peças devo farmar primeiro e onde dropar cada uma.',
   'Compare meu último boss capturado no Overlay com meu potencial teórico e me dê 3 dicas práticas.',
 ]
 
+const SAMPLE_PROMPTS_EN = [
+  'Design a Longbow/Crossbow build focused on Bonus Damage and Heavy Attack using Tier2 Command Lab. Show the BiS gear, stats, and expected DPS.',
+  'Analyze my active Tier2 Command Lab build and tell me what free upgrades I can equip right now from my own storage/inventory.',
+  'Use Tier2 Command Lab global BiS optimizer to rank the top 3 pieces I should farm or buy next and where they drop.',
+  'Compare my latest Overlay boss pull with my theoretical build potential and give me 3 practical tips.',
+]
+
 export function McpConnectionsPanel(): React.ReactElement {
+  const { isEn, tr } = useLangText()
+  const samplePrompts = isEn ? SAMPLE_PROMPTS_EN : SAMPLE_PROMPTS_PT
   const [status, setStatus] = useState<McpOverviewStatus | null>(null)
   const [loading, setLoading] = useState(false)
   const [busyId, setBusyId] = useState<McpClientId | null>(null)
@@ -52,13 +62,13 @@ export function McpConnectionsPanel(): React.ReactElement {
         setFeedback({
           ok: true,
           text: client.connected
-            ? `${client.name} desconectado.`
+            ? tr(`${client.name} desconectado.`, `${client.name} disconnected.`)
             : client.id === 'ollama'
-              ? `Ponte MCP para Ollama ativada em ${status?.httpBridgeUrl ?? 'http://127.0.0.1:3847/mcp'}.`
-              : `${client.name} vinculado com sucesso! Reinicie o ${client.name} se ele já estiver aberto.`,
+              ? tr(`Ponte MCP para Ollama ativada em ${status?.httpBridgeUrl ?? 'http://127.0.0.1:3847/mcp'}.`, `Ollama MCP bridge enabled at ${status?.httpBridgeUrl ?? 'http://127.0.0.1:3847/mcp'}.`)
+              : tr(`${client.name} vinculado com sucesso! Reinicie o ${client.name} se ele já estiver aberto.`, `${client.name} connected! Restart ${client.name} if it is already open.`),
         })
       } else {
-        setFeedback({ ok: false, text: res.error ?? 'Falha ao atualizar vínculo.' })
+        setFeedback({ ok: false, text: res.error ?? tr('Falha ao atualizar vínculo.', 'Failed to update connection.') })
       }
       await refresh()
     } finally {
@@ -90,7 +100,7 @@ export function McpConnectionsPanel(): React.ReactElement {
     <section className="tl-panel" style={{ gridColumn: '1 / -1' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <h2 style={{ fontSize: 'var(--fs-lg)', margin: 0 }}>🤖 Assistentes de IA (MCP Server)</h2>
+          <h2 style={{ fontSize: 'var(--fs-lg)', margin: 0 }}>{tr('🤖 Assistentes de IA (MCP Server)', '🤖 AI Assistants (MCP Server)')}</h2>
           <span
             style={{
               fontSize: 'var(--fs-xs)',
@@ -102,22 +112,27 @@ export function McpConnectionsPanel(): React.ReactElement {
               border: `1px solid ${activeCount > 0 ? 'rgba(34,197,94,0.35)' : 'rgba(212,175,55,0.35)'}`,
             }}
           >
-            {activeCount > 0 ? `${activeCount} vínculo${activeCount > 1 ? 's' : ''} ativo${activeCount > 1 ? 's' : ''}` : 'Pronto para conectar'}
+            {activeCount > 0
+              ? tr(`${activeCount} vínculo${activeCount > 1 ? 's' : ''} ativo${activeCount > 1 ? 's' : ''}`, `${activeCount} active connection${activeCount > 1 ? 's' : ''}`)
+              : tr('Pronto para conectar', 'Ready to connect')}
           </span>
         </div>
 
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button onClick={handleTest} disabled={testing} className="tl-btn-ghost" style={{ fontSize: 'var(--fs-xs)' }}>
-            {testing ? 'Testando MCP…' : '🧪 Testar Motor MCP'}
+            {testing ? tr('Testando MCP…', 'Testing MCP…') : tr('🧪 Testar Motor MCP', '🧪 Test MCP Engine')}
           </button>
           <button onClick={() => void refresh()} disabled={loading} className="tl-btn-ghost" style={{ fontSize: 'var(--fs-xs)' }}>
-            {loading ? 'Verificando…' : '↻ Atualizar'}
+            {loading ? tr('Verificando…', 'Checking…') : tr('↻ Atualizar', '↻ Refresh')}
           </button>
         </div>
       </div>
 
       <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-soft)', marginBottom: '1rem' }}>
-        Conecte sua IA favorita com 1 clique para que ela leia seu personagem, seu baú e rode a calculadora oficial (Engine v2 + Otimizador BiS + 1.401 itens) sem chutar números.
+        {tr(
+          'Conecte sua IA favorita com 1 clique para que ela leia seu personagem, seu baú e rode a calculadora oficial (Engine v2 + Otimizador BiS + 1.401 itens) sem chutar números.',
+          'Connect your favorite AI in 1 click so it can read your character, storage, and run the official Engine v2 + BiS Optimizer + 1,401-item catalog with zero guesswork.',
+        )}
       </p>
 
       {testResult && (
@@ -133,8 +148,8 @@ export function McpConnectionsPanel(): React.ReactElement {
           }}
         >
           {testResult.ok
-            ? `✓ Motor MCP operacional: ${testResult.toolsCount} ferramentas disponíveis respondendo em ${testResult.elapsedMs} ms.`
-            : `✗ Erro no teste MCP: ${testResult.error}`}
+            ? tr(`✓ Motor MCP operacional: ${testResult.toolsCount} ferramentas disponíveis respondendo em ${testResult.elapsedMs} ms.`, `✓ MCP Engine operational: ${testResult.toolsCount} tools responding in ${testResult.elapsedMs} ms.`)
+            : tr(`✗ Erro no teste MCP: ${testResult.error}`, `✗ MCP test failed: ${testResult.error}`)}
         </div>
       )}
 
@@ -162,10 +177,10 @@ export function McpConnectionsPanel(): React.ReactElement {
           const badgeBg = client.connected ? 'rgba(34,197,94,0.14)' : 'rgba(255,255,255,0.05)'
           const badgeBorder = client.connected ? 'rgba(34,197,94,0.4)' : 'rgba(255,255,255,0.12)'
           const badgeLabel = client.connected
-            ? '● Vínculo Ativo'
+            ? tr('● Vínculo Ativo', '● Connected')
             : client.installed
-              ? '○ Não vinculado'
-              : '○ Não detectado'
+              ? tr('○ Não vinculado', '○ Not connected')
+              : tr('○ Não detectado', '○ Not detected')
 
           return (
             <div
@@ -247,7 +262,7 @@ export function McpConnectionsPanel(): React.ReactElement {
                       className="tl-btn-ghost"
                       style={{ fontSize: '0.68rem', padding: '2px 7px' }}
                     >
-                      {copiedKey === 'ollama-url' ? '✓' : 'Copiar'}
+                      {copiedKey === 'ollama-url' ? '✓' : tr('Copiar', 'Copy')}
                     </button>
                   </div>
                 )}
@@ -277,10 +292,10 @@ export function McpConnectionsPanel(): React.ReactElement {
                   }}
                 >
                   {isBusy
-                    ? 'Aguarde…'
+                    ? tr('Aguarde…', 'Wait…')
                     : client.connected
-                      ? (client.id === 'ollama' ? 'Desligar Ponte' : 'Desconectar')
-                      : (client.id === 'ollama' ? 'Ativar Ponte MCP' : 'Conectar')}
+                      ? (client.id === 'ollama' ? tr('Desligar Ponte', 'Stop Bridge') : tr('Desconectar', 'Disconnect'))
+                      : (client.id === 'ollama' ? tr('Ativar Ponte MCP', 'Enable MCP Bridge') : tr('Conectar', 'Connect'))}
                 </button>
               </div>
             </div>
@@ -292,10 +307,10 @@ export function McpConnectionsPanel(): React.ReactElement {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '0.75rem', marginTop: '1rem' }}>
         <details style={{ background: 'var(--bg-card)', borderRadius: 8, padding: '0.7rem 0.9rem', border: '1px solid var(--border)' }}>
           <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--gold-l)' }}>
-            💡 Perguntas prontas para testar na sua IA
+            {tr('💡 Perguntas prontas para testar na sua IA', '💡 Ready-to-use prompts for your AI')}
           </summary>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.65rem' }}>
-            {SAMPLE_PROMPTS.map((prompt, idx) => (
+            {samplePrompts.map((prompt, idx) => (
               <div key={idx} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: '0.76rem', color: 'var(--text-soft)' }}>
                 <span style={{ flex: 1 }}>"{prompt}"</span>
                 <button
@@ -303,7 +318,7 @@ export function McpConnectionsPanel(): React.ReactElement {
                   className="tl-btn-ghost"
                   style={{ fontSize: '0.68rem', padding: '2px 7px', flexShrink: 0 }}
                 >
-                  {copiedKey === `p-${idx}` ? '✓ Copiado' : 'Copiar'}
+                  {copiedKey === `p-${idx}` ? tr('✓ Copiado', '✓ Copied') : tr('Copiar', 'Copy')}
                 </button>
               </div>
             ))}
@@ -312,7 +327,7 @@ export function McpConnectionsPanel(): React.ReactElement {
 
         <details style={{ background: 'var(--bg-card)', borderRadius: 8, padding: '0.7rem 0.9rem', border: '1px solid var(--border)' }}>
           <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-soft)' }}>
-            📋 Configuração JSON manual (para outras ferramentas MCP)
+            {tr('📋 Configuração JSON manual (para outras ferramentas MCP)', '📋 Manual JSON config (for other MCP clients)')}
           </summary>
           <div style={{ marginTop: '0.6rem' }}>
             <pre
@@ -333,7 +348,7 @@ export function McpConnectionsPanel(): React.ReactElement {
               className="tl-btn-ghost"
               style={{ marginTop: 6, fontSize: '0.72rem' }}
             >
-              {copiedKey === 'snippet' ? '✓ JSON copiado!' : 'Copiar JSON'}
+              {copiedKey === 'snippet' ? tr('✓ JSON copiado!', '✓ JSON copied!') : tr('Copiar JSON', 'Copy JSON')}
             </button>
           </div>
         </details>

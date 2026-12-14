@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useT } from '../i18n/useT'
+import { useT, useLangText } from '../i18n/useT'
 import { useOverlay } from '../hooks/useOverlay'
 import { useSettings } from '../store/useSettings'
 import { FeedbackModal } from './FeedbackModal'
@@ -67,15 +67,16 @@ interface Props {
 
 type CheckState = 'idle' | 'checking' | 'upToDate' | 'available'
 
-const CASUAL_NAV: Array<{ id: Page; icon: string; label: string }> = [
-  { id: 'dashboard',    icon: '⚡', label: 'Início (Meu Guia)' },
-  { id: 'character',    icon: '👤', label: 'Meu Personagem' },
-  { id: 'bisoptimizer', icon: '🎯', label: 'Melhorar Build' },
-  { id: 'overlays',     icon: '◫',  label: 'Overlay & Combate' },
+const CASUAL_NAV: Array<{ id: Page; icon: string; labelPt: string; labelEn: string }> = [
+  { id: 'dashboard',    icon: '⚡', labelPt: 'Início (Meu Guia)', labelEn: 'Home (My Guide)' },
+  { id: 'character',    icon: '👤', labelPt: 'Meu Personagem',    labelEn: 'My Character' },
+  { id: 'bisoptimizer', icon: '🎯', labelPt: 'Melhorar Build',    labelEn: 'BiS Optimizer' },
+  { id: 'overlays',     icon: '◫',  labelPt: 'Overlay & Combate', labelEn: 'Overlay & Combat' },
 ]
 
 export function Sidebar({ active, onChange }: Props): React.ReactElement {
   const t = useT()
+  const { isEn, tr } = useLangText()
   const { state: overlayState } = useOverlay()
   const { uiMode, setUiMode } = useSettings()
   const overlayLive = overlayState.status === 'live'
@@ -188,10 +189,10 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
                 onClick={() => onChange(item.id)}
               >
                 <span className="app-nav-icon" aria-hidden="true">{item.icon}</span>
-                <span className="app-nav-label">{item.label}</span>
+                <span className="app-nav-label">{isEn ? item.labelEn : item.labelPt}</span>
                 {item.id === 'overlays' && overlayLive && (
                   <span
-                    title="Captura ao vivo ativa"
+                    title={tr('Captura ao vivo ativa', 'Live capture active')}
                     style={{ width: 7, height: 7, borderRadius: '50%', background: '#3dd68c', boxShadow: '0 0 6px #3dd68c', marginLeft: 'auto', flexShrink: 0 }}
                   />
                 )}
@@ -224,7 +225,7 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
         <div style={{ padding: '0 0.55rem 0.4rem' }}>
           <button
             onClick={() => setFeedbackOpen(true)}
-            title="Reportar bug, sugerir ideia ou ajuste de build direto para o Discord da Tier II"
+            title={tr('Reportar bug, sugerir ideia ou ajuste de build direto para o Discord da Tier II', 'Report a bug, suggest an idea or build tweak straight to Discord')}
             style={{
               width: '100%',
               padding: '0.46rem 0.65rem',
@@ -241,7 +242,7 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
               boxShadow: '0 0 12px rgba(212,175,55,0.12)',
             }}
           >
-            <span>💬 Feedback / Ideias</span>
+            <span>{tr('💬 Feedback / Ideias', '💬 Feedback / Ideas')}</span>
             <span style={{ fontSize: '0.68rem', opacity: 0.9 }}>↗</span>
           </button>
         </div>
@@ -254,7 +255,9 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
                 onChange('dashboard')
               }
             }}
-            title={uiMode === 'casual' ? 'Liberar todas as ferramentas avançadas de theorycraft' : 'Voltar para o menu simplificado (5 abas)'}
+            title={uiMode === 'casual'
+              ? tr('Liberar todas as ferramentas avançadas de theorycraft', 'Unlock all advanced theorycrafting tools')
+              : tr('Voltar para o menu simplificado (5 abas)', 'Return to simplified menu (5 tabs)')}
             style={{
               width: '100%',
               padding: '0.42rem 0.65rem',
@@ -270,8 +273,8 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
               color: uiMode === 'advanced' ? '#c4b5fd' : 'var(--gold-l)',
             }}
           >
-            <span>{uiMode === 'casual' ? '🎯 Modo Jogador' : '🧪 Modo Avançado'}</span>
-            <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>{uiMode === 'casual' ? 'Avançado ↗' : 'Simples ↩'}</span>
+            <span>{uiMode === 'casual' ? tr('🎯 Modo Jogador', '🎯 Player Mode') : tr('🧪 Modo Avançado', '🧪 Advanced Mode')}</span>
+            <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>{uiMode === 'casual' ? tr('Avançado ↗', 'Advanced ↗') : tr('Simples ↩', 'Simple ↩')}</span>
           </button>
         </div>
         {navItem(NAV.find(item => item.id === 'settings')!)}
@@ -289,7 +292,11 @@ export function Sidebar({ active, onChange }: Props): React.ReactElement {
               color: checkState === 'upToDate' ? '#3dd68c' : checkState === 'available' ? '#c4b5fd' : 'var(--text-muted)',
             }}
           >
-            {checkState === 'checking' ? '⏳ Checando…' : checkState === 'upToDate' ? '✓ Atualizado' : '↑ Atualizações'}
+            {checkState === 'checking'
+              ? tr('⏳ Checando…', '⏳ Checking…')
+              : checkState === 'upToDate'
+                ? tr('✓ Atualizado', '✓ Up to date')
+                : tr('↑ Atualizações', '↑ Updates')}
           </button>
         </div>
       </div>

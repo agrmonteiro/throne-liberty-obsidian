@@ -7,12 +7,15 @@ import {
   GEAR_SLOT_DEFS,
   SLOT_LABELS_PT,
   WEAPON_CATEGORY_LABELS_PT,
+  getSlotLabel,
+  getItemDisplayName,
   formatItemSummary,
   getItemTraitGroup,
   gradeBorderColor,
   type CatalogEquipmentItem,
   type EquipmentSlot,
 } from '../engine/equipmentCatalog'
+import { useLangText } from '../i18n/useT'
 import { EquipmentIcon, EquipmentPicker } from '../components/EquipmentPicker'
 import { WithEquipmentTooltip } from '../components/EquipmentTooltip'
 import { SlotTraitsEditor, SlotVariableStatsEditor } from '../components/SkillCoreAndVars'
@@ -80,6 +83,7 @@ const ACCESSORY_SLOTS = new Set<EquipmentSlot>(['necklace', 'bracelet', 'ring', 
 const ADD_SLOTS: EquipmentSlot[] = ['weapon', 'head', 'cloak', 'chest', 'hands', 'legs', 'feet', 'necklace', 'bracelet', 'ring', 'earring', 'belt', 'brooch']
 
 export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }: CharacterPageProps): React.ReactElement {
+  const { isEn, tr } = useLangText()
   const {
     characters,
     activeCharacterId,
@@ -271,8 +275,8 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <div className="tl-hero" style={{ flexShrink: 0 }}>
-        <h1>👤 Personagem & Meu Arsenal</h1>
-        <p>Cadastre os rolls variáveis das suas peças uma única vez e otimize múltiplas builds sobre o que você realmente possui (Núcleos de Habilidade são definidos por build na tela Builds).</p>
+        <h1>{tr('👤 Personagem & Meu Arsenal', '👤 Character & My Arsenal')}</h1>
+        <p>{tr('Cadastre os rolls variáveis das suas peças uma única vez e otimize múltiplas builds sobre o que você realmente possui (Núcleos de Habilidade são definidos por build na tela Builds).', 'Sync your equipped gear, inventory, storage, traits, and Heroic rolls once — then optimize multiple BiS builds over what you actually own.')}</p>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '0 1.75rem 2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -300,12 +304,12 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                       fontWeight: isCur ? 700 : 500,
                     }}
                   >
-                    👤 {c.name} ({Object.keys(c.ownedEquipment).length} peças)
+                    👤 {c.name} ({Object.keys(c.ownedEquipment).length} {tr('peças', 'items')})
                   </button>
                 )
               })}
               <button className="tl-btn-ghost" onClick={() => setShowNewChar((v) => !v)} style={{ fontSize: '0.74rem' }}>
-                + Novo Personagem
+                {tr('+ Novo Personagem', '+ New Character')}
               </button>
             </div>
 
@@ -328,16 +332,16 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     title="Overlay Npcap escutando pacotes do jogo"
                   >
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#3dd68c' }} />
-                    Overlay ativo
+                    {tr('Overlay ativo', 'Overlay live')}
                   </span>
                 ) : (
                   <button
                     className="tl-btn-ghost"
                     onClick={() => overlayAct(() => window.overlayAPI!.start())}
                     style={{ fontSize: '0.72rem', padding: '0.32rem 0.65rem', borderColor: 'rgba(245,158,11,0.4)', color: '#fbbf24' }}
-                    title="Ligue o Overlay antes de entrar no personagem para capturar o pacote de login"
+                    title={tr('Ligue o Overlay antes de entrar no personagem para capturar o pacote de login', 'Start the Overlay before logging into your character to capture the login sync packet')}
                   >
-                    ▶ Ligar Overlay
+                    {tr('▶ Ligar Overlay', '▶ Start Overlay')}
                   </button>
                 )}
                 <button
@@ -352,10 +356,10 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     border: 'none',
                   }}
                 >
-                  🚀 Sincronizar Conta (Login)
+                  {tr('🚀 Sincronizar Conta (Login)', '🚀 Sync Account (Login)')}
                 </button>
                 <button className="tl-btn-ghost" onClick={() => void handleImportFromBuilds()} style={{ fontSize: '0.74rem' }}>
-                  📥 Importar das Builds
+                  {tr('📥 Importar das Builds', '📥 Import from Builds')}
                 </button>
                 <button
                   className="tl-btn-ghost"
@@ -366,7 +370,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                   disabled={totalOwned === 0}
                   style={{ fontSize: '0.76rem', borderColor: 'rgba(212,175,55,0.45)', color: '#f0cc55', fontWeight: 700 }}
                 >
-                  🎯 Otimizador BiS
+                  {tr('🎯 Otimizador BiS', '🎯 BiS Optimizer')}
                 </button>
               </div>
             )}
@@ -627,7 +631,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     fontWeight: tab === 'arsenal' ? 700 : 500,
                   }}
                 >
-                  🎒 Meu Arsenal ({totalOwned})
+                  {tr(`🎒 Meu Arsenal (${totalOwned})`, `🎒 My Arsenal (${totalOwned})`)}
                 </button>
                 <button
                   className="tl-btn-ghost"
@@ -647,7 +651,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
 
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 <span style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginRight: 2 }}>
-                  Camadas (0–3)
+                  {tr('Camadas (0–3)', 'Layers (0–3)')}
                 </span>
                 <button
                   className="tl-btn-ghost"
@@ -671,7 +675,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     fontWeight: tab === 'masteries' ? 700 : 500,
                   }}
                 >
-                  ⚔️ 1·Maestrias {(activeChar.masteryPresets?.length ?? 0) > 0 ? `(${activeChar.masteryPresets!.length})` : ''}
+                  {tr('⚔️ 1·Maestrias', '⚔️ 1·Masteries')} {(activeChar.masteryPresets?.length ?? 0) > 0 ? `(${activeChar.masteryPresets!.length})` : ''}
                 </button>
                 <button
                   className="tl-btn-ghost"
@@ -683,7 +687,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     fontWeight: tab === 'artifacts' ? 700 : 500,
                   }}
                 >
-                  🔮 2·Artefatos {(activeChar.artifactPresets?.length ?? 0) > 0 ? `(${activeChar.artifactPresets!.length})` : ''}
+                  {tr('🔮 2·Artefatos', '🔮 2·Artifacts')} {(activeChar.artifactPresets?.length ?? 0) > 0 ? `(${activeChar.artifactPresets!.length})` : ''}
                 </button>
                 <button
                   className="tl-btn-ghost"
@@ -695,7 +699,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     fontWeight: tab === 'runes' ? 700 : 500,
                   }}
                 >
-                  💎 3·Runas {(activeChar.runePresets?.length ?? 0) > 0 ? `(${activeChar.runePresets!.length})` : ''}
+                  {tr('💎 3·Runas', '💎 3·Runes')} {(activeChar.runePresets?.length ?? 0) > 0 ? `(${activeChar.runePresets!.length})` : ''}
                 </button>
               </div>
             </div>
@@ -775,7 +779,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <input
                         className="tl-input"
-                        placeholder="Filtrar meu arsenal por nome ou conjunto..."
+                        placeholder={tr('Filtrar meu arsenal por nome ou conjunto...', 'Filter arsenal by item or set name...')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         style={{ width: 240, fontSize: '0.76rem' }}
@@ -790,7 +794,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                           color: showManualAdd ? '#f0cc55' : undefined,
                         }}
                       >
-                        {showManualAdd ? '✕ Fechar adição' : '+ Peça manual'}
+                        {showManualAdd ? tr('✕ Fechar adição', '✕ Close add') : tr('+ Peça manual', '+ Add item')}
                       </button>
                     </div>
                   </div>
@@ -798,26 +802,26 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                   {/* Adicionar peça manual rápida (colapsável) */}
                   {showManualAdd && (
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.5rem 0.65rem', borderRadius: 8, background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border)', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>+ Adicionar peça ao Arsenal:</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700 }}>{tr('+ Adicionar peça ao Arsenal:', '+ Add item to Arsenal:')}</span>
                       <select
                         className="tl-input"
                         value={addSlot}
                         onChange={(e) => setAddSlot(e.target.value as EquipmentSlot)}
                         style={{ width: 130, fontSize: '0.74rem', padding: '0.24rem 0.45rem' }}
                       >
-                        {ADD_SLOTS.map((s) => <option key={s} value={s}>{SLOT_LABELS_PT[s]}</option>)}
+                        {ADD_SLOTS.map((s) => <option key={s} value={s}>{getSlotLabel(s, isEn)}</option>)}
                       </select>
                       <div style={{ flex: 1, minWidth: 240 }}>
                         <EquipmentPicker
                           compact
                           slot={addSlot}
                           value={null}
-                          placeholder={`Buscar ${SLOT_LABELS_PT[addSlot]} para adicionar...`}
+                          placeholder={tr(`Buscar ${SLOT_LABELS_PT[addSlot]} para adicionar...`, `Search ${getSlotLabel(addSlot, true)} to add...`)}
                           onChange={(picked) => {
                             if (picked) {
                               void addOwnedItem(activeChar.id, picked.uid, { source: 'manual' })
                               setSelectedUid(picked.uid)
-                              flash(`Peça "${picked.namePt}" adicionada ao Arsenal.`)
+                              flash(tr(`Peça "${picked.namePt}" adicionada ao Arsenal.`, `Added "${getItemDisplayName(picked, true)}" to Arsenal.`))
                             }
                           }}
                         />
@@ -829,8 +833,11 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                   {ownedList.length === 0 ? (
                     <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                       {totalOwned === 0
-                        ? 'Seu Arsenal está vazio. Ligue o Overlay, entre no personagem no jogo e clique em "🚀 Sincronizar Conta (Login)" acima para importar Bolsa + Armazém + Traits + Heroicos + Presets em 1 clique!'
-                        : 'Nenhuma peça corresponde a esse filtro.'}
+                        ? tr(
+                            'Seu Arsenal está vazio. Ligue o Overlay, entre no personagem no jogo e clique em "🚀 Sincronizar Conta (Login)" acima para importar Bolsa + Armazém + Traits + Heroicos + Presets em 1 clique!',
+                            'Your Arsenal is empty. Start the Overlay, log into your character in-game, and click "🚀 Sync Account (Login)" above to import Inventory + Storage + Traits + Heroics + Presets in 1 click!',
+                          )
+                        : tr('Nenhuma peça corresponde a esse filtro.', 'No items match this filter.')}
                     </div>
                   ) : (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.55rem' }}>
@@ -853,10 +860,10 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                               <EquipmentIcon item={item} size={38} />
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontSize: '0.77rem', fontWeight: 600, color: '#e6e8f0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {item.namePt}
+                                  {getItemDisplayName(item, isEn)}
                                 </div>
                                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  <span style={{ color: gradeBorderColor(item.grade), fontWeight: 600 }}>{item.grade}</span> · {SLOT_LABELS_PT[item.slot]}
+                                  <span style={{ color: gradeBorderColor(item.grade), fontWeight: 600 }}>{item.grade}</span> · {getSlotLabel(item.slot, isEn)}
                                 </div>
                                 {meta.extraStats?.length ? (
                                   <div style={{ fontSize: '0.63rem', color: '#f4c89a', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -884,7 +891,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                         <EquipmentIcon item={selectedOwned.item} size={44} />
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '0.88rem', color: gradeBorderColor(selectedOwned.item.grade) }}>
-                            {selectedOwned.item.namePt}
+                            {getItemDisplayName(selectedOwned.item, isEn)}
                           </div>
                           <div style={{ fontSize: '0.69rem', color: 'var(--text-muted)' }}>
                             {selectedOwned.item.grade} · {SLOT_LABELS_PT[selectedOwned.item.slot]}

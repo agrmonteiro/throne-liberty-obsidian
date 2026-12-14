@@ -4,20 +4,22 @@ import equipmentSourcesRaw from '../data/equipmentSources.json'
 
 const SOURCES_BY_UID = ((equipmentSourcesRaw as { byUid?: Record<string, { craftable?: boolean; sources?: string[]; dropsFrom?: string[] }> }).byUid ?? {})
 import {
-  SLOT_LABELS_PT,
+  getSlotLabel,
+  getWeaponCategoryLabel,
+  getItemDisplayName,
   STAT_LABELS_PT,
-  WEAPON_CATEGORY_LABELS_PT,
   equipmentIconUrl,
   gradeBorderColor,
   type CatalogEquipmentItem,
 } from '../engine/equipmentCatalog'
 import { formatExtraSlotStat } from '../engine/skillCoresCatalog'
 import type { BuildStats, SlotExtraStat } from '../engine/types'
+import { useLangText } from '../i18n/useT'
 
-const SCOPE_LABELS_PT: Record<string, { text: string; color: string }> = {
-  melee:  { text: 'Corpo a Corpo', color: '#f0965a' },
-  ranged: { text: 'Distância',     color: '#38bdf8' },
-  magic:  { text: 'Mágico',        color: '#c084fc' },
+const SCOPE_LABELS: Record<string, { textPt: string; textEn: string; color: string }> = {
+  melee:  { textPt: 'Corpo a Corpo', textEn: 'Melee',  color: '#f0965a' },
+  ranged: { textPt: 'Distância',     textEn: 'Ranged', color: '#38bdf8' },
+  magic:  { textPt: 'Mágico',        textEn: 'Magic',  color: '#c084fc' },
 }
 
 const ATTR_LABELS_PT: Record<string, string> = {
@@ -28,6 +30,30 @@ const ATTR_LABELS_PT: Record<string, string> = {
   CON: 'Fortaleza',
 }
 
+const ATTR_LABELS_EN: Record<string, string> = {
+  STR: 'Strength',
+  DEX: 'Dexterity',
+  WIS: 'Wisdom',
+  PER: 'Perception',
+  CON: 'Fortitude',
+}
+
+const STAT_LABELS_EN: Partial<Record<keyof BuildStats, string>> = {
+  minWeaponDmg: 'Min Weapon Dmg',
+  maxWeaponDmg: 'Max Weapon Dmg',
+  critHitChance: 'Critical Hit',
+  bossCritChance: 'Boss Critical Hit',
+  heavyAttackChance: 'Heavy Attack',
+  bossHeavyChance: 'Boss Heavy Attack',
+  critDmgPct: 'Critical Damage',
+  heavyAttackDmgComp: 'Heavy Attack Dmg',
+  skillDmgBoost: 'Skill Damage Boost',
+  speciesDmgBoost: 'Species Damage',
+  bonusDmg: 'Bonus Damage',
+  cdrPct: 'Cooldown Speed',
+  attackSpeedPct: 'Attack Speed',
+}
+
 interface EquipmentTooltipCardProps {
   item: CatalogEquipmentItem
   extraStats?: SlotExtraStat[]
@@ -35,8 +61,11 @@ interface EquipmentTooltipCardProps {
 }
 
 function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltipCardProps): React.ReactElement {
+  const { isEn, tr } = useLangText()
   const border = gradeBorderColor(item.grade)
   const icon = equipmentIconUrl(item)
+  const displayName = getItemDisplayName(item, isEn)
+  const secondaryName = isEn ? item.namePt : item.nameEn
   const tooltipWidth = 310
   const estHeight = 260
 
@@ -51,14 +80,14 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
   )
 
   const levelBadge = item.itemLevel
-    ? `Nv.${item.itemLevel}`
+    ? (isEn ? `Lv.${item.itemLevel}` : `Nv.${item.itemLevel}`)
     : item.enchantMax > 0
       ? `+${item.enchantMax}`
       : ''
   const slotLabel =
     item.slot === 'weapon'
-      ? WEAPON_CATEGORY_LABELS_PT[item.category] ?? 'Arma'
-      : SLOT_LABELS_PT[item.slot] ?? item.slot
+      ? getWeaponCategoryLabel(item.category, isEn) || tr('Arma', 'Weapon')
+      : getSlotLabel(item.slot, isEn)
 
   const attrEntries = Object.entries(item.attributes ?? {}).filter(([, v]) => typeof v === 'number' && v !== 0)
   const statEntries = Object.entries(item.stats ?? {}).filter(
@@ -100,15 +129,15 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
             flexShrink: 0,
           }}
         >
-          {icon && <img src={icon} alt={item.namePt} width={40} height={40} style={{ objectFit: 'contain' }} />}
+          {icon && <img src={icon} alt={displayName} width={40} height={40} style={{ objectFit: 'contain' }} />}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: '0.84rem', fontWeight: 700, color: border, lineHeight: 1.25 }}>
-            {item.namePt}
+            {displayName}
           </div>
-          {item.nameEn && item.nameEn !== item.namePt && (
+          {secondaryName && secondaryName !== displayName && (
             <div style={{ fontSize: '0.67rem', color: '#8d95ab', marginTop: 1 }}>
-              {item.nameEn}
+              {secondaryName}
             </div>
           )}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4, fontSize: '0.66rem', color: '#b7bfd4' }}>
@@ -158,7 +187,7 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
             fontSize: '0.74rem',
           }}
         >
-          <span style={{ color: '#d4af37', fontWeight: 600 }}>Dano Base da Arma</span>
+          <span style={{ color: '#d4af37', fontWeight: 600 }}>{tr('Dano Base da Arma', 'Base Weapon Damage')}</span>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#f5e19a' }}>
             {item.stats.minWeaponDmg ?? 0} ~ {item.stats.maxWeaponDmg ?? 0}
           </span>
@@ -169,7 +198,7 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
       {attrEntries.length > 0 && (
         <div style={{ marginTop: 8 }}>
           <div style={{ fontSize: '0.62rem', color: '#8d95ab', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>
-            Atributos
+            {tr('Atributos', 'Attributes')}
           </div>
           <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
             {attrEntries.map(([k, v]) => (
@@ -186,7 +215,7 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
                   fontWeight: 600,
                 }}
               >
-                {ATTR_LABELS_PT[k] ?? k} +{v}
+                {(isEn ? ATTR_LABELS_EN[k] : ATTR_LABELS_PT[k]) ?? k} +{v}
               </span>
             ))}
           </div>
@@ -197,21 +226,22 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
       {statEntries.length > 0 && (
         <div style={{ marginTop: 8 }}>
           <div style={{ fontSize: '0.62rem', color: '#8d95ab', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>
-            Status Fixos
+            {tr('Status Fixos', 'Fixed Stats')}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {statEntries.map(([k, v]) => {
               const meta = STAT_LABELS_PT[k as keyof BuildStats]
+              const labelStr = isEn ? (STAT_LABELS_EN[k as keyof BuildStats] ?? meta?.label ?? k) : (meta?.label ?? k)
               const scopeKey = item.statScopes?.[k as keyof BuildStats]
-              const scope = scopeKey ? SCOPE_LABELS_PT[scopeKey] : null
-              const valStr = Number.isInteger(v) ? String(v) : (v as number).toFixed(1).replace('.', ',')
+              const scope = scopeKey ? SCOPE_LABELS[scopeKey] : null
+              const valStr = Number.isInteger(v) ? String(v) : (isEn ? (v as number).toFixed(1) : (v as number).toFixed(1).replace('.', ','))
               return (
                 <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.73rem', gap: 6 }}>
                   <span style={{ color: '#cfd5e6' }}>
-                    {meta?.label ?? k}
+                    {labelStr}
                     {scope && (
                       <span style={{ marginLeft: 5, fontSize: '0.63rem', color: scope.color, fontWeight: 600 }}>
-                        ({scope.text})
+                        ({isEn ? scope.textEn : scope.textPt})
                       </span>
                     )}
                   </span>
@@ -229,12 +259,12 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
       {extraStats && extraStats.length > 0 && (
         <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
           <div style={{ fontSize: '0.62rem', color: '#f0965a', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>
-            Status Variáveis (Simulados / Heroico)
+            {tr('Status Variáveis (Simulados / Heroico)', 'Variable Stats (Heroic / Rolls)')}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {extraStats.map((row, idx) => (
               <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem' }}>
-                <span style={{ color: '#f4c89a' }}>Linha {idx + 1}</span>
+                <span style={{ color: '#f4c89a' }}>{tr('Linha', 'Line')} {idx + 1}</span>
                 <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: '#f0cc55' }}>
                   {formatExtraSlotStat(row.stat, row.value)}
                 </span>
@@ -246,13 +276,13 @@ function EquipmentTooltipCard({ item, extraStats, anchorRect }: EquipmentTooltip
 
       {!hasWeaponDmg && attrEntries.length === 0 && statEntries.length === 0 && (!extraStats || extraStats.length === 0) && (
         <div style={{ marginTop: 8, fontSize: '0.71rem', color: '#8d95ab', fontStyle: 'italic' }}>
-          Sem status ofensivos fixos (verifique atributos defensivos ou status variáveis).
+          {tr('Sem status ofensivos fixos (verifique atributos defensivos ou status variáveis).', 'No fixed offensive stats (check defensive attributes or variable rolls).')}
         </div>
       )}
 
       {item.grade === 'Heroico' && (!extraStats || extraStats.length === 0) && (
         <div style={{ marginTop: 7, fontSize: '0.67rem', color: '#f0965a' }}>
-          💎 Peça Heroica · aceita status variáveis e Núcleo de Habilidade
+          {tr('💎 Peça Heroica · aceita status variáveis e Núcleo de Habilidade', '💎 Heroic Piece · supports variable rolls & Skill Core')}
         </div>
       )}
 

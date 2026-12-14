@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import type { Build, CharacterProfile } from '../engine/types'
 import { useSettings, type PlayerGoal } from '../store/useSettings'
 import { buildCoachReport, PLAYER_GOAL_META, type TrafficLight } from '../engine/buildCoach'
+import { useLangText } from '../i18n/useT'
 
 type TargetPage = 'bisoptimizer' | 'character' | 'comparator' | 'settings' | 'overlays'
 
@@ -21,10 +22,11 @@ const GOALS: PlayerGoal[] = ['pve-boss', 'pve-dungeon', 'pvp-small', 'pvp-gvg']
 
 export function BuildCoachPanel({ activeBuild, activeChar, onNavigate }: Props): React.ReactElement {
   const { playerGoal, setPlayerGoal } = useSettings()
+  const { lang, isEn, tr } = useLangText()
 
   const report = useMemo(
-    () => buildCoachReport(activeBuild, activeChar, playerGoal),
-    [activeBuild, activeChar, playerGoal],
+    () => buildCoachReport(activeBuild, activeChar, playerGoal, lang),
+    [activeBuild, activeChar, playerGoal, lang],
   )
 
   return (
@@ -41,12 +43,12 @@ export function BuildCoachPanel({ activeBuild, activeChar, onNavigate }: Props):
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
         <div>
           <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--gold-l)', fontWeight: 700 }}>
-            GUIA RÁPIDO DA SUA BUILD
+            {tr('GUIA RÁPIDO DA SUA BUILD', 'QUICK BUILD COACH')}
           </div>
           <h2 style={{ margin: '0.15rem 0 0', fontSize: '1.05rem', color: 'var(--text-primary)' }}>
             {activeBuild
-              ? `Diagnóstico: ${activeBuild.name}`
-              : 'Bem-vindo! Escolha seu objetivo e sincronize seu personagem'}
+              ? tr(`Diagnóstico: ${activeBuild.name}`, `Diagnosis: ${activeBuild.name}`)
+              : tr('Bem-vindo! Escolha seu objetivo e sincronize seu personagem', 'Welcome! Pick your goal and sync your character')}
           </h2>
         </div>
 
@@ -58,7 +60,7 @@ export function BuildCoachPanel({ activeBuild, activeChar, onNavigate }: Props):
               <button
                 key={g}
                 onClick={() => setPlayerGoal(g)}
-                title={meta.shortDesc}
+                title={isEn ? meta.shortDescEn : meta.shortDesc}
                 style={{
                   padding: '0.32rem 0.65rem',
                   borderRadius: 8,
@@ -70,7 +72,7 @@ export function BuildCoachPanel({ activeBuild, activeChar, onNavigate }: Props):
                   color: active ? 'var(--gold-l)' : 'var(--text-soft)',
                 }}
               >
-                {meta.icon} {meta.label}
+                {meta.icon} {isEn ? meta.labelEn : meta.label}
               </button>
             )
           })}
@@ -81,24 +83,24 @@ export function BuildCoachPanel({ activeBuild, activeChar, onNavigate }: Props):
         /* Onboarding visual em 3 passos quando ainda não há build sincronizada */
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
           <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--gold-l)' }}>PASSO 1 · OBJETIVO</div>
-            <div style={{ fontWeight: 700, marginTop: 4 }}>{PLAYER_GOAL_META[playerGoal].icon} {PLAYER_GOAL_META[playerGoal].label}</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--gold-l)' }}>{tr('PASSO 1 · OBJETIVO', 'STEP 1 · GOAL')}</div>
+            <div style={{ fontWeight: 700, marginTop: 4 }}>{PLAYER_GOAL_META[playerGoal].icon} {isEn ? PLAYER_GOAL_META[playerGoal].labelEn : PLAYER_GOAL_META[playerGoal].label}</div>
             <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              {PLAYER_GOAL_META[playerGoal].shortDesc}
+              {isEn ? PLAYER_GOAL_META[playerGoal].shortDescEn : PLAYER_GOAL_META[playerGoal].shortDesc}
             </p>
           </div>
           <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--gold-l)' }}>PASSO 2 · SINCRONIZAR</div>
-            <div style={{ fontWeight: 700, marginTop: 4 }}>Ligue o Overlay e relogue</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--gold-l)' }}>{tr('PASSO 2 · SINCRONIZAR', 'STEP 2 · SYNC')}</div>
+            <div style={{ fontWeight: 700, marginTop: 4 }}>{tr('Ligue o Overlay e relogue', 'Start Overlay & relog')}</div>
             <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Com o Overlay ligado acima, volte para a tela de seleção de personagem no jogo e entre de novo.
+              {tr('Com o Overlay ligado acima, volte para a tela de seleção de personagem no jogo e entre de novo.', 'With the Overlay running above, go back to character select in-game and log back in.')}
             </p>
           </div>
           <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--gold-l)' }}>PASSO 3 · ORIENTAÇÃO</div>
-            <div style={{ fontWeight: 700, marginTop: 4 }}>Receba suas Vitórias Rápidas</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--gold-l)' }}>{tr('PASSO 3 · ORIENTAÇÃO', 'STEP 3 · QUICK WINS')}</div>
+            <div style={{ fontWeight: 700, marginTop: 4 }}>{tr('Receba suas Vitórias Rápidas', 'Get your Quick Wins')}</div>
             <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Mostraremos automaticamente o que trocar grátis do seu baú e qual peça farmar primeiro.
+              {tr('Mostraremos automaticamente o que trocar grátis do seu baú e qual peça farmar primeiro.', 'We automatically highlight free upgrades sitting in your storage and what to farm next.')}
             </p>
           </div>
         </div>
@@ -138,7 +140,7 @@ export function BuildCoachPanel({ activeBuild, activeChar, onNavigate }: Props):
 
           {/* Top 3 Vitórias Rápidas */}
           <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-            🏆 O QUE FAZER AGORA (VITÓRIAS RÁPIDAS)
+            {tr('🏆 O QUE FAZER AGORA (VITÓRIAS RÁPIDAS)', '🏆 WHAT TO DO NEXT (QUICK WINS)')}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.7rem' }}>
             {report.quickWins.map(win => (

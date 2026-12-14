@@ -12,8 +12,12 @@ import {
   EQUIPMENT_BY_UID,
   GEAR_SLOT_DEFS,
   WEAPON_CATEGORY_LABELS_PT,
+  getWeaponCategoryLabel,
+  getItemDisplayName,
+  getSlotLabel,
   gradeBorderColor,
 } from '../engine/equipmentCatalog'
+import { useLangText } from '../i18n/useT'
 import { EquipmentIcon } from '../components/EquipmentPicker'
 import { WithEquipmentTooltip } from '../components/EquipmentTooltip'
 import { SkillCorePicker } from '../components/SkillCoreAndVars'
@@ -38,39 +42,40 @@ interface BisOptimizerProps {
   onOpenBuilds?: () => void
 }
 
-const WEIGHT_FIELDS: Array<{ key: keyof BisPriorityWeights; label: string; color: string }> = [
-  { key: 'dps',          label: 'DPS Real (Engine)',       color: '#f0cc55' },
-  { key: 'critChance',   label: 'Chance de Crítico',       color: '#fbbf24' },
-  { key: 'critDmg',      label: 'Ganho Dano Crítico',      color: '#f59e0b' },
-  { key: 'heavyChance',  label: 'Chance Ataque Pesado',    color: '#c084fc' },
-  { key: 'heavyDmg',     label: 'Ganho Dano Pesado',       color: '#a78bfa' },
-  { key: 'bonusDmg',     label: 'Bônus de Dano',           color: '#fb923c' },
-  { key: 'attackSpeed',  label: 'Velocidade de Ataque',    color: '#38bdf8' },
-  { key: 'cdr',          label: 'Vel. de Recarga (CDR)',   color: '#34d399' },
-  { key: 'blockOffhand', label: 'Bloqueio / Off-Hand',     color: '#3dd68c' },
-  { key: 'attrSTR',      label: 'Atributo: Força (FOR)',   color: '#f87171' },
-  { key: 'attrDEX',      label: 'Atributo: Destreza (DES)',color: '#fbbf24' },
-  { key: 'attrWIS',      label: 'Atributo: Sabedoria (SAB)',color: '#60a5fa' },
-  { key: 'attrPER',      label: 'Atributo: Percepção (PER)',color: '#a78bfa' },
-  { key: 'attrCON',      label: 'Atributo: Fortaleza (CON)',color: '#94a3b8' },
+const WEIGHT_FIELDS: Array<{ key: keyof BisPriorityWeights; label: string; labelEn: string; color: string }> = [
+  { key: 'dps',          label: 'DPS Real (Engine)',       labelEn: 'Real DPS (Engine)',     color: '#f0cc55' },
+  { key: 'critChance',   label: 'Chance de Crítico',       labelEn: 'Critical Hit Chance',   color: '#fbbf24' },
+  { key: 'critDmg',      label: 'Ganho Dano Crítico',      labelEn: 'Critical Damage %',     color: '#f59e0b' },
+  { key: 'heavyChance',  label: 'Chance Ataque Pesado',    labelEn: 'Heavy Attack Chance',   color: '#c084fc' },
+  { key: 'heavyDmg',     label: 'Ganho Dano Pesado',       labelEn: 'Heavy Attack Damage %', color: '#a78bfa' },
+  { key: 'bonusDmg',     label: 'Bônus de Dano',           labelEn: 'Bonus Damage',          color: '#fb923c' },
+  { key: 'attackSpeed',  label: 'Velocidade de Ataque',    labelEn: 'Attack Speed',          color: '#38bdf8' },
+  { key: 'cdr',          label: 'Vel. de Recarga (CDR)',   labelEn: 'Cooldown Speed (CDR)',  color: '#34d399' },
+  { key: 'blockOffhand', label: 'Bloqueio / Off-Hand',     labelEn: 'Block / Off-Hand',      color: '#3dd68c' },
+  { key: 'attrSTR',      label: 'Atributo: Força (FOR)',   labelEn: 'Attribute: Strength (STR)',  color: '#f87171' },
+  { key: 'attrDEX',      label: 'Atributo: Destreza (DES)',labelEn: 'Attribute: Dexterity (DEX)', color: '#fbbf24' },
+  { key: 'attrWIS',      label: 'Atributo: Sabedoria (SAB)',labelEn: 'Attribute: Wisdom (WIS)',   color: '#60a5fa' },
+  { key: 'attrPER',      label: 'Atributo: Percepção (PER)',labelEn: 'Attribute: Perception (PER)', color: '#a78bfa' },
+  { key: 'attrCON',      label: 'Atributo: Fortaleza (CON)',labelEn: 'Attribute: Fortitude (CON)', color: '#94a3b8' },
 ]
 
-const DEFENSE_WEIGHT_FIELDS: Array<{ key: keyof BisPriorityWeights; label: string; color: string }> = [
-  { key: 'allEvasion',        label: 'Esquiva (Todas)',           color: '#38bdf8' },
-  { key: 'meleeEvasion',      label: 'Esquiva Corpo a Corpo',     color: '#60a5fa' },
-  { key: 'rangedEvasion',     label: 'Esquiva à Distância',       color: '#60a5fa' },
-  { key: 'magicEvasion',      label: 'Esquiva Mágica',            color: '#60a5fa' },
-  { key: 'allEndurance',      label: 'Resist. Crítica (Todas)',   color: '#a78bfa' },
-  { key: 'meleeEndurance',    label: 'Resist. Crít. Corpo a Corpo', color: '#c084fc' },
-  { key: 'rangedEndurance',   label: 'Resist. Crít. à Distância', color: '#c084fc' },
-  { key: 'magicEndurance',    label: 'Resist. Crít. Mágica',      color: '#c084fc' },
-  { key: 'heavyEvasion',      label: 'Evasão Ataque Pesado',      color: '#34d399' },
-  { key: 'skillDamageResist', label: 'Resist. Dano Habilidade',   color: '#2dd4bf' },
-  { key: 'damageReduction',   label: 'Redução de Dano',           color: '#fbbf24' },
-  { key: 'maxHealth',         label: 'Vida Máxima',               color: '#f87171' },
+const DEFENSE_WEIGHT_FIELDS: Array<{ key: keyof BisPriorityWeights; label: string; labelEn: string; color: string }> = [
+  { key: 'allEvasion',        label: 'Esquiva (Todas)',           labelEn: 'Evasion (All)',            color: '#38bdf8' },
+  { key: 'meleeEvasion',      label: 'Esquiva Corpo a Corpo',     labelEn: 'Melee Evasion',            color: '#60a5fa' },
+  { key: 'rangedEvasion',     label: 'Esquiva à Distância',       labelEn: 'Ranged Evasion',           color: '#60a5fa' },
+  { key: 'magicEvasion',      label: 'Esquiva Mágica',            labelEn: 'Magic Evasion',            color: '#60a5fa' },
+  { key: 'allEndurance',      label: 'Resist. Crítica (Todas)',   labelEn: 'Endurance (All)',          color: '#a78bfa' },
+  { key: 'meleeEndurance',    label: 'Resist. Crít. Corpo a Corpo', labelEn: 'Melee Endurance',        color: '#c084fc' },
+  { key: 'rangedEndurance',   label: 'Resist. Crít. à Distância', labelEn: 'Ranged Endurance',         color: '#c084fc' },
+  { key: 'magicEndurance',    label: 'Resist. Crít. Mágica',      labelEn: 'Magic Endurance',          color: '#c084fc' },
+  { key: 'heavyEvasion',      label: 'Evasão Ataque Pesado',      labelEn: 'Heavy Attack Evasion',     color: '#34d399' },
+  { key: 'skillDamageResist', label: 'Resist. Dano Habilidade',   labelEn: 'Skill Damage Resistance',  color: '#2dd4bf' },
+  { key: 'damageReduction',   label: 'Redução de Dano',           labelEn: 'Damage Reduction',         color: '#fbbf24' },
+  { key: 'maxHealth',         label: 'Vida Máxima',               labelEn: 'Max Health',               color: '#f87171' },
 ]
 
 export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProps): React.ReactElement {
+  const { isEn, tr } = useLangText()
   const { characters, activeCharacterId, loadFromDisk, setActiveCharacter } = useCharacters()
   const { builds, saveBuild, setActive } = useBuilds()
   const { state: overlayState } = useOverlay()
@@ -280,9 +285,12 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <div className="tl-hero" style={{ flexShrink: 0 }}>
-        <h1>🎯 Otimizador BiS · Metas & Prioridades</h1>
+        <h1>{tr('🎯 Otimizador BiS · Metas & Prioridades', '🎯 BiS Optimizer · Goals & Priorities')}</h1>
         <p>
-          Defina seus requisitos obrigatórios (ex.: Crítico ≥ 3.000 para Emboscada, 120 DES / 120 SAB) e pesos de prioridade — o motor calcula o Top 3 usando exclusivamente o seu Arsenal.
+          {tr(
+            'Defina seus requisitos obrigatórios (ex.: Crítico ≥ 3.000 para Emboscada, 120 DES / 120 SAB) e pesos de prioridade — o motor calcula o Top 3 usando exclusivamente o seu Arsenal.',
+            'Set your hard requirements (e.g. Crit ≥ 3,000, 120 DEX / 120 WIS) and priority weights — Engine v2 computes the Top 3 setups from your Arsenal or the full catalog.',
+          )}
         </p>
       </div>
 
@@ -300,7 +308,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)' }}>
-                  Personagem
+                  {tr('Personagem', 'Character')}
                 </span>
                 <select
                   className="tl-input"
@@ -310,7 +318,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                 >
                   {charList.map((c) => (
                     <option key={c.id} value={c.id}>
-                      👤 {c.name} ({Object.keys(c.ownedEquipment).length} peças)
+                      👤 {c.name} ({Object.keys(c.ownedEquipment).length} {tr('peças', 'items')})
                     </option>
                   ))}
                 </select>
@@ -318,7 +326,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)' }}>
-                  Fonte de Itens
+                  {tr('Fonte de Itens', 'Item Pool')}
                 </span>
                 <select
                   className="tl-input"
@@ -332,8 +340,8 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     color: poolMode === 'all' ? '#93c5fd' : '#f0cc55',
                   }}
                 >
-                  <option value="owned">🎒 Somente Meu Arsenal ({totalOwned} peças)</option>
-                  <option value="all">🌐 Todos os Itens do Jogo (BiS Teórico)</option>
+                  <option value="owned">{tr(`🎒 Somente Meu Arsenal (${totalOwned} peças)`, `🎒 My Arsenal Only (${totalOwned} items)`)}</option>
+                  <option value="all">{tr('🌐 Todos os Itens do Jogo (BiS Teórico)', '🌐 All Game Items (Global BiS)')}</option>
                 </select>
               </div>
 
@@ -341,9 +349,9 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', paddingBottom: 3 }}>
                   {[
                     { label: 'Base', ok: hasCustomBaseLayer(activeChar.baseLayer) },
-                    { label: 'Maestrias', ok: (activeChar.masteryPresets?.length ?? 0) > 0 },
-                    { label: 'Artefatos', ok: (activeChar.artifactPresets?.length ?? 0) > 0 },
-                    { label: 'Runas', ok: (activeChar.runePresets?.length ?? 0) > 0 },
+                    { label: tr('Maestrias', 'Masteries'), ok: (activeChar.masteryPresets?.length ?? 0) > 0 },
+                    { label: tr('Artefatos', 'Artifacts'), ok: (activeChar.artifactPresets?.length ?? 0) > 0 },
+                    { label: tr('Runas', 'Runes'), ok: (activeChar.runePresets?.length ?? 0) > 0 },
                   ].map((l) => (
                     <span
                       key={l.label}
@@ -375,7 +383,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                 onClick={handleCalculate}
                 style={{ background: 'linear-gradient(135deg, #d4af37, #f0cc55)', color: '#11131a', fontWeight: 800, padding: '0.45rem 1.15rem', fontSize: '0.82rem' }}
               >
-                🏆 Calcular Top 3 BiS
+                {tr('🏆 Calcular Top 3 BiS', '🏆 Calculate Top 3 BiS')}
               </button>
             </div>
           </div>
@@ -384,7 +392,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap', paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 260px', maxWidth: 380 }}>
               <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)' }}>
-                Preset de Metas & Pesos
+                {tr('Preset de Metas & Pesos', 'Meta Build Preset (36 PvE/PvP)')}
               </span>
               <select
                 className="tl-input"
@@ -394,7 +402,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               >
                 {[
                   {
-                    label: '⚔️ DPS Corpo a Corpo (PvE & PvP)',
+                    label: tr('⚔️ DPS Corpo a Corpo (PvE & PvP)', '⚔️ Melee DPS (PvE & PvP)'),
                     match: (p: typeof BIS_PRESETS[number]) =>
                       p.attackType === 'melee' &&
                       !p.id.startsWith('tank_') &&
@@ -403,28 +411,28 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                       p.id !== 'pure_dps',
                   },
                   {
-                    label: '🏹 DPS à Distância (PvE & PvP)',
+                    label: tr('🏹 DPS à Distância (PvE & PvP)', '🏹 Ranged DPS (PvE & PvP)'),
                     match: (p: typeof BIS_PRESETS[number]) => p.attackType === 'ranged',
                   },
                   {
-                    label: '🔮 DPS Mágico (PvE & PvP)',
+                    label: tr('🔮 DPS Mágico (PvE & PvP)', '🔮 Magic DPS (PvE & PvP)'),
                     match: (p: typeof BIS_PRESETS[number]) =>
                       p.attackType === 'magic' &&
                       !p.id.startsWith('healer_') &&
                       !p.id.startsWith('wand_orb_healer_'),
                   },
                   {
-                    label: '🛡️ Tanks (PvE & PvP)',
+                    label: tr('🛡️ Tanks (PvE & PvP)', '🛡️ Tanks (PvE & PvP)'),
                     match: (p: typeof BIS_PRESETS[number]) =>
                       p.id.startsWith('tank_') || p.id.startsWith('templar_'),
                   },
                   {
-                    label: '💚 Healers (PvE & PvP)',
+                    label: tr('💚 Healers (PvE & PvP)', '💚 Healers (PvE & PvP)'),
                     match: (p: typeof BIS_PRESETS[number]) =>
                       p.id.startsWith('healer_') || p.id.startsWith('wand_orb_healer_'),
                   },
                   {
-                    label: '⚙️ Genéricos',
+                    label: tr('⚙️ Genéricos', '⚙️ Generic'),
                     match: (p: typeof BIS_PRESETS[number]) =>
                       p.id === 'pvp_defensivo' || p.id === 'pure_dps',
                   },
@@ -439,7 +447,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     </optgroup>
                   )
                 })}
-                {presetId === 'custom' && <option value="custom">🎛️ Personalizado</option>}
+                {presetId === 'custom' && <option value="custom">{tr('🎛️ Personalizado', '🎛️ Custom')}</option>}
               </select>
             </div>
 
@@ -518,34 +526,34 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
             {/* 1. Armas, Escopo e Núcleos */}
             <div className="tl-panel" style={{ padding: '0.85rem 1rem', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div className="tl-eyebrow" style={{ color: '#f0cc55' }}>1. Classe, Armas & Núcleos da Build</div>
+              <div className="tl-eyebrow" style={{ color: '#f0cc55' }}>{tr('1. Classe, Armas & Núcleos da Build', '1. Class, Weapons & Skill Cores')}</div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginBottom: 2 }}>Arma Principal</div>
+                  <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginBottom: 2 }}>{tr('Arma Principal', 'Main Weapon')}</div>
                   <select className="tl-input" value={mainWeapon} onChange={(e) => { setPresetId('custom'); setMainWeapon(e.target.value) }} style={{ width: '100%', fontSize: '0.74rem', padding: '0.26rem 0.45rem' }}>
-                    <option value="">Qualquer</option>
-                    {Object.entries(WEAPON_CATEGORY_LABELS_PT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    <option value="">{tr('Qualquer', 'Any')}</option>
+                    {Object.keys(WEAPON_CATEGORY_LABELS_PT).map((k) => <option key={k} value={k}>{getWeaponCategoryLabel(k, isEn)}</option>)}
                   </select>
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginBottom: 2 }}>Arma Secundária</div>
+                  <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginBottom: 2 }}>{tr('Arma Secundária', 'Off-Hand Weapon')}</div>
                   <select className="tl-input" value={offWeapon} onChange={(e) => { setPresetId('custom'); setOffWeapon(e.target.value) }} style={{ width: '100%', fontSize: '0.74rem', padding: '0.26rem 0.45rem' }}>
-                    <option value="">Qualquer</option>
-                    {Object.entries(WEAPON_CATEGORY_LABELS_PT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    <option value="">{tr('Qualquer', 'Any')}</option>
+                    {Object.keys(WEAPON_CATEGORY_LABELS_PT).map((k) => <option key={k} value={k}>{getWeaponCategoryLabel(k, isEn)}</option>)}
                   </select>
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <select className="tl-input" value={attackType} onChange={(e) => { setPresetId('custom'); setAttackType(e.target.value as 'melee' | 'ranged' | 'magic') }} style={{ fontSize: '0.74rem', padding: '0.24rem 0.45rem' }}>
-                  <option value="melee">⚔️ Corpo a Corpo (Melee)</option>
-                  <option value="ranged">🏹 Distância (Ranged)</option>
-                  <option value="magic">✨ Mágico (Magic)</option>
+                  <option value="melee">{tr('⚔️ Corpo a Corpo (Melee)', '⚔️ Melee')}</option>
+                  <option value="ranged">{tr('🏹 Distância (Ranged)', '🏹 Ranged')}</option>
+                  <option value="magic">{tr('✨ Mágico (Magic)', '✨ Magic')}</option>
                 </select>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.73rem', color: '#e2e4ec', cursor: 'pointer' }}>
                   <input type="checkbox" checked={shortFight60s} onChange={(e) => { setPresetId('custom'); setShortFight60s(e.target.checked) }} />
-                  Luta ≤ 1 min (Eclipse Off-Hand)
+                  {tr('Luta ≤ 1 min (Eclipse Off-Hand)', 'Fight ≤ 1 min (Short Burst)')}
                 </label>
               </div>
 
@@ -797,22 +805,22 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
             {/* 3. Prioridades / Pesos (0..100) */}
             <div className="tl-panel" style={{ padding: '0.85rem 1rem', display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div className="tl-eyebrow" style={{ color: '#60a5fa' }}>3. Prioridades de Otimização (0–100)</div>
+                <div className="tl-eyebrow" style={{ color: '#60a5fa' }}>{tr('3. Prioridades de Otimização (0–100)', '3. Optimization Priorities (0–100)')}</div>
                 <button
                   className="tl-btn-ghost"
                   style={{ fontSize: '0.66rem', padding: '0.12rem 0.45rem' }}
                   onClick={() => { setPresetId('custom'); setWeights({ ...DEFAULT_BIS_WEIGHTS }) }}
                 >
-                  Padrão
+                  {tr('Padrão', 'Reset')}
                 </button>
               </div>
               <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: 2 }}>
-                Define o que o otimizador prioriza depois de cumprir os requisitos obrigatórios.
+                {tr('Define o que o otimizador prioriza depois de cumprir os requisitos obrigatórios.', 'Controls what the optimizer prioritizes after satisfying hard constraints.')}
               </div>
               {WEIGHT_FIELDS.map((f) => (
                 <div key={f.key} style={{ display: 'grid', gridTemplateColumns: '155px 1fr 32px', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: '0.71rem', color: weights[f.key] > 0 ? '#e2e4ec' : 'var(--text-muted)' }}>
-                    {f.label}
+                    {isEn ? f.labelEn : f.label}
                   </span>
                   <input
                     type="range"
@@ -882,12 +890,12 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               {(showDefenseWeights || activeDefenseCount > 0) && (
                 <>
                   <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: 2 }}>
-                    Deixe em 0 para PvE puro ou aumente para montar builds PvP / Tank (Esquivas, Resistências, Redução e Vida).
+                    {tr('Deixe em 0 para PvE puro ou aumente para montar builds PvP / Tank (Esquivas, Resistências, Redução e Vida).', 'Leave at 0 for pure PvE, or raise for PvP / Tank builds (Evasion, Endurance, Damage Reduction, Max Health).')}
                   </div>
                   {DEFENSE_WEIGHT_FIELDS.map((f) => (
                     <div key={f.key} style={{ display: 'grid', gridTemplateColumns: '165px 1fr 32px', alignItems: 'center', gap: 8 }}>
                       <span style={{ fontSize: '0.7rem', color: weights[f.key] > 0 ? '#e2e4ec' : 'var(--text-muted)' }}>
-                        {f.label}
+                        {isEn ? f.labelEn : f.label}
                       </span>
                       <input
                         type="range"
@@ -914,14 +922,14 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               <div className="tl-panel" style={{ padding: '2.5rem 1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
                 <div style={{ fontSize: '2rem' }}>🎯</div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f0cc55' }}>
-                  Defina suas metas e clique em "Calcular Top 3 BiS" acima
+                  {tr('Defina suas metas e clique em "Calcular Top 3 BiS" acima', 'Set your goals and click "Calculate Top 3 BiS" above')}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: 480, lineHeight: 1.5 }}>
-                  Preset ativo: <strong style={{ color: '#e2e4ec' }}>{activePresetName}</strong>. Ajuste qualquer mínimo ou prioridade à esquerda e calcule sobre{' '}
+                  {tr('Preset ativo:', 'Active preset:')} <strong style={{ color: '#e2e4ec' }}>{activePresetName}</strong>. {tr('Ajuste qualquer mínimo ou prioridade à esquerda e calcule sobre', 'Adjust any threshold or weight on the left and calculate across')}{' '}
                   {poolMode === 'owned' ? (
-                    <>as <strong>{totalOwned} peças</strong> do Arsenal de <strong>{activeChar?.name ?? 'seu personagem'}</strong></>
+                    <>{tr('as', 'the')} <strong>{totalOwned} {tr('peças', 'items')}</strong> {tr('do Arsenal de', 'in the Arsenal of')} <strong>{activeChar?.name ?? tr('seu personagem', 'your character')}</strong></>
                   ) : (
-                    <><strong>todos os itens do catálogo oficial</strong></>
+                    <><strong>{tr('todos os itens do catálogo oficial', 'all items in the official catalog')}</strong></>
                   )}.
                 </div>
               </div>
@@ -1017,7 +1025,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                           style={{ fontSize: '0.75rem' }}
                           onClick={() => void handleSaveResultAsBuild(currentResult, selectedRank)}
                         >
-                          💾 Salvar como Build
+                          {tr('💾 Salvar como Build', '💾 Save as Build')}
                         </button>
                         {onOpenBuilds && (
                           <button className="tl-btn-ghost" style={{ fontSize: '0.74rem' }} onClick={onOpenBuilds}>
@@ -1237,15 +1245,15 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                                 <EquipmentIcon item={item} size={32} />
                                 <div style={{ minWidth: 0, flex: 1 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.59rem', textTransform: 'uppercase' }}>{def.label}</span>
+                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.59rem', textTransform: 'uppercase' }}>{getSlotLabel(def.slot, isEn)}</span>
                                     {poolMode === 'all' && (
                                       <span style={{ fontSize: '0.57rem', fontWeight: 700, color: isOwned ? '#3dd68c' : '#fbbf24' }}>
-                                        {isOwned ? '✓ Arsenal' : '🛒 Farmar'}
+                                        {isOwned ? tr('✓ Arsenal', '✓ Owned') : tr('🛒 Farmar', '🛒 Farm')}
                                       </span>
                                     )}
                                   </div>
                                   <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#e2e4ec', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                    {item.namePt}
+                                    {getItemDisplayName(item, isEn)}
                                   </div>
                                 </div>
                               </div>
@@ -1268,61 +1276,61 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Chance de Crítico</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Chance de Crítico', 'Critical Hit Chance')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f0cc55' }}>
                           {fmt(currentResult.stats.critHitChance + (currentResult.stats.bossCritChance || 0))} <span style={{ color: '#e2e4ec', fontWeight: 500 }}>({fmtPct(currentResult.critPct)})</span>
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Ganho Dano Crítico</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Ganho Dano Crítico', 'Critical Damage')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f59e0b' }}>
                           +{currentResult.stats.critDmgPct.toFixed(1)}%
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Chance Ataque Pesado</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Chance Ataque Pesado', 'Heavy Attack Chance')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#c084fc' }}>
                           {fmt(currentResult.stats.heavyAttackChance + (currentResult.stats.bossHeavyChance || 0))} <span style={{ color: '#e2e4ec', fontWeight: 500 }}>({fmtPct(currentResult.heavyPct)})</span>
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Ganho Dano Pesado</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Ganho Dano Pesado', 'Heavy Attack Damage')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#a78bfa' }}>
                           +{(100 + currentResult.stats.heavyAttackDmgComp).toFixed(1)}% <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 400 }}>(100% + {currentResult.stats.heavyAttackDmgComp.toFixed(1)}%)</span>
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Dano da Arma</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Dano da Arma', 'Weapon Damage')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#e2e4ec' }}>
                           {Math.round(currentResult.stats.minWeaponDmg)} – {Math.round(currentResult.stats.maxWeaponDmg)}
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Bônus de Dano</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Bônus de Dano', 'Bonus Damage')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#fb923c' }}>
                           +{fmt(currentResult.stats.bonusDmg)}
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Vel. de Ataque</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Vel. de Ataque', 'Attack Speed')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#38bdf8' }}>
                           +{currentResult.stats.attackSpeedPct.toFixed(1)}%
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Vel. de Recarga (CDR)</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Vel. de Recarga (CDR)', 'Cooldown Speed (CDR)')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#34d399' }}>
                           +{currentResult.stats.cdrPct.toFixed(1)}%
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Bloqueio / Off-Hand</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Bloqueio / Off-Hand', 'Block / Off-Hand')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: currentResult.blockOffhandPct > 0 ? '#3dd68c' : 'var(--text-muted)' }}>
                           +{currentResult.blockOffhandPct.toFixed(1)}%
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Amplif. Skill / Espécie</div>
+                        <div style={{ fontSize: '0.61rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{tr('Amplif. Skill / Espécie', 'Skill / Species Boost')}</div>
                         <div className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#cbd5e1' }}>
                           +{fmt(currentResult.stats.skillDmgBoost)} / +{fmt(currentResult.stats.speciesDmgBoost)}
                         </div>
@@ -1349,7 +1357,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                           color: '#93c5fd',
                         }}
                       >
-                        <span>🛡️ Atributos Defensivos / PvP das Peças & Conjuntos</span>
+                        <span>{tr('🛡️ Atributos Defensivos / PvP das Peças & Conjuntos', '🛡️ Defensive / PvP Stats from Gear & Sets')}</span>
                         <span>{showDefenseResult || activeDefenseCount > 0 ? '▾' : '▸'}</span>
                       </button>
 

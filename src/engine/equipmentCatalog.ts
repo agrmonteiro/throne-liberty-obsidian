@@ -215,6 +215,52 @@ export const WEAPON_CATEGORY_LABELS_PT: Record<string, string> = {
   Orb:      'Orbe',
 }
 
+export const WEAPON_CATEGORY_LABELS_EN: Record<string, string> = {
+  Gauntlet: 'Gauntlets',
+  Dagger:   'Daggers',
+  Sword:    'Sword & Shield',
+  Sword2h:  'Greatsword',
+  Bow:      'Longbow',
+  Crossbow: 'Crossbow',
+  Staff:    'Staff',
+  Wand:     'Wand',
+  Spear:    'Spear',
+  Orb:      'Orb',
+}
+
+export const SLOT_LABELS_EN: Record<EquipmentSlot, string> = {
+  weaponMain: 'Main Weapon',
+  weaponOff:  'Off-Hand Weapon',
+  head:       'Head',
+  cloak:      'Cloak',
+  chest:      'Chest',
+  hands:      'Hands',
+  legs:       'Legs',
+  feet:       'Feet',
+  necklace:   'Necklace',
+  bracelet:   'Bracelet',
+  ring1:      'Ring 1',
+  ring2:      'Ring 2',
+  belt:       'Belt',
+  earring:    'Earring',
+  brooch:     'Brooch',
+}
+
+export function getItemDisplayName(item: { namePt: string; nameEn?: string } | undefined | null, isEn: boolean): string {
+  if (!item) return ''
+  return isEn ? (item.nameEn || item.namePt) : item.namePt
+}
+
+export function getWeaponCategoryLabel(category: string, isEn: boolean): string {
+  return isEn
+    ? (WEAPON_CATEGORY_LABELS_EN[category] ?? category)
+    : (WEAPON_CATEGORY_LABELS_PT[category] ?? category)
+}
+
+export function getSlotLabel(slot: EquipmentSlot, isEn: boolean): string {
+  return isEn ? (SLOT_LABELS_EN[slot] ?? slot) : (SLOT_LABELS_PT[slot] ?? slot)
+}
+
 export const EQUIPMENT_CATALOG: CatalogEquipmentItem[] =
   (catalogJson as { items: CatalogEquipmentItem[] }).items
     .slice()

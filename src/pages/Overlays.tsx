@@ -13,18 +13,26 @@ import { OverlayDeathView } from '../components/OverlayDeathView'
 import { OverlayBuffView } from '../components/OverlayBuffView'
 import { OverlayLayoutMap } from '../components/OverlayLayoutMap'
 import { useOverlayGraphPage, type OverlayGraphPage } from '../hooks/useOverlayGraphPage'
+import { useLangText } from '../i18n/useT'
 import '../styles/overlay.css'
 
-const tabs = [{ id: 'live', label: 'Ao vivo' }, { id: 'sources', label: 'Origens' },
-  { id: 'history', label: 'Histórico' }, { id: 'buffs', label: 'Buffs' }, { id: 'deaths', label: 'Causa mortis' }, { id: 'settings', label: 'Ajustes' }] as const
+const tabs = [
+  { id: 'live', labelPt: 'Ao vivo', labelEn: 'Live' },
+  { id: 'sources', labelPt: 'Origens', labelEn: 'Sources' },
+  { id: 'history', labelPt: 'Histórico', labelEn: 'History' },
+  { id: 'buffs', labelPt: 'Buffs', labelEn: 'Buffs' },
+  { id: 'deaths', labelPt: 'Causa mortis', labelEn: 'Deaths' },
+  { id: 'settings', labelPt: 'Ajustes', labelEn: 'Settings' },
+] as const
 
 const overlayFonts = [
-  { value: 'Inter', label: 'Inter · equilibrada' },
-  { value: 'Arial', label: 'Arial · leitura simples' },
-  { value: 'Consolas', label: 'Consolas · números alinhados' },
+  { value: 'Inter', label: 'Inter · balanced' },
+  { value: 'Arial', label: 'Arial · clean' },
+  { value: 'Consolas', label: 'Consolas · monospace' },
 ] as const
 
 export function Overlays(): React.ReactElement {
+  const { isEn, tr } = useLangText()
   const { state, act } = useOverlay()
   const [tab, setTab] = useState<string>('live')
   const [speed, setSpeed] = useState(1)
@@ -39,43 +47,43 @@ export function Overlays(): React.ReactElement {
   const { selectPage } = useOverlayGraphPage(config.metricPage, configure)
   return <div className="overlay-editor overlay-dashboard">
     <header className="overlay-editor-heading">
-      <div><span className="overlay-eyebrow">THRONE AND LIBERTY · EXPERIMENTAL</span><h1>Medidor de dano <span className="overlay-dev-tag">DEV</span></h1></div>
+      <div><span className="overlay-eyebrow">THRONE AND LIBERTY · LIVE OVERLAY</span><h1>{tr('Medidor de dano', 'DPS Meter & Overlay')}</h1></div>
       <button className="overlay-primary" onClick={() => act(() => busy ? window.overlayAPI.stop() : window.overlayAPI.start())}>
-        {busy ? 'Parar leitura' : 'Iniciar leitura'}</button>
+        {busy ? tr('Parar leitura', 'Stop capture') : tr('Iniciar leitura', 'Start capture')}</button>
     </header>
     <NpcapSetupAssistant />
     <div className={`overlay-connection ${state.status === 'error' ? 'error' : ''}`} role="status">
       <span className={`meter-dot ${state.status === 'live' && !sourceWarning ? 'on' : ''}`} />
       <span>{sourceWarning ?? state.message}</span>
-      {state.mode === 'replay' && <strong>REPRODUÇÃO</strong>}
-      <span className="overlay-source-chip">{config.sourceId === null ? 'Origem não selecionada' : `${state.sources.find(source => source.id === config.sourceId)?.name ?? 'Origem'} · ${config.sourceId}`}</span>
+      {state.mode === 'replay' && <strong>{tr('REPRODUÇÃO', 'REPLAY')}</strong>}
+      <span className="overlay-source-chip">{config.sourceId === null ? tr('Origem não selecionada', 'No source selected') : `${state.sources.find(source => source.id === config.sourceId)?.name ?? tr('Origem', 'Source')} · ${config.sourceId}`}</span>
     </div>
-    <nav className="overlay-tabs" role="tablist" aria-label="Seções do medidor" onKeyDown={event => {
+    <nav className="overlay-tabs" role="tablist" aria-label={tr('Seções do medidor', 'Meter sections')} onKeyDown={event => {
       const index = tabs.findIndex(item => item.id === tab)
       const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
         : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1
       if (next >= 0) { event.preventDefault(); showTab(tabs[next].id); document.getElementById(`meter-tab-${tabs[next].id}`)?.focus() }
     }}>
       {tabs.map(item => <button key={item.id} role="tab" id={`meter-tab-${item.id}`} aria-selected={tab === item.id}
-        aria-controls={`meter-view-${item.id}`} tabIndex={tab === item.id ? 0 : -1} onClick={() => showTab(item.id)}>{item.label}</button>)}
+        aria-controls={`meter-view-${item.id}`} tabIndex={tab === item.id ? 0 : -1} onClick={() => showTab(item.id)}>{isEn ? item.labelEn : item.labelPt}</button>)}
     </nav>
     <section className="overlay-tab-panel" id="meter-view-live" role="tabpanel" aria-labelledby="meter-tab-live" hidden={tab !== 'live'}>
-      <div className="overlay-section-heading"><h2>Sessão atual</h2><div className="overlay-heading-actions">
+      <div className="overlay-section-heading"><h2>{tr('Sessão atual', 'Current session')}</h2><div className="overlay-heading-actions">
         <button disabled={!['live', 'replay'].includes(state.status) || Boolean(state.timer)} aria-pressed={Boolean(state.session.paused)}
-          onClick={() => act(() => window.overlayAPI.pause(!state.session.paused))}>{state.session.paused ? 'Retomar medição' : 'Pausar medição'}</button>
-        <button onClick={() => showTab('settings')}>Alterar origem</button>
-        <button onClick={() => act(() => window.overlayAPI.reset())}>Resetar medição</button>
+          onClick={() => act(() => window.overlayAPI.pause(!state.session.paused))}>{state.session.paused ? tr('Retomar medição', 'Resume') : tr('Pausar medição', 'Pause')}</button>
+        <button onClick={() => showTab('settings')}>{tr('Alterar origem', 'Change source')}</button>
+        <button onClick={() => act(() => window.overlayAPI.reset())}>{tr('Resetar medição', 'Reset')}</button>
       </div></div>
       <OverlayTimer state={state} act={act} />
       <div className="overlay-live-summary"><MeterPanel panel="total" state={state} preview onReset={() => act(() => window.overlayAPI.reset())} /></div>
-      <div className="overlay-live-analysis-controls"><label className="overlay-metric-select">Página do medidor<select aria-label="Página do medidor" value={config.metricPage ?? 'damage'}
+      <div className="overlay-live-analysis-controls"><label className="overlay-metric-select">{tr('Página do medidor', 'Meter page')}<select aria-label={tr('Página do medidor', 'Meter page')} value={config.metricPage ?? 'damage'}
         onChange={event => selectPage(event.target.value as OverlayGraphPage)}>
         {metricPages.map(page => <option key={page.id} value={page.id}>{page.label}</option>)}
       </select></label><MeterExportButton session={state.session} page={config.metricPage ?? 'damage'} /></div>
       <div className="overlay-live-skills">{!config.metricPage || config.metricPage === 'damage'
         ? <MeterPanel panel="skills" state={state} preview onReset={() => act(() => window.overlayAPI.reset())} />
         : <OverlayMetricView state={state} page={config.metricPage} />}</div>
-      <p className="overlay-note">O DPS considera toda a luta e congela ao sair de combate. Se o sinal não chegar, ele congela após 15 s sem atividade; o próximo dano inicia outra sessão.</p>
+      <p className="overlay-note">{tr('O DPS considera toda a luta e congela ao sair de combate. Se o sinal não chegar, ele congela após 15 s sem atividade; o próximo dano inicia outra sessão.', 'DPS covers the full encounter and freezes when leaving combat. After 15s of inactivity it freezes; the next hit starts a new session.')}</p>
     </section>
     <section className="overlay-tab-panel" id="meter-view-sources" role="tabpanel" aria-labelledby="meter-tab-sources" hidden={tab !== 'sources'}>
       <OverlaySourcesView state={state}
@@ -93,26 +101,26 @@ export function Overlays(): React.ReactElement {
     </section>
     <section className="overlay-tab-panel" id="meter-view-settings" role="tabpanel" aria-labelledby="meter-tab-settings" hidden={tab !== 'settings'}>
       <div className="overlay-settings-grid overlay-inspector">
-        <section><h2>Reconhecimento do personagem</h2>
+        <section><h2>{tr('Reconhecimento do personagem', 'Character detection')}</h2>
           <div className="overlay-identification" data-phase={state.identification?.phase ?? 'idle'}>
-            <div className="overlay-identification-heading"><div><strong>{state.identification?.phase === 'confirmed' ? 'Personagem vinculado' : 'Reconhecimento automático'}</strong>
-              <span>{Math.round(state.identification?.progress ?? 0)}% concluído</span></div>
-              <button className="overlay-primary" onClick={() => act(() => window.overlayAPI.identify())}>Forçar reconhecimento</button></div>
-            <div className="overlay-identification-progress" role="progressbar" aria-label="Progresso do reconhecimento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.identification?.progress ?? 0}>
+            <div className="overlay-identification-heading"><div><strong>{state.identification?.phase === 'confirmed' ? tr('Personagem vinculado', 'Character linked') : tr('Reconhecimento automático', 'Auto-detection')}</strong>
+              <span>{Math.round(state.identification?.progress ?? 0)}% {tr('concluído', 'complete')}</span></div>
+              <button className="overlay-primary" onClick={() => act(() => window.overlayAPI.identify())}>{tr('Forçar reconhecimento', 'Force detection')}</button></div>
+            <div className="overlay-identification-progress" role="progressbar" aria-label={tr('Progresso do reconhecimento', 'Detection progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.identification?.progress ?? 0}>
               <span style={{ width: `${state.identification?.progress ?? 0}%` }} /></div>
             <ol>{state.identification?.steps.map(step => <li key={step.id} data-state={step.state}><i aria-hidden="true" />
               <div><strong>{step.label}</strong><span>{step.detail}</span></div></li>)}</ol>
           </div>
-          <p>Você não precisa digitar nome ou código. Abra a ficha de atributos uma vez após entrar no personagem; se ela não chegar, o app tenta entidade local e sequência solo de dano.</p>
-          <h2 className="overlay-subheading">Atalhos</h2>
-          <dl><dt>Voltar ao atual</dt><dd>Ctrl + Shift + F8</dd><dt>Travar / editar</dt><dd>Ctrl + Shift + F9</dd><dt>Mostrar / ocultar</dt><dd>Ctrl + Shift + F10</dd><dt>Painel de ajustes</dt><dd>Ctrl + Shift + F11</dd></dl>
+          <p>{tr('Você não precisa digitar nome ou código. Abra a ficha de atributos uma vez após entrar no personagem; se ela não chegar, o app tenta entidade local e sequência solo de dano.', 'No manual setup required. Open your Character Stats window once after logging in; otherwise the app auto-detects from local entity and combat packets.')}</p>
+          <h2 className="overlay-subheading">{tr('Atalhos', 'Hotkeys')}</h2>
+          <dl><dt>{tr('Voltar ao atual', 'Back to live')}</dt><dd>Ctrl + Shift + F8</dd><dt>{tr('Travar / editar', 'Lock / unlock')}</dt><dd>Ctrl + Shift + F9</dd><dt>{tr('Mostrar / ocultar', 'Show / hide')}</dt><dd>Ctrl + Shift + F10</dd><dt>{tr('Painel de ajustes', 'Settings panel')}</dt><dd>Ctrl + Shift + F11</dd></dl>
         </section>
-        <section><h2>Overlays sobre o jogo</h2>
+        <section><h2>{tr('Overlays sobre o jogo', 'In-Game Overlays')}</h2>
           <OverlayCombatSettings config={config} configure={configure} />
-          <label className="overlay-switch"><input type="checkbox" checked={config.skillsVisible} onChange={event => configure({ skillsVisible: event.target.checked })} />Mostrar painel de combate no jogo</label>
-          <label className="overlay-switch"><input type="checkbox" checked={config.singleWindow !== false} onChange={event => configure({ singleWindow: event.target.checked })} />Janela única de combate</label>
-          <p>O resumo, ranking do grupo e detalhe por habilidade/alvo ficam na mesma janela. Ajustes continuam nesta tela do app.</p>
-          <label className="overlay-switch"><input type="checkbox" checked={config.locked} onChange={event => configure({ locked: event.target.checked })} />Travar e passar cliques ao jogo</label>
+          <label className="overlay-switch"><input type="checkbox" checked={config.skillsVisible} onChange={event => configure({ skillsVisible: event.target.checked })} />{tr('Mostrar painel de combate no jogo', 'Show in-game combat overlay')}</label>
+          <label className="overlay-switch"><input type="checkbox" checked={config.singleWindow !== false} onChange={event => configure({ singleWindow: event.target.checked })} />{tr('Janela única de combate', 'Single combat window')}</label>
+          <p>{tr('O resumo, ranking do grupo e detalhe por habilidade/alvo ficam na mesma janela. Ajustes continuam nesta tela do app.', 'Summary, party ranking, and skill/target breakdown stay in one window. Settings remain in this app screen.')}</p>
+          <label className="overlay-switch"><input type="checkbox" checked={config.locked} onChange={event => configure({ locked: event.target.checked })} />{tr('Travar e passar cliques ao jogo', 'Lock & click-through to game')}</label>
           <label className="overlay-switch"><input type="checkbox" checked={Boolean(config.groupByName)} onChange={event => configure({ groupByName: event.target.checked })} />Agrupar habilidades de mesmo nome</label>
           <p>Consolida no gráfico as variações e IDs que têm o mesmo nome de habilidade.</p>
           <label>Fonte do texto <select aria-label="Fonte do texto do overlay" value={config.fontFamily ?? 'Inter'}
