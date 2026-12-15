@@ -36,6 +36,7 @@ import {
   VARIABLE_STAT_OPTIONS,
 } from '../src/engine/skillCoresCatalog'
 import { SKILL_CORE_EFFECTS } from '../src/engine/skillCoreEffects'
+import { applyHotDataBundle, type HotDataBundle } from '../src/engine/hotData'
 import {
   optimizeTopBisFromArsenal,
   evaluateEquipmentBuild,
@@ -308,10 +309,15 @@ function buildGameMechanicsGuide() {
 }
 
 export function createTier2McpServer(): McpServer {
+  try {
+    const cachedHotData = readJsonFile<HotDataBundle>(resolveDataDir(), 'hot-data-cache.json')
+    if (cachedHotData) applyHotDataBundle(cachedHotData)
+  } catch { /* ignora se sem cache OTA */ }
+
   const server = new McpServer(
     {
       name: 'tier2-command-lab',
-      version: '2.0.3',
+      version: '2.0.4',
     },
     {
       instructions: MCP_SPECIALIST_INSTRUCTIONS,

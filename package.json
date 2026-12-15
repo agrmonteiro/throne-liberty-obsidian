@@ -1,6 +1,6 @@
 {
   "name": "tier2-command-lab",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Tier2 Command Lab — Análise de builds e maximização de personagens por AgrMonteiro",
   "main": "dist-electron/main/index.js",
   "author": "Luis Monteiro",
@@ -10,6 +10,7 @@
     "dev": "electron-vite dev",
     "build": "npm run build-mcp && electron-vite build",
     "build-mcp": "node scripts/build-mcp.mjs",
+    "publish-data": "node scripts/publish-hot-data.mjs",
     "ensure-python": "node scripts/ensure-python-runtime.mjs",
     "package": "npm run ensure-python && npm run build-mcp && electron-vite build && electron-builder --win",
     "preview": "electron-vite preview",

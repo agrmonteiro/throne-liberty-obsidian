@@ -117,6 +117,8 @@ const dataAPI = {
   mcpConnect:            (clientId: string)                   => ipcRenderer.invoke('mcp:connect', clientId),
   mcpDisconnect:         (clientId: string)                   => ipcRenderer.invoke('mcp:disconnect', clientId),
   mcpTest:               ()                                   => ipcRenderer.invoke('mcp:test'),
+  getHotData:            ()                                   => ipcRenderer.invoke('hotdata:get'),
+  syncHotData:           ()                                   => ipcRenderer.invoke('hotdata:sync'),
 }
 
 // ─── Update API ───────────────────────────────────────────────────────────────

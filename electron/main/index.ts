@@ -11,6 +11,7 @@ import { createWorker } from 'tesseract.js'
 import { listGameWindows, focusGameWindow, captureGameWindow, recognizeGameCapture } from './gameWindow'
 import { registerOverlay } from './overlay'
 import { checkCaptureEnvironment, openNpcapDownloadPage } from './systemCheck'
+import { readCachedHotData, syncHotDataFromRemote } from './hotDataSync'
 import {
   getMcpOverviewStatus,
   connectMcpClient,
@@ -30,6 +31,8 @@ ipcMain.handle('mcp:status', () => getMcpOverviewStatus())
 ipcMain.handle('mcp:connect', (_e, clientId: McpClientId) => connectMcpClient(clientId))
 ipcMain.handle('mcp:disconnect', (_e, clientId: McpClientId) => disconnectMcpClient(clientId))
 ipcMain.handle('mcp:test', () => testMcpServer())
+ipcMain.handle('hotdata:get', () => readCachedHotData(DATA_DIR))
+ipcMain.handle('hotdata:sync', () => syncHotDataFromRemote(DATA_DIR))
 
 ipcMain.handle('combat-lab:list-windows', () => listGameWindows())
 ipcMain.handle('combat-lab:capture-window', async (event, sourceId: string) => {

@@ -20,7 +20,8 @@ import { useSettings, THEME_CLASS } from './store/useSettings'
 import { UpdateNotifier }    from './components/UpdateNotifier'
 import { MigrationNotifier } from './components/MigrationNotifier'
 import { useAutoScale }      from './hooks/useAutoScale'
-import { useT }              from './i18n/useT'
+import { useT, useLangText }   from './i18n/useT'
+import { applyHotDataBundle, type HotDataBundle } from './engine/hotData'
 
 type Page = 'dashboard' | 'character' | 'bisoptimizer' | 'calculator' | 'comparator' | 'sensitivity' | 'builds' | 'logreader' | 'rotation' | 'macro' | 'combatlab' | 'overlays' | 'entities' | 'settings' | 'pullranking'
 
@@ -30,13 +31,36 @@ export default function App(): React.ReactElement {
   const [comparatorIntent, setComparatorIntent] = useState<{ mode: 'compare' | 'simulator'; baseBuildId?: string; nonce: number } | null>(null)
   const [splitLogReader, setSplitLogReader] = useState(false)
   const [scraperMissing, setScraperMissing] = useState(false)
+  const [hotDataToast, setHotDataToast] = useState<string | null>(null)
   const { loadFromDisk }                    = useBuilds()
+  const { tr }                              = useLangText()
 
   useEffect(() => {
     if (page !== 'logreader') setSplitLogReader(false)
   }, [page])
 
   useEffect(() => { loadFromDisk() }, [])
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const cached = await window.dataAPI?.getHotData?.()
+        if (cached && alive) applyHotDataBundle(cached as unknown as HotDataBundle)
+        const res = await window.dataAPI?.syncHotData?.()
+        if (res?.updated && res.bundle && alive) {
+          applyHotDataBundle(res.bundle as unknown as HotDataBundle)
+          setHotDataToast(
+            tr(
+              `✓ Dados do jogo atualizados (${res.version})`,
+              `✓ Game data updated (${res.version})`,
+            ),
+          )
+          setTimeout(() => { if (alive) setHotDataToast(null) }, 4500)
+        }
+      } catch { /* offline-safe */ }
+    })()
+    return () => { alive = false }
+  }, [])
   useEffect(() => window.overlayAPI?.onBuildImport?.(() => {
     setPage('builds'); setBuildImportRequest(value => value + 1)
   }), [])
@@ -174,6 +198,26 @@ export default function App(): React.ReactElement {
           )}
         </div>
       </main>
+      {hotDataToast && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 16,
+            right: 18,
+            zIndex: 9998,
+            padding: '0.45rem 0.85rem',
+            borderRadius: 8,
+            background: 'rgba(15, 23, 20, 0.95)',
+            border: '1px solid rgba(61, 214, 140, 0.55)',
+            color: '#86efac',
+            fontSize: '0.76rem',
+            fontWeight: 700,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+          }}
+        >
+          {hotDataToast}
+        </div>
+      )}
     </div>
   )
 }

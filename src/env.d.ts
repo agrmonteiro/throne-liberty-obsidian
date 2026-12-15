@@ -123,6 +123,8 @@ interface DataAPI {
   mcpConnect: (clientId: McpClientId) => Promise<{ ok: boolean; error?: string }>
   mcpDisconnect: (clientId: McpClientId) => Promise<{ ok: boolean; error?: string }>
   mcpTest: () => Promise<McpTestResult>
+  getHotData: () => Promise<Record<string, unknown> | null>
+  syncHotData: () => Promise<{ ok: boolean; updated: boolean; version: string | null; note?: string; bundle: Record<string, unknown> | null; error?: string }>
 }
 
 type GameCaptureResult = {
