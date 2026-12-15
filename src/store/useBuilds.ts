@@ -28,7 +28,18 @@ const FILE = 'builds.json'
 async function readBuilds(): Promise<BuildMap> {
   try {
     const data = await window.dataAPI.read(FILE)
-    return (data as BuildMap) ?? {}
+    if (!data || typeof data !== 'object') return {}
+    const obj = data as Record<string, unknown>
+    const source = (obj.builds && typeof obj.builds === 'object' && !Array.isArray(obj.builds))
+      ? (obj.builds as Record<string, unknown>)
+      : obj
+    const out: BuildMap = {}
+    for (const [k, v] of Object.entries(source)) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && 'stats' in v && typeof (v as Build).name === 'string') {
+        out[k] = v as Build
+      }
+    }
+    return out
   } catch {
     return {}
   }

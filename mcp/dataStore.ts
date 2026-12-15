@@ -105,12 +105,8 @@ export function loadBuildsState(): StoredBuildsState {
 }
 
 export function saveBuildsState(state: StoredBuildsState): void {
-  const raw = readJsonFile<any>('builds.json', null)
-  if (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.builds) {
-    writeJsonFile('builds.json', { ...raw, builds: state.builds, activeBuildId: state.activeBuildId })
-  } else {
-    writeJsonFile('builds.json', { builds: state.builds, activeBuildId: state.activeBuildId })
-  }
+  // O app Electron (useBuilds.ts) lê e grava `builds.json` como BuildMap plano (Record<id, Build>).
+  writeJsonFile('builds.json', state.builds)
 }
 
 export function resolveBuild(buildIdOrName?: string): Build | null {
