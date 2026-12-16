@@ -1,145 +1,65 @@
-# Throne & Liberty — Tier2 Command Lab
+# Tier2 Command Lab
 
-> **Beta pública** — ferramenta desktop para análise e otimização de personagens no Throne & Liberty.
+**Análise de builds, otimização de personagem e medidor de combate para Throne & Liberty — por AgrMonteiro**
 
-![Infográfico Tier2 Command Lab](./docs/images/tier2-command-lab-infografico.png)
+Ferramenta desktop para Windows, feita por jogador para jogador: importe seu personagem, descubra onde sua build perde dano, simule trocas de equipamento antes de gastar, e analise seu desempenho real em combate — tudo num app só, em PT-BR ou EN, sem depender de planilha.
 
-![versão](https://img.shields.io/badge/versão-1.0.0--beta.1-gold)
-![plataforma](https://img.shields.io/badge/plataforma-Windows-blue)
-![licença](https://img.shields.io/badge/licença-privado-lightgrey)
+> Projeto de fã, independente. Sem afiliação com a NCSoft ou a Amazon Games.
 
----
+## Dois modos, um app
 
-## O que é
+- **Modo Jogador** — menu simples com 5 abas: Início (Meu Guia), Meu Personagem, Melhorar Build, Skills & Rotação e Overlay & Combate
+- **Modo Avançado** — todas as ferramentas de theorycraft liberadas, agrupadas em Builds, Combate e Treinamento
 
-**Tier2 Command Lab** é um app desktop para jogadores do Throne & Liberty que querem ir além do feeling e entender seus personagens com dados reais.
+## Personagem e builds
 
-Você importa sua build diretamente do [Questlog](https://questlog.gg), ajusta manualmente o que precisar, e usa o motor de cálculo de dano para simular, comparar e otimizar.
+- **Meu Personagem** — ficha completa em camadas: base, maestria, artefato, runas e perfis de combate, com editor de equipamentos, traits e skill cores
+- **Importação via Questlog** — cole o link da build e o app extrai os stats, com preview editável, marcação visual dos campos editados à mão e atualização com diff do que mudou
+- **Importação por OCR** — leitura de ficha, maestria e artefato a partir de imagem/tela
+- **Melhorar Build (BiS Optimizer)** — otimizador de arsenal que avalia seu inventário e monta a melhor combinação por slot, com pesos de prioridade, presets, recomendação de maestria e plano completo de build
+- **Build Coach e simulador de upgrade** — conselhos de melhoria e simulação de troca/evolução de peças antes de investir
+- **Comparador** — duas builds lado a lado, com gráfico de diferença e modo simulador
+- **Calculadora de dano** — engine própria de DPS com os bônus do T&L
+- **Sensibilidade** — quanto DPS cada ponto de stat (Crit, CDR etc.) realmente entrega
+- **Catálogos completos** — equipamentos, traits, sets, fontes de drop, skill cores, runas, consumíveis, ressonância de traits, skills em PT-BR/EN e árvores de maestria
 
----
+## Combate ao vivo e análise
 
-## Funcionalidades
+- **Overlay / Medidor de dano** — DPS ao vivo com abas de origens, histórico, buffs e causa mortis, cronômetro, exportação e assistente de configuração
+- **Entidades** — lista ao vivo de jogadores e monstros/chefes detectados, com busca, filtros e stats
+- **Leitor de log de combate** — DPS ao longo do tempo, detalhamento por skill, taxa de crit/heavy, detecção automática de pulls e visão dividida para comparar dois logs lado a lado
+- **Ranking de pulls** — ordene e avalie seus pulls para decidir onde investir
+- **Laboratório de combate** — simulação e otimização de prioridade de skills, comparação do plano com o pull real e medição de runs de 2 minutos
 
-### Importação de Build
-- Cole o link da sua build no Questlog e o app extrai todos os stats automaticamente via scraper Python
-- Preview editável antes de salvar — corrija qualquer campo antes de confirmar
-- Campos editados manualmente ficam marcados visualmente (badge) em todo o app
-- Atualização de dados via Questlog: faça uma nova leitura dos dados da build quando precisar
+## E ainda
 
-### Análise de Dano
-- **Calculator** — motor de cálculo de DPS puro e determinístico com todos os bônus do T&L
-- **Comparator** — compare duas builds lado a lado com gráfico de diferença
-- **Sensitivity** — simule o impacto de aumentar cada stat: quanto DPS você ganha por ponto de Crit, CDR, etc.
-- **Dashboard** — visão geral de todas as builds com métricas principais
-- **Ranking de Boss** — ranking de desempenho em chefes com foco em DPS, uptime e consistência
+- **Dados do jogo sempre atuais** — sincronização de dados (hot data) sem precisar reinstalar o app
+- **Atualização automática** — o app avisa e se atualiza via GitHub Releases
+- **Integração com IA (MCP)** — servidor MCP embutido para conectar assistentes de IA aos dados do app
+- **Feedback dentro do app** — reporte bug ou sugira ideia direto para o Discord
+- **10 temas visuais**, escala automática de interface e interface **PT-BR / EN**
 
-### Log Reader
-- Importe seus arquivos de combat log do T&L
-- Veja DPS ao longo do tempo, detalhamento por skill, taxa de crit/heavy
-- Detecção automática de pulls (combates) por gap de tempo
-- Exporte a timeline para o Rotation Builder para comparar teoria com prática
+## Download
 
-### Rotation Builder
-- Monte rotações de skills com timeline interativa
-- Suporte a DoTs, buffs, regras de chaining e conflitos de cooldown
-- Compare rotação planejada vs real (do Log Reader)
-- Importe stats da build ativa automaticamente
-
----
-
-## Instalação
-
-### Requisitos
-
-| Requisito | Versão mínima | Observação |
-|-----------|---------------|------------|
-| Windows | 10 ou superior | App testado no Windows 10/11 |
-
-> O instalador já inclui e configura automaticamente os componentes necessários para importação e leitura de dados. Não é preciso instalar Python separadamente para uso normal do app.
-
-### Instalar o App
-
-1. Baixe o instalador `.exe` na [página de releases](https://github.com/agrmonteiro/throne-liberty-obsidian/releases)
-2. Execute o instalador e siga as instruções
-3. Abra **Throne & Liberty** pelo atalho na área de trabalho ou menu iniciar
-
----
-
-## Como usar
-
-### Importar uma build
-
-1. Acesse [questlog.gg](https://questlog.gg) e abra a página da sua build
-2. Copie o link da URL
-3. No app, vá em **Builds → Importar Build**
-4. Cole o link e aguarde o scraper extrair os dados (~10–30 segundos)
-5. Revise os dados no preview e clique **Salvar**
-
-### Analisar seus logs de combate
-
-1. Vá em **Settings** e selecione a pasta de combat logs do T&L
-   - Caminho padrão: `%LOCALAPPDATA%\TL\Saved\COMBATLOGS`
-2. Abra **Log Reader** e selecione um arquivo de log
-3. Os pulls são detectados automaticamente — use o slider para ajustar a separação se necessário
-
-### Atualizar uma build
-
-Builds importadas com link ficam com o botão **Atualizar** disponível. Clique para re-importar automaticamente e veja o diff do que mudou.
-
----
+Baixe o instalador mais recente na página de [Releases](https://github.com/agrmonteiro/tier2-command-lab-releases/releases) e instale no Windows 10 ou superior. O instalador já inclui os componentes necessários — não precisa instalar Python nem nada separado. Depois disso, o app se mantém atualizado automaticamente.
 
 ## Dados e privacidade
 
-- **100% local** — nenhum dado é enviado para servidores
-- Builds são salvas em `%APPDATA%\throne-liberty\data\builds.json`
-- Logs de combat nunca saem do seu computador
+Suas builds e logs de combate ficam salvos localmente no seu PC. O app só acessa a rede para o que você pedir ou para se manter atual: importação do Questlog, checagem de atualização, sincronização dos dados do jogo e o feedback que você enviar pelo botão do app.
+
+## Em desenvolvimento
+
+- Rotação de skills (timeline interativa, DoTs, buffs e conflitos de cooldown)
+- Macro
+
+## Stack
+
+Electron · React 18 · TypeScript · Vite · Tailwind CSS · Zustand · Recharts
+
+## Autor
+
+Feito por **AgrMonteiro** — jogador de Throne & Liberty e especialista em BI. Feedback, ideias e bugs são bem-vindos pelo botão de feedback dentro do app.
 
 ---
 
-## Comunidade
-
-- Discord (Agrmonteiro): [https://discord.gg/NYSg2bYZ](https://discord.gg/NYSg2bYZ)
-
----
-
-## Reportar problemas
-
-Esta é uma **versão beta**. Bugs são esperados.
-
-Abra uma [issue no GitHub](https://github.com/agrmonteiro/throne-liberty-obsidian/issues) com:
-- Descrição do problema
-- O que você estava fazendo quando aconteceu
-- Print da tela (se possível)
-- Versão do Windows e do Python
-
----
-
-## Stack técnica
-
-| Camada | Tecnologia |
-|--------|-----------|
-| Desktop | Electron 31 |
-| UI | React 18 + TypeScript + Tailwind CSS |
-| Estado | Zustand |
-| Gráficos | Recharts |
-| Scraper | Python 3 (projeto separado) |
-| Build | electron-vite + electron-builder |
-
----
-
-## Desenvolvimento
-
-```bash
-# Instalar dependências
-npm install
-
-# Rodar em modo dev
-npm run dev
-
-# Gerar instalador Windows
-npm run package
-```
-
----
-
-*Throne & Liberty é uma marca registrada da NCSoft. Este projeto não é afiliado à NCSoft.*
+*Tier2 Command Lab é um projeto independente de fã. Throne & Liberty é marca de seus respectivos donos.*
