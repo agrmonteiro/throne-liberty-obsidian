@@ -5,29 +5,42 @@ import { useOverlay } from '../hooks/useOverlay'
 import {
   extractOverlayPullFingerprint,
   extractPullFingerprintsFromEncounters,
+  isPullCompatibleWithWeapons,
+  pickSkillProfile,
+  calcBuildDpsV3,
+  simulateTimeline60s,
   type OverlayPullFingerprint,
   type SimulationMode,
 } from '../engine/rotationProfile'
+import type { CustomSavedRotation } from '../engine/rotationArchitect'
+import { ARCHITECT_SKILL_BY_ID } from '../engine/rotationArchitect'
+import { generateCompleteBuildPlan } from '../engine/completeBuildAdvisor'
+import { CONSUMABLE_PRESETS_V3 } from '../engine/v3/passivesAndConsumables'
+import { MASTERY_WEAPONS_MAP } from '../engine/masteryCatalog'
+import { MasteryRecommendationWheel } from '../components/MasteryRecommendationWheel'
 import {
   EQUIPMENT_BY_UID,
+  EQUIPMENT_CATALOG,
   GEAR_SLOT_DEFS,
   WEAPON_CATEGORY_LABELS_PT,
   getWeaponCategoryLabel,
   getItemDisplayName,
   getSlotLabel,
   gradeBorderColor,
+  type GearSlotKey,
 } from '../engine/equipmentCatalog'
 import { useLangText } from '../i18n/useT'
 import { EquipmentIcon } from '../components/EquipmentPicker'
 import { WithEquipmentTooltip } from '../components/EquipmentTooltip'
 import { HelpTip } from '../components/HelpTip'
-import { SkillCorePicker } from '../components/SkillCoreAndVars'
+import { SkillCoreIcon, SkillCorePicker } from '../components/SkillCoreAndVars'
 import { SKILL_CORE_BY_ID } from '../engine/skillCoresCatalog'
 import {
   BIS_PRESETS,
   DEFAULT_BASE_ATTRS,
   DEFAULT_BIS_WEIGHTS,
   ZERO_DEFENSE_WEIGHTS,
+  evaluateEquipmentBuild,
   optimizeTopBisFromArsenal,
   type ArsenalOptimizeResult,
   type BisConstraints,
@@ -38,9 +51,18 @@ import { calcResult } from '../engine/calculator'
 import { hasCustomBaseLayer } from '../engine/characterLayers'
 import type { Build, BuildSkillCores } from '../engine/types'
 
+export interface BisOpenIntent {
+  profileName?: string
+  mainWeapon?: string
+  offWeapon?: string
+  skillCores?: BuildSkillCores
+  nonce: number
+}
+
 interface BisOptimizerProps {
   onOpenCharacter?: () => void
   onOpenBuilds?: () => void
+  initialIntent?: BisOpenIntent | null
 }
 
 const WEIGHT_FIELDS: Array<{ key: keyof BisPriorityWeights; label: string; labelEn: string; color: string }> = [
@@ -75,13 +97,15 @@ const DEFENSE_WEIGHT_FIELDS: Array<{ key: keyof BisPriorityWeights; label: strin
   { key: 'maxHealth',         label: 'Vida Máxima',               labelEn: 'Max Health',               color: '#f87171' },
 ]
 
-export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProps): React.ReactElement {
+export function BisOptimizer({ onOpenCharacter, onOpenBuilds, initialIntent }: BisOptimizerProps): React.ReactElement {
   const { isEn, tr } = useLangText()
   const { characters, activeCharacterId, loadFromDisk, setActiveCharacter } = useCharacters()
   const { builds, saveBuild, setActive } = useBuilds()
   const { state: overlayState } = useOverlay()
   const [savedPulls, setSavedPulls] = useState<OverlayPullFingerprint[]>([])
   const [selectedPullId, setSelectedPullId] = useState<string>('')
+  const [customRotations, setCustomRotations] = useState<CustomSavedRotation[]>([])
+  const [selectedCustomRotId, setSelectedCustomRotId] = useState<string>('')
   const [simulationMode, setSimulationMode] = useState<SimulationMode>('timeline60s')
 
   useEffect(() => {
@@ -92,9 +116,16 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
         setSavedPulls(fps)
         if (fps.length > 0) {
           setSelectedPullId((cur) => cur || fps[0].id)
-          setSimulationMode('overlayPull')
+          const compat = isPullCompatibleWithWeapons(fps[0], BIS_PRESETS[0].weaponMainCategory, BIS_PRESETS[0].weaponOffCategory)
+          if (compat.compatible) {
+            setSimulationMode('overlayPull')
+          }
         }
       } catch { /* ignora se sem arquivo */ }
+      try {
+        const rawRots = await window.dataAPI?.read?.('custom-rotations.json')
+        if (Array.isArray(rawRots)) setCustomRotations(rawRots as CustomSavedRotation[])
+      } catch { /* ignora se sem rotações customizadas */ }
     })()
   }, [])
 
@@ -127,6 +158,10 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
   }, [builds, activeChar])
 
   const [baseBuildId, setBaseBuildId] = useState<string>('__auto__')
+  const [showAdvancedSetup, setShowAdvancedSetup] = useState(false)
+  const [selectedGoalId, setSelectedGoalId] = useState<string>('dps_boss')
+  const [isCalculating, setIsCalculating] = useState(false)
+  const [consumablePresetId, setConsumablePresetId] = useState<string>('boss_heavy_crit')
 
   const selectedBaseBuild: Build | null = useMemo(() => {
     if (baseBuildId === '') return null
@@ -151,6 +186,8 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
   const [showExtras, setShowExtras] = useState<boolean>(false)
   const [showDefenseWeights, setShowDefenseWeights] = useState<boolean>(false)
   const [showDefenseResult, setShowDefenseResult] = useState<boolean>(false)
+  const [showRotationDetails, setShowRotationDetails] = useState<boolean>(false)
+  const [buildSectionTab, setBuildSectionTab] = useState<'gear' | 'skills' | 'masteries' | 'runes' | 'artifacts'>('gear')
   const [extraCharStats, setExtraCharStats] = useState<Record<string, number>>({})
   const [skillCores, setSkillCores] = useState<BuildSkillCores>({ ...defaultPreset.skillCores })
   const [constraints, setConstraints] = useState<BisConstraints>({ ...defaultPreset.constraints })
@@ -167,12 +204,83 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
 
   const [results, setResults] = useState<ArsenalOptimizeResult[]>([])
   const [selectedRank, setSelectedRank] = useState<number>(0)
+  const [editedResult, setEditedResult] = useState<ArsenalOptimizeResult | null>(null)
+  const [editingSlot, setEditingSlot] = useState<GearSlotKey | null>(null)
+  const [slotSearchQuery, setSlotSearchQuery] = useState<string>('')
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
   function flash(msg: string) {
     setStatusMsg(msg)
     setTimeout(() => setStatusMsg((cur) => (cur === msg ? null : cur)), 5000)
   }
+
+  const activeSkillProfile = useMemo(
+    () => pickSkillProfile(mainWeapon, offWeapon),
+    [mainWeapon, offWeapon],
+  )
+  const pullCompat = useMemo(
+    () => isPullCompatibleWithWeapons(overlayPull, mainWeapon, offWeapon),
+    [overlayPull, mainWeapon, offWeapon],
+  )
+
+  function syncSimulationForWeapons(nextMain: string, nextOff: string) {
+    if (simulationMode !== 'overlayPull' || !overlayPull) return
+    const check = isPullCompatibleWithWeapons(overlayPull, nextMain, nextOff)
+    if (!check.compatible) {
+      const nextProf = pickSkillProfile(nextMain, nextOff)
+      setSimulationMode('timeline60s')
+      const profLabel = isEn ? nextProf.labelEn : nextProf.label
+      flash(
+        isEn
+          ? `Overlay pull is from another class — switched simulation to Timeline 60s (${profLabel}).`
+          : `Pull do overlay é de outra classe — simulação alternada para Timeline 60s (${profLabel}).`,
+      )
+    }
+  }
+
+  useEffect(() => {
+    if (!initialIntent?.nonce) return
+    const nextMain = initialIntent.mainWeapon ?? ''
+    const nextOff = initialIntent.offWeapon ?? ''
+    const matchedPreset = nextMain && nextOff
+      ? BIS_PRESETS.find(
+          (p) =>
+            (p.weaponMainCategory === nextMain && p.weaponOffCategory === nextOff) ||
+            (p.weaponMainCategory === nextOff && p.weaponOffCategory === nextMain),
+        )
+      : undefined
+    const hasCustomCores = Boolean(
+      initialIntent.skillCores?.weapon ||
+      initialIntent.skillCores?.armor ||
+      initialIntent.skillCores?.accessory,
+    )
+    if (nextMain) {
+      setPresetId(matchedPreset && !hasCustomCores ? matchedPreset.id : 'custom')
+      setMainWeapon(nextMain)
+      setOffWeapon(nextOff)
+      if (nextMain === 'Bow' || nextMain === 'Crossbow') setAttackType('ranged')
+      else if (nextMain === 'Staff' || nextMain === 'Wand' || nextMain === 'Orb') setAttackType('magic')
+      else setAttackType('melee')
+      if (hasCustomCores && initialIntent.skillCores) {
+        setSkillCores({ ...initialIntent.skillCores })
+      } else if (matchedPreset) {
+        setSkillCores({ ...matchedPreset.skillCores })
+      } else {
+        setSkillCores({})
+      }
+      if (matchedPreset) {
+        setShortFight60s(matchedPreset.shortFight60s)
+      }
+      syncSimulationForWeapons(nextMain, nextOff)
+    }
+    if (initialIntent.profileName) {
+      flash(
+        isEn
+          ? `✅ Profile "${initialIntent.profileName}" applied and loaded in BiS Optimizer!`
+          : `✅ Perfil "${initialIntent.profileName}" aplicado e carregado no Otimizador BiS!`,
+      )
+    }
+  }, [initialIntent?.nonce])
 
   function applyPreset(id: string) {
     setPresetId(id)
@@ -185,6 +293,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
     setSkillCores({ ...p.skillCores })
     setConstraints({ ...p.constraints })
     setWeights({ ...p.weights })
+    syncSimulationForWeapons(p.weaponMainCategory, p.weaponOffCategory)
   }
 
   function setConstraintVal(key: keyof BisConstraints, raw: string) {
@@ -204,46 +313,154 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
   }
 
   function handleCalculate() {
+    if (isCalculating) return
     if (poolMode === 'owned' && (!activeChar || totalOwned === 0)) {
       flash('Adicione ou sincronize peças no Meu Arsenal (👤 Personagem) ou altere a fonte para "Todos os Itens do Jogo".')
       return
     }
-    const top = optimizeTopBisFromArsenal(
-      {
-        ownedEquipment: activeChar?.ownedEquipment ?? {},
-        poolMode,
-        attackType,
-        weaponMainCategory: mainWeapon,
-        weaponOffCategory: offWeapon,
-        shortFight60s,
-        constraints,
-        weights,
-        skillCores,
-        requireCoreActivation,
-        baseAttrs,
-        statPointsPool,
-        extraCharStats,
-        baseBuild: selectedBaseBuild,
-        baseLayer: activeChar?.baseLayer ?? null,
-        masteryPreset:
-          activeChar?.masteryPresets?.find((p) => p.id === activeChar.activeMasteryPresetId) ??
-          activeChar?.masteryPresets?.[0] ??
-          null,
-        artifactPreset:
-          activeChar?.artifactPresets?.find((p) => p.id === activeChar.activeArtifactPresetId) ??
-          activeChar?.artifactPresets?.[0] ??
-          null,
-        runePreset:
-          activeChar?.runePresets?.find((p) => p.id === activeChar.activeRunePresetId) ??
-          activeChar?.runePresets?.[0] ??
-          null,
-        simulationMode,
-        overlayPull,
-      },
-      3,
-    )
-    setResults(top)
-    setSelectedRank(0)
+    setIsCalculating(true)
+    const startedAt = performance.now()
+    // Permite o browser pintar o spinner/banner "Calculando..." antes do cálculo pesado
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        try {
+          const top = optimizeTopBisFromArsenal(
+            {
+              ownedEquipment: activeChar?.ownedEquipment ?? {},
+              poolMode,
+              attackType,
+              weaponMainCategory: mainWeapon,
+              weaponOffCategory: offWeapon,
+              shortFight60s,
+              constraints,
+              weights,
+              skillCores,
+              requireCoreActivation,
+              baseAttrs,
+              statPointsPool,
+              extraCharStats,
+              baseBuild: selectedBaseBuild,
+              baseLayer: activeChar?.baseLayer ?? null,
+              masteryPreset:
+                activeChar?.masteryPresets?.find((p) => p.id === activeChar.activeMasteryPresetId) ??
+                activeChar?.masteryPresets?.[0] ??
+                null,
+              artifactPreset:
+                activeChar?.artifactPresets?.find((p) => p.id === activeChar.activeArtifactPresetId) ??
+                activeChar?.artifactPresets?.[0] ??
+                null,
+              runePreset:
+                activeChar?.runePresets?.find((p) => p.id === activeChar.activeRunePresetId) ??
+                activeChar?.runePresets?.[0] ??
+                null,
+              simulationMode,
+              overlayPull,
+              customRotation:
+                simulationMode === 'timeline60s' && selectedCustomRotId
+                  ? (() => {
+                      const cr = customRotations.find((r) => r.id === selectedCustomRotId)
+                      return cr
+                        ? {
+                            label: `Minha Rotação · ${cr.name}`,
+                            skills: cr.skills,
+                            activeSkillIds: cr.activeSkillIds,
+                            passiveSkillIds: cr.passiveSkillIds,
+                            selectedSpecIds: cr.selectedSpecIds,
+                          }
+                        : null
+                    })()
+                  : null,
+            },
+            3,
+          )
+          setResults(top)
+          setSelectedRank(0)
+          setEditedResult(null)
+          setEditingSlot(null)
+          const elapsed = ((performance.now() - startedAt) / 1000).toFixed(2)
+          flash(tr(`✓ Top 3 BiS calculado em ${elapsed}s (Engine v3 APL)`, `✓ Top 3 BiS calculated in ${elapsed}s (Engine v3 APL)`))
+        } finally {
+          setIsCalculating(false)
+        }
+      }, 35)
+    })
+  }
+
+  function handleSwapSlotItem(slotKey: GearSlotKey, newUid: number) {
+    const baseRes = editedResult ?? results[selectedRank]
+    if (!baseRes) return
+    const nextSlots: Record<string, number> = { ...baseRes.equippedSlots, [slotKey]: newUid }
+    const masteryPreset =
+      activeChar?.masteryPresets?.find((p) => p.id === activeChar.activeMasteryPresetId) ??
+      activeChar?.masteryPresets?.[0] ??
+      null
+    const artifactPreset =
+      activeChar?.artifactPresets?.find((p) => p.id === activeChar.activeArtifactPresetId) ??
+      activeChar?.artifactPresets?.[0] ??
+      null
+    const runePreset =
+      activeChar?.runePresets?.find((p) => p.id === activeChar.activeRunePresetId) ??
+      activeChar?.runePresets?.[0] ??
+      null
+
+    const evaluated = evaluateEquipmentBuild(nextSlots, {
+      ownedEquipment: activeChar?.ownedEquipment ?? {},
+      poolMode,
+      attackType,
+      shortFight60s,
+      constraints,
+      weights,
+      skillCores,
+      requireCoreActivation,
+      baseAttrs,
+      statPointsPool,
+      extraCharStats,
+      baseBuild: selectedBaseBuild,
+      baseLayer: activeChar?.baseLayer ?? null,
+      masteryPreset,
+      artifactPreset,
+      runePreset,
+    })
+
+    const wMain = nextSlots.weaponMain ? EQUIPMENT_BY_UID.get(nextSlots.weaponMain)?.category : mainWeapon
+    const wOff = nextSlots.weaponOff ? EQUIPMENT_BY_UID.get(nextSlots.weaponOff)?.category : offWeapon
+    const customRot =
+      simulationMode === 'timeline60s' && selectedCustomRotId
+        ? customRotations.find((r) => r.id === selectedCustomRotId) ?? null
+        : null
+    const activePull = simulationMode === 'overlayPull' ? overlayPull : null
+
+    const timelineSim =
+      simulationMode === 'singleSkill'
+        ? undefined
+        : simulateTimeline60s(evaluated.stats, {
+            weaponMainCategory: wMain || undefined,
+            weaponOffCategory: wOff || undefined,
+            skillCores: evaluated.skillCores,
+            unifiedMasteryNodes: masteryPreset?.unifiedNodes,
+            overlayPull: activePull,
+            anchorRefTimelineDps: baseRes.timelineSim?.dps,
+            anchorRefBonusDmg: baseRes.stats.bonusDmg,
+            customSkills: customRot?.skills,
+            customProfileLabel: customRot ? `Minha Rotação · ${customRot.name}` : undefined,
+            dynamicBar: customRot?.activeSkillIds?.length
+              ? {
+                  activeSkillIds: customRot.activeSkillIds,
+                  passiveSkillIds: customRot.passiveSkillIds,
+                  selectedSpecIds: customRot.selectedSpecIds,
+                  labelPt: `Minha Rotação · ${customRot.name}`,
+                }
+              : undefined,
+          })
+
+    setEditedResult({
+      ...evaluated,
+      baseBuildDps: activePull ? activePull.observedDps : baseRes.baseBuildDps,
+      calibratedFromBase: Boolean(activePull || evaluated.calibratedFromBase),
+      timelineSim,
+    })
+    setEditingSlot(null)
+    setSlotSearchQuery('')
   }
 
   async function handleSaveResultAsBuild(res: ArsenalOptimizeResult, rankIdx: number) {
@@ -281,7 +498,197 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
     flash(`✅ Build "${newBuild.name}" salva e ativada!`)
   }
 
-  const currentResult = results[selectedRank] ?? null
+  const currentResult = editedResult ?? results[selectedRank] ?? null
+
+  const editingSwapCandidates = useMemo(() => {
+    if (!editingSlot || !currentResult) return []
+    const def = GEAR_SLOT_DEFS.find((d) => d.key === editingSlot)
+    if (!def) return []
+    const currentUid = currentResult.equippedSlots[editingSlot]
+    const q = slotSearchQuery.trim().toLowerCase()
+    const rawList = EQUIPMENT_CATALOG.filter((cand) => {
+      if (cand.slot !== def.slot) return false
+      if (poolMode === 'owned' && !activeChar?.ownedEquipment[cand.uid]) return false
+      if (def.key === 'weaponMain' && mainWeapon && !q && cand.category !== mainWeapon) return false
+      if (def.key === 'weaponOff' && offWeapon && !q && cand.category !== offWeapon) return false
+      if (!q) return true
+      return (
+        cand.namePt.toLowerCase().includes(q) ||
+        cand.nameEn.toLowerCase().includes(q) ||
+        (cand.category || '').toLowerCase().includes(q)
+      )
+    })
+      .sort(
+        (a, b) =>
+          (a.uid === currentUid ? -1 : b.uid === currentUid ? 1 : 0) ||
+          (b.grade === 'Heroico' ? 1 : 0) - (a.grade === 'Heroico' ? 1 : 0) ||
+          (b.itemLevel ?? 0) - (a.itemLevel ?? 0) ||
+          (b.stats?.bonusDmg ?? 0) - (a.stats?.bonusDmg ?? 0),
+      )
+      .slice(0, 30)
+
+    const masteryPreset =
+      activeChar?.masteryPresets?.find((p) => p.id === activeChar.activeMasteryPresetId) ??
+      activeChar?.masteryPresets?.[0] ??
+      null
+    const artifactPreset =
+      activeChar?.artifactPresets?.find((p) => p.id === activeChar.activeArtifactPresetId) ??
+      activeChar?.artifactPresets?.[0] ??
+      null
+    const runePreset =
+      activeChar?.runePresets?.find((p) => p.id === activeChar.activeRunePresetId) ??
+      activeChar?.runePresets?.[0] ??
+      null
+    const customRot =
+      simulationMode === 'timeline60s' && selectedCustomRotId
+        ? customRotations.find((r) => r.id === selectedCustomRotId) ?? null
+        : null
+    const activePull = simulationMode === 'overlayPull' ? overlayPull : null
+    const baseDps = currentResult.timelineSim?.dps ?? currentResult.dps
+
+    const scored = rawList.map((cand) => {
+      if (cand.uid === currentUid) {
+        return { cand, isCurrent: true, deltaPct: 0 }
+      }
+      const nextSlots: Record<string, number> = { ...currentResult.equippedSlots, [editingSlot]: cand.uid }
+      const evaluated = evaluateEquipmentBuild(nextSlots, {
+        ownedEquipment: activeChar?.ownedEquipment ?? {},
+        poolMode,
+        attackType,
+        shortFight60s,
+        constraints,
+        weights,
+        skillCores,
+        requireCoreActivation,
+        baseAttrs,
+        statPointsPool,
+        extraCharStats,
+        baseBuild: selectedBaseBuild,
+        baseLayer: activeChar?.baseLayer ?? null,
+        masteryPreset,
+        artifactPreset,
+        runePreset,
+      })
+      const wMain = nextSlots.weaponMain ? EQUIPMENT_BY_UID.get(nextSlots.weaponMain)?.category : mainWeapon
+      const wOff = nextSlots.weaponOff ? EQUIPMENT_BY_UID.get(nextSlots.weaponOff)?.category : offWeapon
+      const candDps =
+        simulationMode === 'singleSkill'
+          ? evaluated.dps
+          : simulateTimeline60s(evaluated.stats, {
+              weaponMainCategory: wMain || undefined,
+              weaponOffCategory: wOff || undefined,
+              skillCores: evaluated.skillCores,
+              unifiedMasteryNodes: masteryPreset?.unifiedNodes,
+              overlayPull: activePull,
+              anchorRefTimelineDps: currentResult.timelineSim?.dps,
+              anchorRefBonusDmg: currentResult.stats.bonusDmg,
+              customSkills: customRot?.skills,
+              customProfileLabel: customRot ? `Minha Rotação · ${customRot.name}` : undefined,
+              dynamicBar: customRot?.activeSkillIds?.length
+                ? {
+                    activeSkillIds: customRot.activeSkillIds,
+                    passiveSkillIds: customRot.passiveSkillIds,
+                    selectedSpecIds: customRot.selectedSpecIds,
+                    labelPt: `Minha Rotação · ${customRot.name}`,
+                  }
+                : undefined,
+            }).dps
+      const deltaPct = baseDps > 0 ? ((candDps - baseDps) / baseDps) * 100 : 0
+      return { cand, isCurrent: false, deltaPct }
+    })
+
+    return scored.sort((a, b) => b.deltaPct - a.deltaPct)
+  }, [
+    editingSlot,
+    currentResult,
+    slotSearchQuery,
+    poolMode,
+    activeChar,
+    mainWeapon,
+    offWeapon,
+    attackType,
+    shortFight60s,
+    constraints,
+    weights,
+    skillCores,
+    requireCoreActivation,
+    baseAttrs,
+    statPointsPool,
+    extraCharStats,
+    selectedBaseBuild,
+    simulationMode,
+    selectedCustomRotId,
+    customRotations,
+    overlayPull,
+  ])
+
+  const completePlansByRank = useMemo(() => {
+    const masteryPreset =
+      activeChar?.masteryPresets?.find((p) => p.id === activeChar.activeMasteryPresetId) ??
+      activeChar?.masteryPresets?.[0] ??
+      null
+    const runePreset =
+      activeChar?.runePresets?.find((p) => p.id === activeChar.activeRunePresetId) ??
+      activeChar?.runePresets?.[0] ??
+      null
+    const artifactPreset =
+      activeChar?.artifactPresets?.find((p) => p.id === activeChar.activeArtifactPresetId) ??
+      activeChar?.artifactPresets?.[0] ??
+      null
+
+    return results.map((res) => {
+      const wMain = res.equippedSlots.weaponMain
+        ? EQUIPMENT_BY_UID.get(res.equippedSlots.weaponMain)?.category || mainWeapon
+        : mainWeapon
+      const wOff = res.equippedSlots.weaponOff
+        ? EQUIPMENT_BY_UID.get(res.equippedSlots.weaponOff)?.category || offWeapon
+        : offWeapon
+      return generateCompleteBuildPlan({
+        result: res,
+        weights,
+        attackType,
+        weaponMain: wMain,
+        weaponOff: wOff,
+        masteryPreset,
+        runePreset,
+        artifactPreset,
+        consumablePresetId,
+      })
+    })
+  }, [results, weights, attackType, mainWeapon, offWeapon, activeChar, consumablePresetId])
+
+  const completeBuildPlan = useMemo(() => {
+    if (!currentResult) return null
+    if (!editedResult && completePlansByRank[selectedRank]) {
+      return completePlansByRank[selectedRank]
+    }
+    const wMain = currentResult.equippedSlots.weaponMain
+      ? EQUIPMENT_BY_UID.get(currentResult.equippedSlots.weaponMain)?.category || mainWeapon
+      : mainWeapon
+    const wOff = currentResult.equippedSlots.weaponOff
+      ? EQUIPMENT_BY_UID.get(currentResult.equippedSlots.weaponOff)?.category || offWeapon
+      : offWeapon
+    return generateCompleteBuildPlan({
+      result: currentResult,
+      weights,
+      attackType,
+      weaponMain: wMain,
+      weaponOff: wOff,
+      masteryPreset:
+        activeChar?.masteryPresets?.find((p) => p.id === activeChar.activeMasteryPresetId) ??
+        activeChar?.masteryPresets?.[0] ??
+        null,
+      runePreset:
+        activeChar?.runePresets?.find((p) => p.id === activeChar.activeRunePresetId) ??
+        activeChar?.runePresets?.[0] ??
+        null,
+      artifactPreset:
+        activeChar?.artifactPresets?.find((p) => p.id === activeChar.activeArtifactPresetId) ??
+        activeChar?.artifactPresets?.[0] ??
+        null,
+      consumablePresetId,
+    })
+  }, [currentResult, editedResult, completePlansByRank, selectedRank, weights, attackType, mainWeapon, offWeapon, activeChar, consumablePresetId])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
@@ -379,21 +786,14 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                   🎒 Arsenal
                 </button>
               )}
-              <button
-                className="tl-btn"
-                onClick={handleCalculate}
-                style={{ background: 'linear-gradient(135deg, #d4af37, #f0cc55)', color: '#11131a', fontWeight: 800, padding: '0.45rem 1.15rem', fontSize: '0.82rem' }}
-              >
-                {tr('🏆 Calcular Top 3 BiS', '🏆 Calculate Top 3 BiS')}
-              </button>
             </div>
           </div>
 
-          {/* Linha 2: Preset de Metas + Régua de Calibração */}
+          {/* Linha 2: Fluxo Guiado Rápido — Preset + Objetivo em 1 clique */}
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap', paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 260px', maxWidth: 380 }}>
-              <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)' }}>
-                {tr('Preset de Metas & Pesos', 'Meta Build Preset (36 PvE/PvP)')}
+              <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#f0cc55' }}>
+                {tr('Passo 1 · Escolha um Preset (ou ajuste as armas abaixo)', 'Step 1 · Pick a Preset (or pick weapons below)')}
               </span>
               <select
                 className="tl-input"
@@ -452,6 +852,134 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               </select>
             </div>
 
+            {/* Passo 2 · Objetivo Real em 1 clique (PvE + PvP, sem precisar mexer em 14 sliders!) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 420px' }}>
+              <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#6ee7b7' }}>
+                {tr('Passo 2 · Objetivo da Build (Engine v3 APL)', 'Step 2 · Build Goal (Engine v3 APL)')}
+              </span>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {([
+                  {
+                    id: 'dps_boss',
+                    label: tr('🎯 DPS Boss', '🎯 Boss DPS'),
+                    tip: tr('Máximo DPS single-target PvE (Engine v3 puro)', 'Max single-target PvE DPS'),
+                    apply: () => {
+                      setSelectedGoalId('dps_boss')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 100, ...ZERO_DEFENSE_WEIGHTS })
+                      setShowDefenseWeights(false)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'farm_aoe',
+                    label: tr('🌾 Farm em Área', '🌾 AoE Farm'),
+                    tip: tr('CDR alto + Vel. Ataque + Bônus de Dano + Sabedoria (Mana) para limpar packs rápido', 'High CDR + Attack Speed + Bonus Dmg + Wisdom for fast AoE clears'),
+                    apply: () => {
+                      setSelectedGoalId('farm_aoe')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 85, cdr: 95, attackSpeed: 85, bonusDmg: 65, attrWIS: 70, ...ZERO_DEFENSE_WEIGHTS })
+                      setShowDefenseWeights(false)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'bonus_dmg',
+                    label: tr('💥 Max Bônus Dano', '💥 Max Bonus Dmg'),
+                    tip: tr('Builds multi-hit (Scout / Scorpion) priorizando Bônus de Dano + Vel. Ataque', 'Multi-hit builds focusing on Bonus Damage + Attack Speed'),
+                    apply: () => {
+                      setSelectedGoalId('bonus_dmg')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 85, bonusDmg: 100, attackSpeed: 95, ...ZERO_DEFENSE_WEIGHTS })
+                      setShowDefenseWeights(false)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'heal_pve',
+                    label: tr('💚 Heal PvE', '💚 PvE Heal'),
+                    tip: tr('Meta T4 QuestLog: 0 defesa — máximo CDR + Ataque Pesado (cura pesada!) + Sabedoria (Mana)', 'T4 QuestLog Meta: 0 defense — max CDR + Heavy Attack (heavy heals!) + Wisdom (Mana)'),
+                    apply: () => {
+                      setSelectedGoalId('heal_pve')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 20, cdr: 100, heavyChance: 95, heavyDmg: 45, attackSpeed: 65, attrWIS: 95, attrSTR: 45, ...ZERO_DEFENSE_WEIGHTS })
+                      setShowDefenseWeights(false)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'tank_pve',
+                    label: tr('🛡️ Tank PvE', '🛡️ PvE Tank'),
+                    tip: tr('Meta T4 QuestLog: Bloqueio (Aegis) + Redução de Dano + Tolerância + Vida Máx + CDR + FOR/CON', 'T4 QuestLog Meta: Block (Aegis) + Damage Reduction + Endurance + Max HP + CDR + STR/CON'),
+                    apply: () => {
+                      setSelectedGoalId('tank_pve')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 20, blockOffhand: 100, cdr: 80, attrSTR: 90, attrCON: 90, ...ZERO_DEFENSE_WEIGHTS, maxHealth: 100, damageReduction: 100, allEndurance: 85, skillDamageResist: 80, heavyEvasion: 65 })
+                      setShowDefenseWeights(true)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'dps_pvp',
+                    label: tr('⚔️ DPS PvP', '⚔️ PvP DPS'),
+                    tip: tr('Meta T4 QuestLog: Percepção/Acerto (5k+) + DPS + Tolerância + Resist. Skill + Esquiva Pesada', 'T4 QuestLog Meta: Perception/Hit (5k+) + DPS + Endurance + Skill Dmg Resist + Heavy Evasion'),
+                    apply: () => {
+                      setSelectedGoalId('dps_pvp')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 75, attrPER: 95, critChance: 65, critDmg: 65, heavyChance: 80, cdr: 55, ...ZERO_DEFENSE_WEIGHTS, allEndurance: 80, skillDamageResist: 75, heavyEvasion: 70, maxHealth: 50 })
+                      setShowDefenseWeights(true)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'heal_pvp',
+                    label: tr('💚 Heal PvP', '💚 PvP Heal'),
+                    tip: tr('Meta T4 QuestLog (5k Endu Seeker): Tolerância máxima + Esquiva Pesada + Resist. Skill + Vida (25k+) + CDR + Heavy', 'T4 QuestLog Meta (5k Endu Seeker): Max Endurance + Heavy Evasion + Skill Resist + HP (25k+) + CDR + Heavy'),
+                    apply: () => {
+                      setSelectedGoalId('heal_pvp')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 5, cdr: 100, heavyChance: 85, attrWIS: 80, attrSTR: 75, attrCON: 80, ...ZERO_DEFENSE_WEIGHTS, allEndurance: 100, heavyEvasion: 95, skillDamageResist: 95, damageReduction: 75, maxHealth: 95 })
+                      setShowDefenseWeights(true)
+                      setResults([])
+                    },
+                  },
+                  {
+                    id: 'tank_pvp',
+                    label: tr('🛡️ Tank PvP', '🛡️ PvP Tank'),
+                    tip: tr('Meta T4 QuestLog (Tank Wall): Tolerância + Redução de Dano + Resist. Skill + Bloqueio + Vida (sem Evasão híbrida)', 'T4 QuestLog Meta (Tank Wall): Endurance + Damage Reduction + Skill Resist + Block + HP (no hybrid evasion)'),
+                    apply: () => {
+                      setSelectedGoalId('tank_pvp')
+                      setWeights({ ...DEFAULT_BIS_WEIGHTS, dps: 5, blockOffhand: 95, cdr: 65, attrSTR: 90, attrCON: 95, ...ZERO_DEFENSE_WEIGHTS, allEndurance: 100, damageReduction: 100, skillDamageResist: 100, heavyEvasion: 90, maxHealth: 100 })
+                      setShowDefenseWeights(true)
+                      setResults([])
+                    },
+                  },
+                ] as const).map((goal) => {
+                  const isActive = selectedGoalId === goal.id
+                  const isPvpGoal = goal.id.endsWith('_pvp')
+                  return (
+                    <button
+                      key={goal.id}
+                      type="button"
+                      title={goal.tip}
+                      onClick={goal.apply}
+                      style={{
+                        padding: '0.28rem 0.62rem',
+                        borderRadius: 7,
+                        fontSize: '0.71rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        background: isActive
+                          ? (isPvpGoal ? 'rgba(96,165,250,0.2)' : 'rgba(61,214,140,0.18)')
+                          : 'rgba(255,255,255,0.035)',
+                        border: isActive
+                          ? (isPvpGoal ? '1px solid rgba(96,165,250,0.75)' : '1px solid rgba(61,214,140,0.7)')
+                          : '1px solid rgba(255,255,255,0.1)',
+                        color: isActive ? (isPvpGoal ? '#93c5fd' : '#6ee7b7') : 'var(--text-soft)',
+                      }}
+                    >
+                      {goal.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {showAdvancedSetup && (
+              <>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 280px', maxWidth: 440 }}>
               <span style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)' }}>
                 Régua de Calibração (Chassi)
@@ -477,7 +1005,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                 </option>
                 {candidateBaseBuilds.map((b) => (
                   <option key={b.id} value={b.id}>
-                    📌 Base (Ficha Real): {b.name} ({fmt(calcResult(b.stats).trueDps)} DPS)
+                    📌 Base (Ficha Real): {b.name} ({fmt(calcBuildDpsV3(b))} DPS)
                   </option>
                 ))}
               </select>
@@ -489,13 +1017,24 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               </span>
               <select
                 className="tl-input"
-                value={simulationMode === 'overlayPull' && overlayPull ? `pull:${overlayPull.id}` : simulationMode}
+                value={
+                  simulationMode === 'overlayPull' && overlayPull
+                    ? `pull:${overlayPull.id}`
+                    : simulationMode === 'timeline60s' && selectedCustomRotId
+                      ? `crot:${selectedCustomRotId}`
+                      : simulationMode
+                }
                 onChange={(e) => {
                   const v = e.target.value
                   if (v.startsWith('pull:')) {
                     setSelectedPullId(v.slice(5))
+                    setSelectedCustomRotId('')
                     setSimulationMode('overlayPull')
+                  } else if (v.startsWith('crot:')) {
+                    setSelectedCustomRotId(v.slice(5))
+                    setSimulationMode('timeline60s')
                   } else {
+                    setSelectedCustomRotId('')
                     setSimulationMode(v as SimulationMode)
                   }
                   setResults([])
@@ -514,32 +1053,100 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     📡 Híbrido: {p.label}
                   </option>
                 ))}
-                <option value="timeline60s">⚡ Timeline 60s Offline (Skills + Procs)</option>
-                <option value="singleSkill">📐 Skill Única (Clássico)</option>
+                {customRotations.map((cr) => (
+                  <option key={cr.id} value={`crot:${cr.id}`}>
+                    🔄 {tr('Minha Rotação', 'My Rotation')}: {cr.name}
+                  </option>
+                ))}
+                <option value="timeline60s">
+                  ⚡ {tr('Timeline 60s Offline', 'Offline 60s Timeline')} · {isEn ? activeSkillProfile.labelEn : activeSkillProfile.label}
+                </option>
+                <option value="singleSkill">📐 {tr('Skill Única (Clássico)', 'Single Skill (Classic)')}</option>
               </select>
+              {simulationMode === 'overlayPull' && overlayPull && !pullCompat.compatible && (
+                <div
+                  style={{
+                    marginTop: 4,
+                    padding: '0.32rem 0.5rem',
+                    borderRadius: 6,
+                    background: 'rgba(245,158,11,0.14)',
+                    border: '1px solid rgba(245,158,11,0.45)',
+                    fontSize: '0.68rem',
+                    color: '#fcd34d',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                  }}
+                >
+                  <span>
+                    ⚠️{' '}
+                    {tr(
+                      `Pull gravado parece ser de ${pullCompat.detectedWeapons.map((w) => getWeaponCategoryLabel(w, false)).join(' + ')} (classe diferente da build atual).`,
+                      `Selected pull appears to be from ${pullCompat.detectedWeapons.map((w) => getWeaponCategoryLabel(w, true)).join(' + ')} (different class).`,
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className="tl-btn"
+                    onClick={() => {
+                      setSimulationMode('timeline60s')
+                      setResults([])
+                    }}
+                    style={{ fontSize: '0.64rem', padding: '0.15rem 0.45rem', whiteSpace: 'nowrap' }}
+                  >
+                    {tr('Usar Timeline 60s', 'Use 60s Timeline')}
+                  </button>
+                </div>
+              )}
             </div>
+              </>
+            )}
           </div>
         </div>
 
-        {/* ── Corpo 2 Colunas: Configuração | Resultados ─────────────────── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(370px, 430px) 1fr', gap: '1rem', alignItems: 'start' }}>
-          {/* ESQUERDA: Configuração de Metas e Prioridades */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            {/* 1. Armas, Escopo e Núcleos */}
-            <div className="tl-panel" style={{ padding: '0.85rem 1rem', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div className="tl-eyebrow" style={{ color: '#f0cc55' }}>{tr('1. Classe, Armas & Núcleos da Build', '1. Class, Weapons & Skill Cores')}</div>
+        {/* ── Fluxo Guiado Limpo: Armas & Núcleos em faixa compacta + Avançado sob demanda + Resultados ── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          {/* Faixa Compacta: Armas + 3 Núcleos lado a lado (sempre limpa e óbvia) */}
+          <div className="tl-panel" style={{ padding: '0.75rem 0.95rem', display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(360px, 2fr)', gap: '0.9rem', alignItems: 'start' }}>
+            {/* 1. Armas & Estilo */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="tl-eyebrow" style={{ color: '#f0cc55', margin: 0 }}>{tr('Armas & Tipo de Dano', 'Weapons & Damage Type')}</div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <div>
                   <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginBottom: 2 }}>{tr('Arma Principal', 'Main Weapon')}</div>
-                  <select className="tl-input" value={mainWeapon} onChange={(e) => { setPresetId('custom'); setMainWeapon(e.target.value) }} style={{ width: '100%', fontSize: '0.74rem', padding: '0.26rem 0.45rem' }}>
+                  <select
+                    className="tl-input"
+                    value={mainWeapon}
+                    onChange={(e) => {
+                      const next = e.target.value
+                      setPresetId('custom')
+                      setMainWeapon(next)
+                      if (next === 'Bow' || next === 'Crossbow') setAttackType('ranged')
+                      else if (next === 'Staff' || next === 'Wand' || next === 'Orb') setAttackType('magic')
+                      else if (next) setAttackType('melee')
+                      syncSimulationForWeapons(next, offWeapon)
+                    }}
+                    style={{ width: '100%', fontSize: '0.74rem', padding: '0.26rem 0.45rem' }}
+                  >
                     <option value="">{tr('Qualquer', 'Any')}</option>
                     {Object.keys(WEAPON_CATEGORY_LABELS_PT).map((k) => <option key={k} value={k}>{getWeaponCategoryLabel(k, isEn)}</option>)}
                   </select>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginBottom: 2 }}>{tr('Arma Secundária', 'Off-Hand Weapon')}</div>
-                  <select className="tl-input" value={offWeapon} onChange={(e) => { setPresetId('custom'); setOffWeapon(e.target.value) }} style={{ width: '100%', fontSize: '0.74rem', padding: '0.26rem 0.45rem' }}>
+                  <select
+                    className="tl-input"
+                    value={offWeapon}
+                    onChange={(e) => {
+                      const next = e.target.value
+                      setPresetId('custom')
+                      setOffWeapon(next)
+                      syncSimulationForWeapons(mainWeapon, next)
+                    }}
+                    style={{ width: '100%', fontSize: '0.74rem', padding: '0.26rem 0.45rem' }}
+                  >
                     <option value="">{tr('Qualquer', 'Any')}</option>
                     {Object.keys(WEAPON_CATEGORY_LABELS_PT).map((k) => <option key={k} value={k}>{getWeaponCategoryLabel(k, isEn)}</option>)}
                   </select>
@@ -552,55 +1159,137 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                   <option value="ranged">{tr('🏹 Distância (Ranged)', '🏹 Ranged')}</option>
                   <option value="magic">{tr('✨ Mágico (Magic)', '✨ Magic')}</option>
                 </select>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.73rem', color: '#e2e4ec', cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: '#e2e4ec', cursor: 'pointer' }}>
                   <input type="checkbox" checked={shortFight60s} onChange={(e) => { setPresetId('custom'); setShortFight60s(e.target.checked) }} />
-                  {tr('Luta ≤ 1 min (Eclipse Off-Hand)', 'Fight ≤ 1 min (Short Burst)')}
+                  {tr('Luta ≤ 1 min (Eclipse)', 'Fight ≤ 1 min')}
                 </label>
               </div>
+            </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 4, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+            {/* 2. Núcleos de Habilidade (3 colunas lado a lado) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <div className="tl-eyebrow" style={{ color: '#93c5fd', margin: 0 }}>{tr('Núcleos de Habilidade (filtrados pelas armas)', 'Skill Cores (filtered by weapons)')}</div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.68rem', color: '#f0cc55', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={requireCoreActivation}
+                    onChange={(e) => setRequireCoreActivation(e.target.checked)}
+                  />
+                  {tr('Exigir ativação no BiS', 'Require activation')}
+                </label>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
                 <SkillCorePicker
                   target="weapon"
                   label="💎 Núcleo de Arma"
                   valueId={skillCores.weapon}
+                  allowedWeapons={[mainWeapon, offWeapon].filter(Boolean)}
                   onChange={(id) => { setPresetId('custom'); setSkillCores((prev) => ({ ...prev, weapon: id })) }}
                 />
                 <SkillCorePicker
                   target="armor"
                   label="💎 Núcleo de Armadura"
                   valueId={skillCores.armor}
+                  allowedWeapons={[mainWeapon, offWeapon].filter(Boolean)}
                   onChange={(id) => { setPresetId('custom'); setSkillCores((prev) => ({ ...prev, armor: id })) }}
                 />
                 <SkillCorePicker
                   target="accessory"
                   label="💎 Núcleo de Acessório"
                   valueId={skillCores.accessory}
+                  allowedWeapons={[mainWeapon, offWeapon].filter(Boolean)}
                   onChange={(id) => { setPresetId('custom'); setSkillCores((prev) => ({ ...prev, accessory: id })) }}
                 />
-                {(() => {
-                  const wc = skillCores.weapon ? SKILL_CORE_BY_ID.get(skillCores.weapon) : null
-                  const reqLabel = wc?.weaponCategory ? (WEAPON_CATEGORY_LABELS_PT[wc.weaponCategory] ?? wc.weaponCategory) : null
-                  return (
-                    <>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: '#f0cc55', cursor: 'pointer', marginTop: 2 }}>
-                        <input
-                          type="checkbox"
-                          checked={requireCoreActivation}
-                          onChange={(e) => setRequireCoreActivation(e.target.checked)}
-                        />
-                        Exigir ativação dos Núcleos selecionados no BiS
-                      </label>
-                      {wc && reqLabel && (
-                        <div style={{ fontSize: '0.67rem', color: '#f0cc55', background: 'rgba(212,175,55,0.08)', padding: '0.32rem 0.5rem', borderRadius: 5, lineHeight: 1.4 }}>
-                          💡 <strong>{wc.namePt}</strong> exige <strong>{reqLabel} Heroica</strong> para ativar
-                          {wc.id === 'Perk_dagger_aa_S1_001' ? ' (e Crit ≥ 3.000 para +35% Dano Crítico).' : '.'}
-                        </div>
-                      )}
-                    </>
-                  )
-                })()}
               </div>
+              {(() => {
+                const wc = skillCores.weapon ? SKILL_CORE_BY_ID.get(skillCores.weapon) : null
+                const reqLabel = wc?.weaponCategory ? (WEAPON_CATEGORY_LABELS_PT[wc.weaponCategory] ?? wc.weaponCategory) : null
+                if (!wc || !reqLabel) return null
+                return (
+                  <div style={{ fontSize: '0.66rem', color: '#f0cc55', background: 'rgba(212,175,55,0.08)', padding: '0.26rem 0.5rem', borderRadius: 5 }}>
+                    💡 <strong>{wc.namePt}</strong> exige <strong>{reqLabel} Heroica</strong> para ativar
+                    {wc.id === 'Perk_dagger_aa_S1_001' ? ' (e Crit ≥ 3.000 para +35% Dano Crítico).' : '.'}
+                  </div>
+                )
+              })()}
             </div>
+
+            {/* Passo 3 · Barra de Ação (no final da configuração, logo acima do resultado!) */}
+            <div
+              style={{
+                gridColumn: '1 / -1',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 10,
+                flexWrap: 'wrap',
+                paddingTop: 10,
+                borderTop: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="tl-btn-ghost"
+                  onClick={() => setShowAdvancedSetup((v) => !v)}
+                  style={{
+                    fontSize: '0.73rem',
+                    borderColor: showAdvancedSetup ? 'rgba(96,165,250,0.6)' : 'rgba(255,255,255,0.14)',
+                    color: showAdvancedSetup ? '#93c5fd' : 'var(--text-soft)',
+                  }}
+                >
+                  ⚙️ {showAdvancedSetup ? tr('Ocultar Ajustes Avançados ▲', 'Hide Advanced Settings ▲') : tr('Ajustes Avançados (Metas, Sliders, Pull Real) ▼', 'Advanced Settings (Thresholds, Sliders, Pull) ▼')}
+                </button>
+                <span style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>
+                  {poolMode === 'owned'
+                    ? tr(`Calculando sobre seu Arsenal (${totalOwned} peças)`, `Using your Arsenal (${totalOwned} items)`)
+                    : tr('Calculando sobre todos os itens do jogo (BiS Teórico)', 'Using all catalog items (Theoretical BiS)')}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="tl-btn"
+                disabled={isCalculating}
+                onClick={handleCalculate}
+                style={{
+                  background: isCalculating
+                    ? 'rgba(240,204,85,0.28)'
+                    : 'linear-gradient(135deg, #d4af37, #f0cc55)',
+                  color: isCalculating ? '#fef08a' : '#11131a',
+                  fontWeight: 800,
+                  padding: '0.52rem 1.45rem',
+                  fontSize: '0.86rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  cursor: isCalculating ? 'wait' : 'pointer',
+                  boxShadow: '0 4px 18px rgba(240,204,85,0.28)',
+                }}
+              >
+                {isCalculating && (
+                  <span
+                    style={{
+                      width: 13,
+                      height: 13,
+                      borderRadius: '50%',
+                      border: '2px solid rgba(254,240,138,0.3)',
+                      borderTopColor: '#fef08a',
+                      display: 'inline-block',
+                      animation: 'spin 0.7s linear infinite',
+                    }}
+                  />
+                )}
+                {isCalculating
+                  ? tr('Calculando Melhor Build (Engine v3)...', 'Calculating Best Build (Engine v3)...')
+                  : tr('🏆 Passo 3 · Calcular Melhor Build', '🏆 Step 3 · Calculate Best Build')}
+              </button>
+            </div>
+          </div>
+
+          {/* PAINEL AVANÇADO OPCIONAL (recolhido por padrão: Metas + 14 Sliders + Defesa PvP) */}
+          {showAdvancedSetup && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem', alignItems: 'start' }}>
 
             {/* 2. Metas Obrigatórias (Thresholds) */}
             <div className="tl-panel" style={{ padding: '0.85rem 1rem', display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'rgba(240,150,90,0.35)' }}>
@@ -916,9 +1605,42 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               )}
             </div>
           </div>
+          )}
 
           {/* DIREITA: Resultados Top 3 BiS */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            {isCalculating && (
+              <div
+                className="tl-panel"
+                style={{
+                  padding: '1.1rem 1.25rem',
+                  borderColor: 'rgba(240,204,85,0.5)',
+                  background: 'rgba(240,204,85,0.08)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <span
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: '50%',
+                    border: '2.5px solid rgba(240,204,85,0.25)',
+                    borderTopColor: '#f0cc55',
+                    display: 'inline-block',
+                    flexShrink: 0,
+                    animation: 'spin 0.7s linear infinite',
+                  }}
+                />
+                <div style={{ fontSize: '0.8rem', color: '#fef08a', fontWeight: 700 }}>
+                  {tr(
+                    'Calculando combinações de 15 peças + Auto-Traits + Engine v3 APL + Monte Carlo...',
+                    'Calculating 15-piece combinations + Auto-Traits + Engine v3 APL + Monte Carlo...',
+                  )}
+                </div>
+              </div>
+            )}
             {results.length === 0 ? (
               <div className="tl-panel" style={{ padding: '2.5rem 1.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
                 <div style={{ fontSize: '2rem' }}>🎯</div>
@@ -926,7 +1648,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                   {tr('Defina suas metas e clique em "Calcular Top 3 BiS" acima', 'Set your goals and click "Calculate Top 3 BiS" above')}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: 480, lineHeight: 1.5 }}>
-                  {tr('Preset ativo:', 'Active preset:')} <strong style={{ color: '#e2e4ec' }}>{activePresetName}</strong>. {tr('Ajuste qualquer mínimo ou prioridade à esquerda e calcule sobre', 'Adjust any threshold or weight on the left and calculate across')}{' '}
+                  {tr('Preset ativo:', 'Active preset:')} <strong style={{ color: '#e2e4ec' }}>{activePresetName}</strong>. {tr('Ajuste os passos 1, 2 e 3 acima e calcule sobre', 'Adjust steps 1, 2, and 3 above and calculate across')}{' '}
                   {poolMode === 'owned' ? (
                     <>{tr('as', 'the')} <strong>{totalOwned} {tr('peças', 'items')}</strong> {tr('do Arsenal de', 'in the Arsenal of')} <strong>{activeChar?.name ?? tr('seu personagem', 'your character')}</strong></>
                   ) : (
@@ -977,16 +1699,31 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
               </div>
             ) : (
               <>
-                {/* Seletor Top 3 */}
+                {/* Seletor Top 3 (ordenado pelo DPS Final exibido em PvE puro!) */}
                 <div style={{ display: 'grid', gridTemplateColumns: `repeat(${results.length}, 1fr)`, gap: 8 }}>
-                  {results.map((r, i) => {
+                  {results
+                    .map((r, idx) => ({
+                      r,
+                      idx,
+                      rankFull: completePlansByRank[idx]?.projectedFullBuild,
+                      gearDps: r.timelineSim ? r.timelineSim.dps : r.trueDps,
+                    }))
+                    .sort((a, b) => {
+                      if (activeDefenseCount > 0) return a.idx - b.idx
+                      if (a.r.allConstraintsMet !== b.r.allConstraintsMet) return a.r.allConstraintsMet ? -1 : 1
+                      const da = a.rankFull ? a.rankFull.fullBuildDps : a.gearDps
+                      const db = b.rankFull ? b.rankFull.fullBuildDps : b.gearDps
+                      return db - da
+                    })
+                    .map(({ r, idx: i, rankFull, gearDps }, displayPos) => {
                     const isSel = selectedRank === i
                     const metCount = r.constraintChecks.filter((c) => c.met).length
                     const totalChecks = r.constraintChecks.length
+                    const mainDps = rankFull ? rankFull.fullBuildDps : gearDps
                     return (
                       <button
                         key={i}
-                        onClick={() => setSelectedRank(i)}
+                        onClick={() => { setSelectedRank(i); setEditedResult(null); setEditingSlot(null) }}
                         className="tl-card"
                         style={{
                           textAlign: 'left',
@@ -996,8 +1733,8 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                          <span style={{ fontWeight: 800, fontSize: '0.82rem', color: i === 0 ? '#f0cc55' : '#e2e4ec' }}>
-                            {i === 0 ? '🏆 #1 BiS' : tr(`#${i + 1} Alternativa`, `#${i + 1} Alternative`)}
+                          <span style={{ fontWeight: 800, fontSize: '0.82rem', color: displayPos === 0 ? '#f0cc55' : '#e2e4ec' }}>
+                            {displayPos === 0 ? '🏆 #1 BiS' : tr(`#${displayPos + 1} Alternativa`, `#${displayPos + 1} Alternative`)}
                           </span>
                           {totalChecks > 0 && (
                             <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: 4, fontWeight: 700, background: r.allConstraintsMet ? 'rgba(61,214,140,0.16)' : 'rgba(245,158,11,0.16)', color: r.allConstraintsMet ? '#3dd68c' : '#fbbf24' }}>
@@ -1005,20 +1742,22 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                             </span>
                           )}
                         </div>
-                        <div className="font-mono" style={{ fontSize: '0.92rem', fontWeight: 700, color: '#3dd68c', display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-                          <span>{fmt(r.timelineSim ? r.timelineSim.dps : r.trueDps)} {simulationMode === 'overlayPull' ? 'DPS (Pull)' : 'DPS Index'}</span>
+                        <div className="font-mono" style={{ fontSize: '0.96rem', fontWeight: 800, color: '#3dd68c', display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+                          <span>{fmt(mainDps)} DPS</span>
                           {r.baseBuildDps && r.baseBuildDps > 0 && (() => {
-                            const deltaPct = ((r.trueDps - r.baseBuildDps) / r.baseBuildDps) * 100
+                            const deltaPct = ((mainDps - r.baseBuildDps) / r.baseBuildDps) * 100
                             const col = deltaPct >= 0.05 ? '#3dd68c' : deltaPct <= -0.05 ? '#f87171' : '#f0cc55'
                             return (
-                              <span style={{ fontSize: '0.66rem', fontWeight: 700, color: col }}>
-                                ({deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% {tr('vs Ficha', 'vs Sheet')})
+                              <span style={{ fontSize: '0.64rem', fontWeight: 700, color: col }}>
+                                ({deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(1)}% {simulationMode === 'overlayPull' ? 'vs Pull' : tr('vs Ficha', 'vs Sheet')})
                               </span>
                             )
                           })()}
                         </div>
-                        <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                          Crit {fmt(r.stats.critHitChance + (r.stats.bossCritChance || 0))} ({fmtPct(r.critPct)}) · Heavy {fmt(r.stats.heavyAttackChance + (r.stats.bossHeavyChance || 0))} ({fmtPct(r.heavyPct)})
+                        <div className="font-mono" style={{ fontSize: '0.64rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                          {rankFull
+                            ? `Crit ${rankFull.projectedCrit} (+${rankFull.projectedCritDmgPct}%) · Heavy ${rankFull.projectedHeavy} · AS ${rankFull.projectedAttackSpeedPct}%`
+                            : `Crit ${fmt(r.stats.critHitChance + (r.stats.bossCritChance || 0))} (${fmtPct(r.critPct)}) · Heavy ${fmt(r.stats.heavyAttackChance + (r.stats.bossHeavyChance || 0))} (${fmtPct(r.heavyPct)})`}
                         </div>
                       </button>
                     )
@@ -1031,7 +1770,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <div>
                         <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#f0cc55', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span>{selectedRank === 0 ? tr('🏆 #1 Combinação BiS', '🏆 #1 BiS Setup') : tr(`#${selectedRank + 1} Alternativa BiS`, `#${selectedRank + 1} BiS Alternative`)} · {currentResult.filledSlots}/14 slots</span>
+                          <span>{selectedRank === 0 ? tr('🏆 #1 Combinação BiS', '🏆 #1 BiS Setup') : tr(`#${selectedRank + 1} Alternativa BiS`, `#${selectedRank + 1} BiS Alternative`)} · {currentResult.filledSlots}/{GEAR_SLOT_DEFS.length} slots</span>
                           <HelpTip
                             help={tr(
                               'O DPS Index é uma base padronizada sem buffs de PT (sem Marca Mortal / Foco Elevado / Guardião / Estelarita) para medir ganhos % exatos entre peças — por isso é menor que um parse buffado de 800k–900k em Guild Boss.',
@@ -1039,7 +1778,8 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                             )}
                           />
                           {currentResult.baseBuildDps && currentResult.baseBuildDps > 0 && (() => {
-                            const deltaPct = ((currentResult.trueDps - currentResult.baseBuildDps) / currentResult.baseBuildDps) * 100
+                            const refVal = currentResult.timelineSim ? currentResult.timelineSim.dps : currentResult.trueDps
+                            const deltaPct = ((refVal - currentResult.baseBuildDps) / currentResult.baseBuildDps) * 100
                             const isUp = deltaPct >= 0.05
                             const isDown = deltaPct <= -0.05
                             return (
@@ -1055,7 +1795,7 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                                   color: isUp ? '#3dd68c' : isDown ? '#fca5a5' : '#f0cc55',
                                 }}
                               >
-                                {deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% {tr('vs Ficha Real', 'vs Live Sheet')} ({fmt(currentResult.baseBuildDps)} {tr('Índice', 'Index')})
+                                {deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(2)}% {simulationMode === 'overlayPull' ? 'vs Pull' : tr('vs Ficha Real', 'vs Live Sheet')} ({fmt(currentResult.baseBuildDps)} {simulationMode === 'overlayPull' ? 'DPS' : tr('Índice', 'Index')})
                               </span>
                             )
                           })()}
@@ -1107,30 +1847,45 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                       </div>
                     )}
 
-                    {/* KPIs de Dano (todos na mesma régua do modo selecionado) */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
-                      {currentResult.timelineSim ? (
+                    {/* KPIs de Dano — Sempre trabalhando com o DPS Final da Build Completa */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+                      {currentResult.timelineSim ? (() => {
+                        const fb = completeBuildPlan?.projectedFullBuild
+                        const finalDps = fb ? fb.fullBuildDps : currentResult.timelineSim.dps
+                        const finalTotal60s = finalDps * 60
+                        const p10 = fb ? fb.fullBuildP10 : currentResult.timelineSim.monteCarlo?.dpsP10
+                        const p90 = fb ? fb.fullBuildP90 : currentResult.timelineSim.monteCarlo?.dpsP90
+                        return (
                         <>
-                          <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default', borderColor: 'rgba(61,214,140,0.45)' }}>
-                            <div style={{ fontSize: '0.62rem', color: '#86efac' }}>⚡ DPS TIMELINE 60s</div>
-                            <div className="font-mono" style={{ fontSize: '1.02rem', fontWeight: 700, color: '#3dd68c' }}>{fmt(currentResult.timelineSim.dps)}</div>
+                          <div className="tl-card" style={{ padding: '0.55rem 0.75rem', cursor: 'default', borderColor: 'rgba(61,214,140,0.45)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                              <span style={{ fontSize: '0.62rem', color: '#86efac', fontWeight: 700 }}>⚡ {tr('DPS FINAL (60s)', 'FINAL DPS (60s)')}</span>
+                              {currentResult.timelineSim.engineVersion === 'v3-apl' && (
+                                <span style={{ fontSize: '0.55rem', padding: '1px 5px', borderRadius: 4, background: 'rgba(61,214,140,0.16)', color: '#6ee7b7', fontWeight: 700 }}>
+                                  v3 APL
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-mono" style={{ fontSize: '1.08rem', fontWeight: 800, color: '#3dd68c' }}>{fmt(finalDps)}</div>
+                            {p10 != null && p90 != null && (
+                              <div className="font-mono" style={{ fontSize: '0.59rem', color: 'var(--text-muted)', marginTop: 2 }} title={tr('Faixa Monte Carlo 60s (P10 azarado – P90 sortudo)', 'Monte Carlo 60s range (P10–P90)')}>
+                                P10–P90: {fmt(p10)} – {fmt(p90)}
+                              </div>
+                            )}
                           </div>
-                          <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default', borderColor: 'rgba(96,165,250,0.35)' }}>
-                            <div style={{ fontSize: '0.62rem', color: '#93c5fd' }}>DANO TOTAL (60s)</div>
-                            <div className="font-mono" style={{ fontSize: '0.98rem', fontWeight: 700, color: '#60a5fa' }}>{fmt(currentResult.timelineSim.totalDmg60s)}</div>
+                          <div className="tl-card" style={{ padding: '0.55rem 0.75rem', cursor: 'default', borderColor: 'rgba(96,165,250,0.35)' }}>
+                            <div style={{ fontSize: '0.62rem', color: '#93c5fd', fontWeight: 700 }}>{tr('DANO TOTAL (60s)', 'TOTAL DAMAGE (60s)')}</div>
+                            <div className="font-mono" style={{ fontSize: '1.02rem', fontWeight: 700, color: '#60a5fa' }}>{fmt(finalTotal60s)}</div>
                           </div>
-                          <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default' }}>
-                            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>RITMO (HITS/S · CASTS)</div>
-                            <div className="font-mono" style={{ fontSize: '0.96rem', fontWeight: 700, color: '#e2e4ec' }}>
+                          <div className="tl-card" style={{ padding: '0.55rem 0.75rem', cursor: 'default' }}>
+                            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: 700 }}>RITMO (HITS/S · CASTS)</div>
+                            <div className="font-mono" style={{ fontSize: '0.98rem', fontWeight: 700, color: '#e2e4ec' }}>
                               {currentResult.timelineSim.hitsPerSec.toFixed(1)}/s · {currentResult.timelineSim.totalCasts}
                             </div>
                           </div>
-                          <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default', borderColor: 'rgba(212,175,55,0.25)' }}>
-                            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>ÍNDICE 1-SKILL (v2)</div>
-                            <div className="font-mono" style={{ fontSize: '0.92rem', fontWeight: 700, color: '#f0cc55' }}>{fmt(currentResult.trueDps)}</div>
-                          </div>
                         </>
-                      ) : (
+                        )
+                      })() : (
                         <>
                           <div className="tl-card" style={{ padding: '0.5rem 0.7rem', cursor: 'default', borderColor: 'rgba(212,175,55,0.35)' }}>
                             <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>DPS ENGINE v2</div>
@@ -1155,9 +1910,21 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                           <span style={{ fontSize: '0.69rem', fontWeight: 700, color: '#93c5fd' }}>
                             ⚡ {currentResult.timelineSim.label}
                           </span>
-                          <span className="font-mono" style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>
-                            {currentResult.timelineSim.totalHits} hits em 60s · Procs: {currentResult.timelineSim.procDamageSharePct.toFixed(1)}% do DPS
-                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span className="font-mono" style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>
+                              {currentResult.timelineSim.totalHits} {tr('hits em 60s', 'hits in 60s')} · Procs: {currentResult.timelineSim.procDamageSharePct.toFixed(1)}% {tr('do DPS', 'of DPS')}
+                            </span>
+                            <button
+                              type="button"
+                              className="tl-btn"
+                              onClick={() => setShowRotationDetails((v) => !v)}
+                              style={{ fontSize: '0.64rem', padding: '0.14rem 0.48rem', whiteSpace: 'nowrap' }}
+                            >
+                              {showRotationDetails
+                                ? tr('Ocultar rotação ▲', 'Hide rotation ▲')
+                                : tr('Ver rotação completa ▼', 'View full rotation ▼')}
+                            </button>
+                          </div>
                         </div>
                         {currentResult.timelineSim.activeProcs.length > 0 && (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1179,13 +1946,59 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                             ))}
                           </div>
                         )}
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: '0.66rem', color: 'var(--text-soft)' }}>
-                          {currentResult.timelineSim.topSkills.slice(0, 4).map((sk) => (
-                            <span key={sk.name}>
-                              <strong>{sk.name}</strong> ({sk.casts}× · {sk.sharePct.toFixed(1)}%)
-                            </span>
-                          ))}
-                        </div>
+                        {!showRotationDetails ? (
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: '0.66rem', color: 'var(--text-soft)' }}>
+                            {currentResult.timelineSim.topSkills.slice(0, 4).map((sk) => (
+                              <span key={sk.name}>
+                                <strong>{sk.name}</strong> ({sk.casts}× · {sk.sharePct.toFixed(1)}%)
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div style={{ marginTop: 4, overflowX: 'auto' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.68rem' }}>
+                              <thead>
+                                <tr style={{ borderBottom: '1px solid rgba(96,165,250,0.22)', color: 'var(--text-muted)', textAlign: 'left' }}>
+                                  <th style={{ padding: '4px 6px' }}>{tr('Skill / Proc', 'Skill / Proc')}</th>
+                                  <th style={{ padding: '4px 6px', textAlign: 'right' }}>{tr('Casts', 'Casts')}</th>
+                                  <th style={{ padding: '4px 6px', textAlign: 'right' }}>{tr('Hits', 'Hits')}</th>
+                                  <th style={{ padding: '4px 6px', textAlign: 'right' }}>{tr('Dano (60s)', 'Damage (60s)')}</th>
+                                  <th style={{ padding: '4px 6px', textAlign: 'right', width: 92 }}>{tr('% DPS', '% DPS')}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {currentResult.timelineSim.topSkills.map((sk) => (
+                                  <tr key={sk.name} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                                    <td style={{ padding: '4px 6px', color: 'var(--text-bright)', fontWeight: 600 }}>{sk.name}</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: 'var(--text-soft)' }}>{sk.casts}×</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: 'var(--text-soft)' }}>{sk.hits}</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: '#93c5fd' }}>{fmt(sk.damage)}</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: 'var(--text-bright)' }}>
+                                      <div>{sk.sharePct.toFixed(1)}%</div>
+                                      <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginTop: 2 }}>
+                                        <div style={{ width: `${Math.min(100, sk.sharePct)}%`, height: '100%', background: '#60a5fa' }} />
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                                {currentResult.timelineSim.activeProcs.map((p) => (
+                                  <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', background: 'rgba(192,132,252,0.05)' }}>
+                                    <td style={{ padding: '4px 6px', color: '#e9d5ff', fontWeight: 600 }}>✨ {p.name}</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: 'var(--text-muted)' }}>—</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: '#d8b4fe' }}>{p.procsIn60s}</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: '#d8b4fe' }}>{fmt(p.dpsContribution * (currentResult.timelineSim?.durationSec ?? 60))}</td>
+                                    <td className="font-mono" style={{ padding: '4px 6px', textAlign: 'right', color: '#e9d5ff' }}>
+                                      <div>{p.sharePct.toFixed(1)}%</div>
+                                      <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginTop: 2 }}>
+                                        <div style={{ width: `${Math.min(100, p.sharePct)}%`, height: '100%', background: '#c084fc' }} />
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -1231,22 +2044,29 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                     {/* Status de Ativação dos Núcleos de Habilidade */}
                     {currentResult.coreStatuses.length > 0 && (
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        {currentResult.coreStatuses.map((cs) => (
-                          <span
-                            key={`${cs.slot}_${cs.coreName}`}
-                            style={{
-                              fontSize: '0.69rem',
-                              padding: '2px 8px',
-                              borderRadius: 5,
-                              fontWeight: 700,
-                              background: cs.active ? 'rgba(96,165,250,0.12)' : 'rgba(242,95,92,0.16)',
-                              border: `1px solid ${cs.active ? 'rgba(96,165,250,0.35)' : 'rgba(242,95,92,0.45)'}`,
-                              color: cs.active ? '#93c5fd' : '#fca5a5',
-                            }}
-                          >
-                            {cs.active ? '💎' : '⚠️'} {cs.coreName}: {cs.reason}
-                          </span>
-                        ))}
+                        {currentResult.coreStatuses.map((cs) => {
+                          const cid = currentResult.skillCores[cs.slot as 'weapon' | 'armor' | 'accessory']
+                          const cEntry = cid ? SKILL_CORE_BY_ID.get(cid) : undefined
+                          return (
+                            <span
+                              key={`${cs.slot}_${cs.coreName}`}
+                              style={{
+                                fontSize: '0.69rem',
+                                padding: '2px 8px 2px 4px',
+                                borderRadius: 5,
+                                fontWeight: 700,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 5,
+                                background: cs.active ? 'rgba(96,165,250,0.12)' : 'rgba(242,95,92,0.16)',
+                                border: `1px solid ${cs.active ? 'rgba(96,165,250,0.35)' : 'rgba(242,95,92,0.45)'}`,
+                                color: cs.active ? '#93c5fd' : '#fca5a5',
+                              }}
+                            >
+                              {cs.active ? <SkillCoreIcon icon={cEntry?.icon} size={16} /> : '⚠️'} {cs.coreName}: {cs.reason}
+                            </span>
+                          )
+                        })}
                       </div>
                     )}
 
@@ -1261,12 +2081,324 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                       </div>
                     )}
 
-                    {/* 14 Peças Escolhidas (em destaque logo após KPIs e Atributos) */}
+                    {/* Navegação das 5 Seções da Build Completa */}
+                    {/* Gráfico de Barra Empilhada Horizontal: De onde vem o seu DPS Final */}
+                    {completeBuildPlan?.projectedFullBuild && (
+                      <div
+                        style={{
+                          padding: '0.6rem 0.85rem',
+                          borderRadius: 8,
+                          background: 'rgba(15,18,28,0.8)',
+                          border: '1px solid rgba(255,255,255,0.09)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 7,
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#e2e4ec', letterSpacing: '0.03em' }}>
+                            📊 {tr('Composição do DPS Final (Origem do Dano)', 'Final DPS Breakdown (Damage Sources)')}
+                          </span>
+                          <select
+                            className="tl-input"
+                            value={consumablePresetId}
+                            onChange={(e) => setConsumablePresetId(e.target.value)}
+                            style={{ fontSize: '0.68rem', padding: '0.2rem 0.45rem', maxWidth: 255 }}
+                            title={tr('Selecione a comida / consumível somada na build', 'Select food / consumable included in build')}
+                          >
+                            {CONSUMABLE_PRESETS_V3.map((c) => (
+                              <option key={c.id} value={c.id}>{isEn ? c.nameEn : c.namePt}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Barra Empilhada Horizontal */}
+                        <div
+                          style={{
+                            width: '100%',
+                            height: 14,
+                            borderRadius: 7,
+                            overflow: 'hidden',
+                            display: 'flex',
+                            background: 'rgba(255,255,255,0.05)',
+                            border: '1px solid rgba(255,255,255,0.08)',
+                          }}
+                        >
+                          {completeBuildPlan.projectedFullBuild.layerBreakdown.map((seg) => (
+                            <div
+                              key={seg.id}
+                              title={`${isEn ? seg.labelEn : seg.labelPt}: +${fmt(seg.dpsDelta)} DPS (${seg.sharePct.toFixed(1)}%)`}
+                              style={{
+                                width: `${Math.max(1.5, seg.sharePct)}%`,
+                                background: seg.color,
+                                height: '100%',
+                                transition: 'width 0.25s ease',
+                              }}
+                            />
+                          ))}
+                        </div>
+
+                        {/* Legenda compacta das fatias + detalhes auditáveis */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          <div className="font-mono" style={{ display: 'flex', gap: 12, fontSize: '0.64rem', color: '#cbd5e1', flexWrap: 'wrap' }}>
+                            {completeBuildPlan.projectedFullBuild.layerBreakdown.map((seg) => (
+                              <span key={seg.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                                <span style={{ width: 8, height: 8, borderRadius: 2, background: seg.color, display: 'inline-block' }} />
+                                <span style={{ color: 'var(--text-soft)' }}>{isEn ? seg.labelEn : seg.labelPt}:</span>
+                                <strong style={{ color: seg.color }}>{seg.sharePct.toFixed(0)}%</strong>
+                              </span>
+                            ))}
+                          </div>
+
+                          {completeBuildPlan.projectedFullBuild.passiveGrants.length > 0 && (
+                            <details style={{ fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+                              <summary style={{ cursor: 'pointer', color: '#93c5fd', fontWeight: 700 }}>
+                                {tr(
+                                  `Ver detalhes (${completeBuildPlan.projectedFullBuild.passiveGrants.length} passivas + comida)`,
+                                  `View details (${completeBuildPlan.projectedFullBuild.passiveGrants.length} passives + food)`,
+                                )}
+                              </summary>
+                              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                {completeBuildPlan.projectedFullBuild.passiveGrants.map((g) => (
+                                  <div key={g.skillId}>
+                                    <strong style={{ color: '#e2e4ec' }}>{g.namePt}:</strong> {g.notePt}
+                                  </div>
+                                ))}
+                                {completeBuildPlan.projectedFullBuild.consumableApplied.id !== 'none' && (
+                                  <div>
+                                    <strong style={{ color: '#fcd34d' }}>{completeBuildPlan.projectedFullBuild.consumableApplied.namePt}:</strong>{' '}
+                                    {completeBuildPlan.projectedFullBuild.consumableApplied.summaryPt}
+                                  </div>
+                                )}
+                              </div>
+                            </details>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {completeBuildPlan && (
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: 8 }}>
+                        {([
+                          { id: 'gear',      label: `⚔️ ${tr('Equipamentos', 'Gear')} (${currentResult.filledSlots})` },
+                          { id: 'skills',    label: `🔄 ${tr('Skills & Rotação', 'Skills & Rotation')} (${completeBuildPlan.skillsBar.activeSkillIds.length}/12)` },
+                          { id: 'masteries', label: `🌳 ${tr('Maestrias', 'Masteries')}` },
+                          { id: 'runes',     label: `💎 ${tr('Runas & Sinergias', 'Runes & Synergies')}` },
+                          { id: 'artifacts', label: `🏺 ${tr('Artefatos & Comidas', 'Artifacts & Food')}` },
+                        ] as const).map((tb) => {
+                          const isAct = buildSectionTab === tb.id
+                          return (
+                            <button
+                              key={tb.id}
+                              type="button"
+                              onClick={() => setBuildSectionTab(tb.id)}
+                              style={{
+                                padding: '0.38rem 0.72rem',
+                                borderRadius: 7,
+                                fontSize: '0.73rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                background: isAct ? 'rgba(240,204,85,0.16)' : 'rgba(255,255,255,0.03)',
+                                border: isAct ? '1px solid rgba(240,204,85,0.55)' : '1px solid rgba(255,255,255,0.08)',
+                                color: isAct ? '#fef08a' : 'var(--text-muted)',
+                              }}
+                            >
+                              {tb.label}
+                            </button>
+                          )
+                        })}
+                        <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: '0.67rem', color: '#c4b5fd', fontWeight: 700 }}>
+                          🎯 {tr('Foco:', 'Focus:')} {isEn ? completeBuildPlan.focusLabelEn : completeBuildPlan.focusLabelPt}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* SEÇÃO 2: SKILLS & ROTAÇÃO */}
+                    {buildSectionTab === 'skills' && completeBuildPlan && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                          <span className="tl-eyebrow" style={{ color: '#93c5fd', margin: 0 }}>
+                            🔄 {tr('Barra Recomendada para esta Build', 'Recommended Bar for this Build')} ({completeBuildPlan.skillsBar.activeSkillIds.length}/12 {tr('ativas', 'active')} · {completeBuildPlan.skillsAnalysis.totalSpecPoints}/100 pts)
+                          </span>
+                          <span className="font-mono" style={{ fontSize: '0.68rem', color: '#6ee7b7' }}>
+                            CDR {Math.round(currentResult.stats.cdrPct ?? 0)}% · {tr('Vel.', 'Spd')} {Math.round(currentResult.stats.attackSpeedPct ?? 0)}%
+                          </span>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 6 }}>
+                          {completeBuildPlan.skillsBar.activeSkillIds.map((sid) => {
+                            const sk = ARCHITECT_SKILL_BY_ID.get(sid)
+                            if (!sk) return null
+                            return (
+                              <div key={sid} style={{ padding: '0.45rem 0.6rem', borderRadius: 7, background: 'rgba(96,165,250,0.07)', border: '1px solid rgba(96,165,250,0.22)', fontSize: '0.73rem' }}>
+                                <div style={{ fontWeight: 700, color: 'var(--text-bright)' }}>{isEn ? sk.nameEn : sk.namePt}</div>
+                                <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', marginTop: 2 }}>{sk.role.toUpperCase()} · CD {sk.cooldownSec}s</div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                        <div style={{ padding: '0.55rem 0.75rem', borderRadius: 8, background: 'rgba(192,132,252,0.08)', border: '1px solid rgba(192,132,252,0.28)', fontSize: '0.73rem' }}>
+                          <strong style={{ color: '#e9d5ff' }}>🚀 Opener: </strong>
+                          <span style={{ color: 'var(--text-soft)' }}>
+                            {completeBuildPlan.skillsAnalysis.openerSteps.map((st) => `${st.step}. ${isEn ? st.skill.nameEn : st.skill.namePt}`).join(' → ')}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SEÇÃO 3: MAESTRIAS — Roda Visual Interativa igual ao jogo */}
+                    {buildSectionTab === 'masteries' && completeBuildPlan && (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 12 }}>
+                        {completeBuildPlan.masteries.map((wm) => {
+                          const officialWeapon = MASTERY_WEAPONS_MAP[wm.masteryKey]
+                          if (!officialWeapon) return null
+                          return (
+                            <MasteryRecommendationWheel
+                              key={wm.weaponCategory}
+                              weapon={officialWeapon}
+                              recommendedNodes={wm.nodes}
+                              isEn={isEn}
+                            />
+                          )
+                        })}
+                      </div>
+                    )}
+
+                    {/* SEÇÃO 4: RUNAS & SINERGIAS */}
+                    {buildSectionTab === 'runes' && completeBuildPlan && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {Object.entries(completeBuildPlan.runeTotals).slice(0, 8).map(([k, v]) => (
+                            <span key={k} className="font-mono" style={{ fontSize: '0.68rem', padding: '2px 8px', borderRadius: 5, background: 'rgba(192,132,252,0.12)', border: '1px solid rgba(192,132,252,0.32)', color: '#e9d5ff', fontWeight: 700 }}>
+                              💎 {k}: +{v}
+                            </span>
+                          ))}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+                          <span>{tr('Ordem das 3 Runas da Sinergia:', 'Synergy Rune Order:')}</span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} /> {tr('Vermelha (Ataque)', 'Red (Attack)')}
+                          </span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#38bdf8', display: 'inline-block' }} /> {tr('Azul (Defesa)', 'Blue (Defense)')}
+                          </span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#facc15', display: 'inline-block' }} /> {tr('Amarela (Suporte)', 'Yellow (Support)')}
+                          </span>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 7 }}>
+                          {completeBuildPlan.runeSynergies.map((rs) => {
+                            const colorMeta = (c: string) =>
+                              c === 'Attack'
+                                ? { hex: '#ef4444', label: tr('Vermelha (Ataque)', 'Red (Attack)') }
+                                : c === 'Defense'
+                                  ? { hex: '#38bdf8', label: tr('Azul (Defesa)', 'Blue (Defense)') }
+                                  : { hex: '#facc15', label: tr('Amarela (Suporte)', 'Yellow (Support)') }
+                            return (
+                              <div key={rs.slotLabelPt} style={{ padding: '0.5rem 0.65rem', borderRadius: 7, background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.08)', fontSize: '0.71rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--text-bright)' }}>
+                                  <span>{isEn ? rs.slotLabelEn : rs.slotLabelPt}</span>
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    {rs.dpsGainPct > 0.01 && (
+                                      <span className="font-mono" style={{ fontSize: '0.61rem', color: '#f0cc55', fontWeight: 700 }}>
+                                        +{rs.dpsGainPct.toFixed(2)}% DPS
+                                      </span>
+                                    )}
+                                    <span
+                                      style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                                      title={rs.colors.map((c) => colorMeta(c).label).join(' → ')}
+                                    >
+                                      {rs.colors.map((c, ci) => {
+                                        const m = colorMeta(c)
+                                        return (
+                                          <span
+                                            key={ci}
+                                            style={{
+                                              width: 10,
+                                              height: 10,
+                                              borderRadius: '50%',
+                                              background: m.hex,
+                                              border: '1px solid rgba(255,255,255,0.35)',
+                                              display: 'inline-block',
+                                            }}
+                                          />
+                                        )
+                                      })}
+                                    </span>
+                                  </span>
+                                </div>
+                                <div style={{ fontSize: '0.65rem', color: '#6ee7b7', marginTop: 3 }}>
+                                  {rs.stats.map((st) => `${st.labelPt} +${st.value}${st.isPct ? '%' : ''}`).join(' · ')}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SEÇÃO 5: ARTEFATOS, COMIDAS & PROJEÇÃO TOTAL */}
+                    {buildSectionTab === 'artifacts' && completeBuildPlan && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {completeBuildPlan.focus === 'bonusDmg' && (
+                          <div style={{ padding: '0.7rem 0.9rem', borderRadius: 8, background: 'rgba(52,211,153,0.09)', border: '1px solid rgba(52,211,153,0.38)', fontSize: '0.75rem' }}>
+                            <div style={{ fontWeight: 800, color: '#6ee7b7', marginBottom: 4 }}>
+                              🔥 {tr('Projeção Total de Bônus de Dano (Todas as Camadas):', 'Projected Total Bonus Damage (All Layers):')}{' '}
+                              <span className="font-mono">{completeBuildPlan.projectedBonusDmg.totalFlat}</span>
+                              {completeBuildPlan.projectedBonusDmg.fromBossRuneSynergies > 0 && (
+                                <span className="font-mono" style={{ color: '#fef08a' }}> ({completeBuildPlan.projectedBonusDmg.totalVsBoss} {tr('vs Boss', 'vs Boss')})</span>
+                              )}
+                            </div>
+                            <div className="font-mono" style={{ fontSize: '0.68rem', color: 'var(--text-soft)' }}>
+                              {tr('Peças', 'Gear')}: +{completeBuildPlan.projectedBonusDmg.fromGear} · {tr('Heroicos', 'Heroics')}: +{completeBuildPlan.projectedBonusDmg.fromHeroics} · {tr('Runas', 'Runes')}: +{completeBuildPlan.projectedBonusDmg.fromRuneSynergies} (+{completeBuildPlan.projectedBonusDmg.fromBossRuneSynergies} Boss) · {tr('Ressonância', 'Resonance')}: +{completeBuildPlan.projectedBonusDmg.fromResonance} · {tr('Artefatos', 'Artifacts')}: +{completeBuildPlan.projectedBonusDmg.fromArtifacts} {tr('+ Maestrias/Comidas', '+ Masteries/Food')}
+                            </div>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                          <div style={{ padding: '0.7rem 0.85rem', borderRadius: 8, background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.08)', fontSize: '0.74rem' }}>
+                            <div style={{ fontWeight: 800, color: '#f0cc55', marginBottom: 6 }}>🏺 {tr('Sets de Artefatos Recomendados', 'Recommended Artifact Sets')}</div>
+                            <div style={{ fontWeight: 700, color: 'var(--text-bright)' }}>{isEn ? completeBuildPlan.artifactAdvice.set4En : completeBuildPlan.artifactAdvice.set4Pt}</div>
+                            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: 8 }}>{isEn ? completeBuildPlan.artifactAdvice.set4EffectEn : completeBuildPlan.artifactAdvice.set4EffectPt}</div>
+                            <div style={{ fontWeight: 700, color: 'var(--text-bright)' }}>{isEn ? completeBuildPlan.artifactAdvice.set2En : completeBuildPlan.artifactAdvice.set2Pt}</div>
+                            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{isEn ? completeBuildPlan.artifactAdvice.set2EffectEn : completeBuildPlan.artifactAdvice.set2EffectPt}</div>
+                          </div>
+
+                          <div style={{ padding: '0.7rem 0.85rem', borderRadius: 8, background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.08)', fontSize: '0.74rem', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            <div style={{ fontWeight: 800, color: '#93c5fd' }}>🍖 {tr('Comidas / Consumíveis Oficiais', 'Official Food / Consumables')}</div>
+                            {completeBuildPlan.consumables.map((co) => (
+                              <div key={co.namePt} style={{ fontSize: '0.7rem' }}>
+                                <strong style={{ color: 'var(--text-bright)' }}>{isEn ? co.nameEn : co.namePt}</strong>
+                                {co.descPt && <div style={{ fontSize: '0.63rem', color: 'var(--text-muted)' }}>{co.descPt}</div>}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SEÇÃO 1: 15 Peças Escolhidas + Efeitos Heroicos + Ressonância */}
+                    {buildSectionTab === 'gear' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, gap: 8, flexWrap: 'wrap' }}>
-                        <span className="tl-eyebrow" style={{ color: '#f0cc55', margin: 0 }}>
-                          ⚔️ 14 Peças Escolhidas ({currentResult.filledSlots}/14)
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <span className="tl-eyebrow" style={{ color: '#f0cc55', margin: 0 }}>
+                            ⚔️ {tr(`${GEAR_SLOT_DEFS.length} Peças Escolhidas`, `${GEAR_SLOT_DEFS.length} Chosen Pieces`)} ({currentResult.filledSlots}/{GEAR_SLOT_DEFS.length})
+                          </span>
+                          <span style={{ fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+                            {tr('· Clique em qualquer peça para pesquisar e trocar', '· Click any piece to search & swap')}
+                          </span>
+                          {editedResult && (
+                            <button
+                              type="button"
+                              className="tl-btn"
+                              onClick={() => { setEditedResult(null); setEditingSlot(null) }}
+                              style={{ fontSize: '0.64rem', padding: '0.14rem 0.5rem', borderColor: 'rgba(245,158,11,0.45)', color: '#fcd34d' }}
+                            >
+                              ↺ {tr('Restaurar BiS original', 'Restore original BiS')}
+                            </button>
+                          )}
+                        </div>
                         {poolMode === 'all' && activeChar && (() => {
                           const uids = Object.values(currentResult.equippedSlots)
                           const ownedCount = uids.filter((u) => Boolean(activeChar.ownedEquipment[u])).length
@@ -1287,25 +2419,182 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                           const item = uid ? EQUIPMENT_BY_UID.get(uid) ?? null : null
                           if (!item) return null
                           const isOwned = Boolean(activeChar?.ownedEquipment[uid])
+                          const isEditing = editingSlot === def.key
+
                           return (
-                            <WithEquipmentTooltip key={def.key} item={item} extraStats={currentResult.slotExtraStats[def.key]}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '0.35rem 0.5rem', borderRadius: 7, background: 'rgba(15,17,23,0.9)', border: `1px solid ${gradeBorderColor(item.grade)}66` }}>
-                                <EquipmentIcon item={item} size={32} />
-                                <div style={{ minWidth: 0, flex: 1 }}>
-                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.59rem', textTransform: 'uppercase' }}>{getSlotLabel(def.slot, isEn)}</span>
-                                    {poolMode === 'all' && (
-                                      <span style={{ fontSize: '0.57rem', fontWeight: 700, color: isOwned ? '#3dd68c' : '#fbbf24' }}>
-                                        {isOwned ? tr('✓ Arsenal', '✓ Owned') : tr('🛒 Farmar', '🛒 Farm')}
+                            <div key={def.key} style={{ position: 'relative' }}>
+                              <WithEquipmentTooltip item={item} extraStats={currentResult.slotExtraStats[def.key]}>
+                                <div
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() => {
+                                    if (isEditing) {
+                                      setEditingSlot(null)
+                                    } else {
+                                      setEditingSlot(def.key)
+                                      setSlotSearchQuery('')
+                                    }
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault()
+                                      setEditingSlot(isEditing ? null : def.key)
+                                      setSlotSearchQuery('')
+                                    }
+                                  }}
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 7,
+                                    padding: '0.35rem 0.5rem',
+                                    borderRadius: 7,
+                                    cursor: 'pointer',
+                                    background: isEditing ? 'rgba(240,204,85,0.14)' : 'rgba(15,17,23,0.9)',
+                                    border: `1px solid ${isEditing ? '#f0cc55' : `${gradeBorderColor(item.grade)}66`}`,
+                                  }}
+                                >
+                                  <EquipmentIcon item={item} size={32} />
+                                  <div style={{ minWidth: 0, flex: 1 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                                      <span style={{ color: 'var(--text-muted)', fontSize: '0.59rem', textTransform: 'uppercase' }}>{getSlotLabel(def.slot, isEn)}</span>
+                                      <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                        {poolMode === 'all' && (
+                                          <span style={{ fontSize: '0.57rem', fontWeight: 700, color: isOwned ? '#3dd68c' : '#fbbf24' }}>
+                                            {isOwned ? tr('✓ Arsenal', '✓ Owned') : tr('🛒 Farmar', '🛒 Farm')}
+                                          </span>
+                                        )}
+                                        <span style={{ fontSize: '0.62rem', color: '#f0cc55', opacity: 0.85 }} title={tr('Trocar peça', 'Swap item')}>✎</span>
                                       </span>
-                                    )}
-                                  </div>
-                                  <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#e2e4ec', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                    {getItemDisplayName(item, isEn)}
+                                    </div>
+                                    <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#e2e4ec', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                      {getItemDisplayName(item, isEn)}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            </WithEquipmentTooltip>
+                              </WithEquipmentTooltip>
+
+                              {/* Tooltip / Popover de Pesquisa para Troca de Item */}
+                              {isEditing && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  style={{
+                                    position: 'absolute',
+                                    top: 'calc(100% + 5px)',
+                                    left: 0,
+                                    zIndex: 90,
+                                    width: 360,
+                                    maxHeight: 340,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    background: '#131622',
+                                    border: '1px solid rgba(240,204,85,0.65)',
+                                    borderRadius: 9,
+                                    boxShadow: '0 16px 40px rgba(0,0,0,0.75)',
+                                    padding: 8,
+                                    gap: 6,
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    <input
+                                      autoFocus
+                                      className="tl-input"
+                                      value={slotSearchQuery}
+                                      onChange={(e) => setSlotSearchQuery(e.target.value)}
+                                      onKeyDown={(e) => { if (e.key === 'Escape') setEditingSlot(null) }}
+                                      placeholder={tr(`Buscar ${getSlotLabel(def.slot, false)} para trocar...`, `Search ${getSlotLabel(def.slot, true)} to swap...`)}
+                                      style={{ flex: 1, fontSize: '0.74rem', padding: '0.3rem 0.5rem' }}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingSlot(null)}
+                                      style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.85rem', padding: '0 4px' }}
+                                    >
+                                      ✕
+                                    </button>
+                                  </div>
+                                  <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                    {editingSwapCandidates.length === 0 ? (
+                                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', padding: '0.5rem', textAlign: 'center' }}>
+                                        {tr('Nenhuma peça encontrada.', 'No items found.')}
+                                      </div>
+                                    ) : (
+                                      editingSwapCandidates.map(({ cand, isCurrent, deltaPct }) => {
+                                        const tags: string[] = []
+                                        if (cand.stats?.bonusDmg) tags.push(`+${cand.stats.bonusDmg} BD`)
+                                        if (cand.stats?.attackSpeedPct) tags.push(`+${cand.stats.attackSpeedPct}% AS`)
+                                        if (cand.stats?.cdrPct) tags.push(`+${cand.stats.cdrPct}% CDR`)
+                                        if (cand.stats?.critHitChance) tags.push(`+${cand.stats.critHitChance} Crit`)
+                                        if (cand.stats?.heavyAttackChance) tags.push(`+${cand.stats.heavyAttackChance} Heavy`)
+                                        const candOwned = Boolean(activeChar?.ownedEquipment[cand.uid])
+                                        const deltaColor = isCurrent
+                                          ? '#34d399'
+                                          : deltaPct > 0.05
+                                            ? '#34d399'
+                                            : deltaPct >= -3
+                                              ? '#fbbf24'
+                                              : '#f87171'
+                                        const deltaBg = isCurrent
+                                          ? 'rgba(52,211,153,0.16)'
+                                          : deltaPct > 0.05
+                                            ? 'rgba(52,211,153,0.14)'
+                                            : deltaPct >= -3
+                                              ? 'rgba(251,191,36,0.12)'
+                                              : 'rgba(248,113,113,0.12)'
+                                        const deltaLabel = isCurrent
+                                          ? tr('ATUAL', 'EQUIPPED')
+                                          : `${deltaPct >= 0 ? '+' : ''}${deltaPct.toFixed(1)}%`
+                                        return (
+                                          <button
+                                            key={cand.uid}
+                                            type="button"
+                                            onClick={() => handleSwapSlotItem(def.key, cand.uid)}
+                                            style={{
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              gap: 7,
+                                              padding: '0.35rem 0.45rem',
+                                              borderRadius: 6,
+                                              textAlign: 'left',
+                                              cursor: 'pointer',
+                                              background: isCurrent ? 'rgba(52,211,153,0.16)' : 'rgba(255,255,255,0.03)',
+                                              border: isCurrent ? '1px solid rgba(52,211,153,0.5)' : '1px solid rgba(255,255,255,0.07)',
+                                            }}
+                                          >
+                                            <EquipmentIcon item={cand} size={26} />
+                                            <div style={{ minWidth: 0, flex: 1 }}>
+                                              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: cand.grade === 'Heroico' ? '#f0cc55' : '#e2e4ec', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                {getItemDisplayName(cand, isEn)}
+                                              </div>
+                                              <div className="font-mono" style={{ fontSize: '0.6rem', color: '#93c5fd', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                {poolMode === 'all' && candOwned ? '✓ Arsenal · ' : ''}
+                                                {tags.slice(0, 3).join(' · ') || cand.grade}
+                                              </div>
+                                            </div>
+                                            <span
+                                              className="font-mono"
+                                              title={tr('Impacto estimado no DPS desta build ao trocar para esta peça', 'Estimated DPS impact for this build if swapped')}
+                                              style={{
+                                                fontSize: '0.66rem',
+                                                fontWeight: 800,
+                                                color: deltaColor,
+                                                background: deltaBg,
+                                                border: `1px solid ${deltaColor}44`,
+                                                borderRadius: 5,
+                                                padding: '0.14rem 0.42rem',
+                                                whiteSpace: 'nowrap',
+                                                flexShrink: 0,
+                                              }}
+                                            >
+                                              {deltaLabel}
+                                            </span>
+                                          </button>
+                                        )
+                                      })
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           )
                         })}
                       </div>
@@ -1384,6 +2673,34 @@ export function BisOptimizer({ onOpenCharacter, onOpenBuilds }: BisOptimizerProp
                         </div>
                       </div>
                     </div>
+
+                    {/* Efeitos Heroicos & Ressonância Recomendados (dentro da aba Equipamentos) */}
+                    {completeBuildPlan && (completeBuildPlan.heroicAdvice.length > 0 || completeBuildPlan.resonanceAdvice.length > 0) && (
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 10 }}>
+                        {completeBuildPlan.heroicAdvice.length > 0 && (
+                          <div style={{ padding: '0.6rem 0.75rem', borderRadius: 8, background: 'rgba(240,204,85,0.06)', border: '1px solid rgba(240,204,85,0.28)', fontSize: '0.71rem' }}>
+                            <div style={{ fontWeight: 800, color: '#f0cc55', marginBottom: 4 }}>✨ {tr('Efeitos Heroicos Recomendados', 'Recommended Heroic Traits')}</div>
+                            {completeBuildPlan.heroicAdvice.map((h) => (
+                              <div key={h.slotKey} style={{ marginBottom: 4 }}>
+                                <strong style={{ color: 'var(--text-bright)' }}>{isEn ? h.itemNameEn : h.itemNamePt}:</strong>{' '}
+                                <span style={{ color: '#6ee7b7' }}>{(isEn ? h.recommendedEffectsEn : h.recommendedEffectsPt).join(' · ')}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div style={{ padding: '0.6rem 0.75rem', borderRadius: 8, background: 'rgba(192,132,252,0.06)', border: '1px solid rgba(192,132,252,0.25)', fontSize: '0.71rem' }}>
+                          <div style={{ fontWeight: 800, color: '#e9d5ff', marginBottom: 4 }}>🔮 {tr('Ressonância de Trait Recomendada', 'Recommended Trait Resonance')}</div>
+                          {completeBuildPlan.resonanceAdvice.map((r) => (
+                            <div key={r.groupPt} style={{ marginBottom: 3 }}>
+                              <strong style={{ color: 'var(--text-bright)' }}>{isEn ? r.groupEn : r.groupPt}:</strong>{' '}
+                              <span style={{ color: 'var(--text-soft)' }}>{isEn ? r.recommendedEn : r.recommendedPt}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    </div>
+                    )}
 
                     {/* Resumo Defensivo (aberto automaticamente em PvP; colapsável em PvE) */}
                     <div>

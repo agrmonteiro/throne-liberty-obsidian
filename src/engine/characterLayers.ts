@@ -167,7 +167,7 @@ export const LAYER_ORDER_META: Array<{ key: CharacterLayerKey; order: number; la
   { key: 'runes',          order: 3, label: '3. Runas & Sinergias',      description: 'Runas equipadas e sinergias ativas' },
   { key: 'skillsPassives', order: 4, label: '4. Habilidades & Passivas', description: 'Passivas equipadas e especializações de skill' },
   { key: 'skillCores',     order: 5, label: '5. Núcleos de Habilidade',  description: '3 slots Heroicos (Arma / Armadura / Acessório)' },
-  { key: 'equipment',      order: 6, label: '6. Equipamentos & Pontos',  description: '14 peças, conjuntos, traits, variáveis heroicas e 59 pontos de atributo' },
+  { key: 'equipment',      order: 6, label: '6. Equipamentos & Pontos',  description: '15 peças, conjuntos, traits, variáveis heroicas e 59 pontos de atributo' },
 ]
 
 /**

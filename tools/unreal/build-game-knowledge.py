@@ -3,6 +3,7 @@
   2. src/data/consumablesCatalog.json -> Comidas (Culinária), Elixires e Remédios com tradução PT-BR/EN
   3. src/data/traitResonanceCatalog.json -> Ressonâncias de Trait oficiais por equipamento/grupo
 """
+import argparse
 import json
 import re
 from pathlib import Path
@@ -13,18 +14,19 @@ EXPORTS_BASE = ROOT / 'tools' / 'unreal' / 'exports'
 DATA_DIR = ROOT / 'src' / 'data'
 
 
-def find_export_root() -> tuple[Path, Path]:
+def find_export_root(build_id: str | None = None) -> tuple[Path, Path]:
+    search_base = (EXPORTS_BASE / build_id) if build_id else EXPORTS_BASE
     data_root = None
     loc_root = None
-    for f in EXPORTS_BASE.rglob('TLItemEquip.json'):
+    for f in sorted(search_base.rglob('TLItemEquip.json'), reverse=True):
         data_root = f.parents[2] if len(f.parents) >= 3 else f.parent
         break
-    for f in EXPORTS_BASE.rglob('pt.json'):
+    for f in sorted(search_base.rglob('pt.json'), reverse=True):
         if f.parent.name.lower() == 'localization':
             loc_root = f.parent
             break
     if not data_root or not loc_root:
-        raise FileNotFoundError(f'Exports não encontrados em {EXPORTS_BASE} (data={data_root}, loc={loc_root})')
+        raise FileNotFoundError(f'Exports não encontrados em {search_base} (data={data_root}, loc={loc_root})')
     return data_root, loc_root
 
 
@@ -353,7 +355,10 @@ def build_trait_resonance(export_root: Path) -> dict:
 
 
 def main():
-    export_root, loc_root = find_export_root()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--build', default=None, help='Steam buildid (ex: 27200585)')
+    args = parser.parse_args()
+    export_root, loc_root = find_export_root(args.build)
     print(f'[knowledge] Usando export: {export_root} | loc: {loc_root}')
     pt_all = json.loads((loc_root / 'pt.json').read_text(encoding='utf-8'))
     en_all = json.loads((loc_root / 'en.json').read_text(encoding='utf-8'))

@@ -1,13 +1,13 @@
 {
-  "build": "26231302",
-  "skills": 3091,
-  "icons": 1342,
+  "build": "27405975",
+  "skills": 3144,
+  "icons": 1365,
   "missing": [],
   "appImageEncoding": {
     "format": "WebP",
     "maxSize": 128,
     "quality": 90,
-    "pillow": "12.1.1"
+    "pillow": "12.2.0"
   },
   "source": "Local TLSkill UID + exact symbolic TLSkillPcLooks row + PT/EN locres",
   "assets": {
@@ -701,11 +701,11 @@
       "sha256": "94ff838fd59d2ca58eafa3b8e1b14785204c5390d8dc4f03b62ed011d14ee125",
       "bytes": 6628
     },
-    "Local__Skill__Active__S_SI_Gear_6.webp": {
-      "source": "/Game/Image/Skill/Active/S_SI_Gear_6.S_SI_Gear_6",
-      "sourcePngSha256": "1cf37e3127decdc53425d7569a9faf802a496ed6ff11eb7984aeca9934e8bcb0",
-      "sha256": "5ab39c0e19c9d203740ddf3ab83642512a08178d0d76e58e79456bd609dc5576",
-      "bytes": 7020
+    "Local__Skill__Active__S_SI_Gear_133.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_133.S_SI_Gear_133",
+      "sourcePngSha256": "ddf9058cb9857cd4c47f21b5f366e2c5d12b0e640b61c839e94bcb636df59835",
+      "sha256": "23717b1e01d01f4ed7d282637ad4d4878df2db71a3186f8eb0717b0df9bb0eaf",
+      "bytes": 8316
     },
     "Local__Skill__Active__WeaponSpecialization__M_WP_SW2_RARE_ATK.webp": {
       "source": "/Game/Image/Skill/Active/WeaponSpecialization/M_WP_SW2_RARE_ATK.M_WP_SW2_RARE_ATK",
@@ -809,11 +809,11 @@
       "sha256": "12823416bbd4401dbbc5552af435593cd970aa58e255bdc77cc1e7f8f0669f33",
       "bytes": 6486
     },
-    "Local__Skill__Active__S_SI_Gear_5.webp": {
-      "source": "/Game/Image/Skill/Active/S_SI_Gear_5.S_SI_Gear_5",
-      "sourcePngSha256": "b8fab8913c13492e7d74c06463def029ca20bad48086958f9b792899fdd4f270",
-      "sha256": "863b6e1e564d3e40dcaa1de15cd3bdfbf77cadffb35578902862bf9e64fb0dce",
-      "bytes": 6818
+    "Local__Skill__Active__S_SI_Gear_132.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_132.S_SI_Gear_132",
+      "sourcePngSha256": "3344e246829a53f4e09b5605bb0d50b4203713c4df231cace89f94999f056f7a",
+      "sha256": "b1bd6d2f3b80a3863ad8ad6b7a76d4b9ef911cb4dc75133d4cf1b3ea1d14e510",
+      "bytes": 10100
     },
     "Local__Skill__Active__WeaponSpecialization__M_WP_SW2_HIGH_ATK.webp": {
       "source": "/Game/Image/Skill/Active/WeaponSpecialization/M_WP_SW2_HIGH_ATK.M_WP_SW2_HIGH_ATK",
@@ -1583,6 +1583,12 @@
       "sha256": "16f4dead7c388f2b754d7d8a9c4a42c864af3af4eff9ab37503dac81c2e68401",
       "bytes": 5708
     },
+    "Local__Skill__Active__S_SI_Gear_145.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_145.S_SI_Gear_145",
+      "sourcePngSha256": "a988ae266487f0142e7661e933d916e50a0ac8c8038d6f8fad10ff22f9ec48e9",
+      "sha256": "953043d4e9e4710280d60f79d1ccd9511e4d7b8ad8849ee5496b3dad833f7eff",
+      "bytes": 7478
+    },
     "Local__Skill__Active__S_Guild_Buff_CostRegen.webp": {
       "source": "/Game/Image/Skill/Active/S_Guild_Buff_CostRegen.S_Guild_Buff_CostRegen",
       "sourcePngSha256": "e153a7fdbeee83509cde5ec2f9a53f97cdf1d0929482e5919cc7540beeb5525c",
@@ -1679,11 +1685,11 @@
       "sha256": "87b37878e7e75daa1ee5028bdbcbaac673e36bbd867a25f9d37ffd12231e5ab9",
       "bytes": 7314
     },
-    "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp": {
-      "source": "/Game/Image/Skill/Active/S_WP_ST_WideAreaAttack_SP.S_WP_ST_WideAreaAttack_SP",
-      "sourcePngSha256": "3a9ddfcc9c37ac008ff9034fdafb30e207924c77eba075f3332087795069a8c7",
-      "sha256": "5e0ba833b6a766f8e126d5e6e4529b2bd3e8b77db457cc5cda5adf774b38bbbb",
-      "bytes": 6946
+    "Local__Skill__Active__S_SI_Gear_143.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_143.S_SI_Gear_143",
+      "sourcePngSha256": "541f5d8467f6064bf76e31bb0002970bd79ff545f2704ce02fb9add69cbd9f5f",
+      "sha256": "bcb2b73e0c4449ba125115734d4e9fa31c97dc31d61bb214dee25f164463493e",
+      "bytes": 7614
     },
     "Local__Skill__Active__S_SI_Weapon_118.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_118.S_SI_Weapon_118",
@@ -2111,6 +2117,12 @@
       "sha256": "5eb94ffc2c7e2d04f888a8e8191696fc8895d34e2f62ddac7e595ba4c4d3b2dc",
       "bytes": 5614
     },
+    "Local__Skill__Active__S_SI_Gear_144.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_144.S_SI_Gear_144",
+      "sourcePngSha256": "e922e900f633b9eac87614a837f3a409ce4ea5b1e18f1dab61a87e2166de1708",
+      "sha256": "bcfe3075bc54b63159adbce797d965033af22ebc01255ea7788430760369e88c",
+      "bytes": 5630
+    },
     "Local__Skill__Active__S_CP_ORC_003_Passive1.webp": {
       "source": "/Game/Image/Skill/Active/S_CP_ORC_003_Passive1.S_CP_ORC_003_Passive1",
       "sourcePngSha256": "9511a6ce424cc8629694dafc61b5704f46238ec8859a45404b1a6854e2cb8032",
@@ -2135,6 +2147,12 @@
       "sha256": "bca802d2acf16277212060466482a71019195fb831819de5efbab3b2185238e8",
       "bytes": 8432
     },
+    "Local__Skill__Active__S_SI_Gear_146.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_146.S_SI_Gear_146",
+      "sourcePngSha256": "d0512430e5923a8c80902c42ee6892699d78a78ee1453771617450c55cefaa22",
+      "sha256": "b6d19ad76e886de239f78d6e2a38579bc19f0830862a01dc20d7b6ebf8421f35",
+      "bytes": 7256
+    },
     "Local__Skill__Abnormal__S_D_ITEM_R_POISON.webp": {
       "source": "/Game/Image/Skill/Abnormal/S_D_ITEM_R_POISON.S_D_ITEM_R_POISON",
       "sourcePngSha256": "7f14dbc40af84936b2fdffc33a141af84e6c9fbb0f6444c4fa336b38ecf9eedd",
@@ -2152,6 +2170,36 @@
       "sourcePngSha256": "aba1bb87bd55673cc41a57d3d1632cfda031f654bb560e4be7585504c7b6b973",
       "sha256": "a90eeab1eb913f6e15b580a087de472495728f66033e722d3f984f8c89a07262",
       "bytes": 8790
+    },
+    "Local__Skill__Active__S_SI_Gear_139.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_139.S_SI_Gear_139",
+      "sourcePngSha256": "cd3a981c0d78bd34ce5b01d8442687d05b19452c5be3964d708c0f7ebea2e6b6",
+      "sha256": "92548b91526e565b3f4ed99e8ef7e54d4a9e6d8dac703861a729b7cfe362b253",
+      "bytes": 7648
+    },
+    "Local__Skill__Active__S_SI_Gear_140.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_140.S_SI_Gear_140",
+      "sourcePngSha256": "410658125403f8d8e141c12011dfd2abb877feeebcee066df2db7e6784853f42",
+      "sha256": "0486769bd6123fc1150b45273b94d65f7487906f1a807690e4fab8b34c971490",
+      "bytes": 7028
+    },
+    "Local__Skill__Active__S_SI_Gear_138.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_138.S_SI_Gear_138",
+      "sourcePngSha256": "215f675709dc62ee91c6f0d0e2ab71df62aeeb79aa5c5e28719434ba8afa1f86",
+      "sha256": "5c1cb0f148c593a5ef13da30ab6b097f40ab615ecb75afcd6b59e8a0e24d5351",
+      "bytes": 5822
+    },
+    "Local__Skill__Active__S_SI_Gear_148.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_148.S_SI_Gear_148",
+      "sourcePngSha256": "5fcea5bc014d98c6b88d94d9c793d97eb4ba78633e60e5b3348ceab74684fe50",
+      "sha256": "4865b8d1b1624c7f478e7a5c2f4eba9dc69ad9d00cfd7788df0a219bf13f1e01",
+      "bytes": 9306
+    },
+    "Local__Skill__Active__S_SI_Gear_147.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_147.S_SI_Gear_147",
+      "sourcePngSha256": "494162c1735ffa675dd9c678e168ca1e74cb8f20164e3064f3e0b60cca62271f",
+      "sha256": "a24fe89eb167b5888ce787a9bb99d05450b4e15fdb972537c36c5e0030c18883",
+      "bytes": 9038
     },
     "Local__Skill__Active__S_WM_WA_GR_1.webp": {
       "source": "/Game/Image/Skill/Active/S_WM_WA_GR_1.S_WM_WA_GR_1",
@@ -3599,11 +3647,11 @@
       "sha256": "cddb3e1ea65a5a0923ece9b67e9fdb7f61766d9505db47dfd48476499f03de79",
       "bytes": 8508
     },
-    "Local__Skill__Active__S_WP_ST_ManaRengeUp_AA.webp": {
-      "source": "/Game/Image/Skill/Active/S_WP_ST_ManaRengeUp_AA.S_WP_ST_ManaRengeUp_AA",
-      "sourcePngSha256": "6c6ee028d88de1515a9377a5cdf81e54d47b1ffc861d539fedeabcaacf854258",
-      "sha256": "4bac6d5e664e31ba960764a5bfeef4c20d743e213275fb5e1ccc0f3591197202",
-      "bytes": 9714
+    "Local__Skill__Active__S_WP_ST_ManaRengeUp_SP.webp": {
+      "source": "/Game/Image/Skill/Active/S_WP_ST_ManaRengeUp_SP.S_WP_ST_ManaRengeUp_SP",
+      "sourcePngSha256": "96a6bf2398e185a92f6ef548cc31ff9acc0d475493be6c639a2d1c86d13e1e9a",
+      "sha256": "26bf1710ea8387944c949d144f95e396a6d976d876514299bc2603d8f11bd8ec",
+      "bytes": 7034
     },
     "Local__Skill__Active__S_SI_Weapon_166.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_166.S_SI_Weapon_166",
@@ -3683,6 +3731,12 @@
       "sha256": "2d57ea6f3719e8cba9d1e433cd44284dc5ae9252973793dde26b76e6350b3970",
       "bytes": 7466
     },
+    "Local__Skill__Active__S_SI_Gear_142.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_142.S_SI_Gear_142",
+      "sourcePngSha256": "d0fff09f15679d66823f2f7c0121bed0fe10170021cf846af3dd18e3c2dd9e14",
+      "sha256": "250cef66ff63977f9435d15c4ded84cf25a8a4fa0a3a2c9a740a899f5953fc3a",
+      "bytes": 9898
+    },
     "Local__Skill__Active__S_SI_Weapon_174.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_174.S_SI_Weapon_174",
       "sourcePngSha256": "931475f83dfb33bb257cdc5c0df54389f4670a92feaf2598b312b4fad62fdd05",
@@ -3712,6 +3766,12 @@
       "sourcePngSha256": "91b318284140253ef1150ea772bc75daa3c3415eb9cc1df34d57e9efafb40e40",
       "sha256": "d1372dee0d639f635e25f67f06955d408aa7bc0c3ff5c196696b69a61abef38c",
       "bytes": 8072
+    },
+    "Local__Skill__Active__S_SI_Gear_141.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_141.S_SI_Gear_141",
+      "sourcePngSha256": "f412a580108ba5f2b7c0cb1273ba1cee21758d5a8e24f71fc8b085566fb6444c",
+      "sha256": "71bf159e118de89cb0d2a5d344934bb244d303ceb9a0309bf15d47d2e70419cf",
+      "bytes": 6434
     },
     "Local__Skill__Active__S_SI_Weapon_180.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_180.S_SI_Weapon_180",
@@ -3784,6 +3844,12 @@
       "sourcePngSha256": "43b2df417b7e217fca3fa352edd0da4ab6945ce8340bc39499000cff529dd520",
       "sha256": "5fefbe5362494095b9f98edd8d0f506a0ddf77bd7e799699818a2ebd53f40541",
       "bytes": 8828
+    },
+    "Local__Skill__Active__S_SI_Gear_154.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_154.S_SI_Gear_154",
+      "sourcePngSha256": "122f6a13eae483d7b0187dd2e0819b76df3ced47d5f55f84a1c3629e845fedc8",
+      "sha256": "01811d2cd4ad104e8ebd920ef54b5aa093a955d861c7d6046f55bf08cb705838",
+      "bytes": 8468
     },
     "Local__Skill__Active__S_SI_Weapon_135.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_135.S_SI_Weapon_135",
@@ -3881,6 +3947,12 @@
       "sha256": "d5440ca31bb1254b72106a812d4d49f1d03e7f4e49b55ab1967c260cc590b438",
       "bytes": 6220
     },
+    "Local__Skill__Active__S_SI_Gear_134.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_134.S_SI_Gear_134",
+      "sourcePngSha256": "620384229ead2130285e805a354a9e6369bdd9a6a3f23f0f46dbde1e73e9e7b8",
+      "sha256": "e5f8c0e371ebb57a78f7bb4c739c722a7e8baa13228b20c05b011270db7b8c62",
+      "bytes": 10622
+    },
     "Local__Skill__Active__S_WP_SW_SH_S_ShieldThrow.webp": {
       "source": "/Game/Image/Skill/Active/S_WP_SW_SH_S_ShieldThrow.S_WP_SW_SH_S_ShieldThrow",
       "sourcePngSha256": "25d3359a563d709c807efe7aa2f4982ffd1a8dbd319e940ae1b742337d94798c",
@@ -3910,6 +3982,12 @@
       "sourcePngSha256": "fd1f0404806e0cff89cff7cede663e5853e5e78d69c3f2e0dd63477fbd57b17c",
       "sha256": "7dd6f7b4166377bea44304e4541c1c3ec65121883c42b6e4adc34e87c8de0171",
       "bytes": 7630
+    },
+    "Local__Skill__Active__S_SI_Gear_155.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_155.S_SI_Gear_155",
+      "sourcePngSha256": "306b9979eba108c1aee00cdc941c47db38df7ca94e5ded4ea86669dd587aad95",
+      "sha256": "765994571c164f98ebd093111f45df125c496ed8141216dea17022ae64b4717c",
+      "bytes": 8094
     },
     "Local__Skill__Active__S_WP_ORB_Active_OrbExplosion.webp": {
       "source": "/Game/Image/Skill/Active/S_WP_ORB_Active_OrbExplosion.S_WP_ORB_Active_OrbExplosion",
@@ -4030,6 +4108,12 @@
       "sourcePngSha256": "5f374e95e5b55863ed1648b405b6a252305d20520832726be6c0f374d9d1ad8b",
       "sha256": "3876f5107778a24d5ab71d59bab447299cd8b47bc1eea62cdc0c15ecd1418b13",
       "bytes": 7802
+    },
+    "Local__Skill__Active__S_SI_Gear_152.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_152.S_SI_Gear_152",
+      "sourcePngSha256": "a75bb833c3a764f6764e01bd00bcc72280fcb678373dd3fb9f116cb4eef76953",
+      "sha256": "20ffb59467baf133b0a5080958e3365ae4fee99b8fb36896309584f49aaf08a7",
+      "bytes": 6198
     },
     "Local__Skill__Active__WeaponSpecialization__M_ALL_SKILL_24.webp": {
       "source": "/Game/Image/Skill/Active/WeaponSpecialization/M_ALL_SKILL_24.M_ALL_SKILL_24",
@@ -4205,6 +4289,12 @@
       "sha256": "df8c47659b45c321df09e9eaee49c198a093c41ec3f0b81d1871a868bf66d85f",
       "bytes": 7448
     },
+    "Local__Skill__Active__S_SI_Gear_153.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_153.S_SI_Gear_153",
+      "sourcePngSha256": "415b0d029d05ac07aef55c6476f45073af074f4230fb274581e2fd8664e46efd",
+      "sha256": "ae7bcf5a6efc8d8f85e91c91b84e0100c94f34b23efa54f771e76bfb3dfaa41f",
+      "bytes": 4848
+    },
     "Local__Skill__Active__S_SI_Weapon_189.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_189.S_SI_Weapon_189",
       "sourcePngSha256": "8592ad9f96f3d62e00836cebbae4f498dbcfb801a99e44fef86fe06e139ad950",
@@ -4367,6 +4457,12 @@
       "sha256": "2aeb514d7cb7e32fae9930bd5b85e9a8166f8655ff53d998440e529ab0044eec",
       "bytes": 7268
     },
+    "Local__Skill__Active__S_WP_ORB_Active_Shield.webp": {
+      "source": "/Game/Image/Skill/Active/S_WP_ORB_Active_Shield.S_WP_ORB_Active_Shield",
+      "sourcePngSha256": "c549a48ca1ac8cbcee08809b71f1927837947fe96a51a7dee6048cd15d5a87df",
+      "sha256": "574006f11855a5a79791b005b6b089dd31ad551af3e38577774b750f6d180865",
+      "bytes": 5580
+    },
     "Local__Skill__Active__S_SI_Gear_71.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Gear_71.S_SI_Gear_71",
       "sourcePngSha256": "32136b27babd602f4deff42e5ea78de1ba3b40b64ceb0d407f8af9db3a970897",
@@ -4396,6 +4492,12 @@
       "sourcePngSha256": "782c3abc02c80654cef097c24c6c1cb93a1b94201978aee2a79c4fd973481730",
       "sha256": "13127d1b86371ce7a412f1e020f334869ea36f57681649ac624399e09a98ea41",
       "bytes": 8130
+    },
+    "Local__Skill__Active__S_WP_ORB_Active_Shield_SP_1.webp": {
+      "source": "/Game/Image/Skill/Active/S_WP_ORB_Active_Shield_SP_1.S_WP_ORB_Active_Shield_SP_1",
+      "sourcePngSha256": "3afd62f230c4e6bbbd978256c2ef6fd5ca3f2685ca6a528f8f839e8691c5b1ca",
+      "sha256": "916468af77c4c44f98b7c4ef4b62f3d7070e9e69947bff454a0d30d13af7547e",
+      "bytes": 6010
     },
     "Local__Skill__Active__S_SI_Gear_45.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Gear_45.S_SI_Gear_45",
@@ -4432,12 +4534,6 @@
       "sourcePngSha256": "eb60383b5ccf4e948dad3a9dbb480393c9241a349b2231fdf98917a14f7720ea",
       "sha256": "9b8d9154ebcef780034ca272ae8f7d70f1124b80d1066845683d6cc70d6a1c6b",
       "bytes": 6798
-    },
-    "Local__Skill__Active__S_WP_SH_BuffAttack_AA.webp": {
-      "source": "/Game/Image/Skill/Active/S_WP_SH_BuffAttack_AA.S_WP_SH_BuffAttack_AA",
-      "sourcePngSha256": "fad4cb055ac4df72b03b5afd32bb4653d6f7ab061563909c372382861e0b769a",
-      "sha256": "f5675eb64a0230364df5e3962886c04eab128bf6b1a8275cf9bad02994be8eca",
-      "bytes": 7268
     },
     "Local__Skill__Active__S_CP_DLF_001_Passive1.webp": {
       "source": "/Game/Image/Skill/Active/S_CP_DLF_001_Passive1.S_CP_DLF_001_Passive1",
@@ -4943,6 +5039,12 @@
       "sha256": "0ad197a9566c685690851f1d1f8ea7ebb29b895ecf6725d990b756c609b8aa75",
       "bytes": 7658
     },
+    "Local__Skill__Active__S_WP_ST_ManaRengeUp_AA.webp": {
+      "source": "/Game/Image/Skill/Active/S_WP_ST_ManaRengeUp_AA.S_WP_ST_ManaRengeUp_AA",
+      "sourcePngSha256": "6c6ee028d88de1515a9377a5cdf81e54d47b1ffc861d539fedeabcaacf854258",
+      "sha256": "4bac6d5e664e31ba960764a5bfeef4c20d743e213275fb5e1ccc0f3591197202",
+      "bytes": 9714
+    },
     "Local__Skill__Active__S_SI_Weapon_44.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_44.S_SI_Weapon_44",
       "sourcePngSha256": "bc950abefaf1a1c444bdf7335b28ba830aafb02140ebdfe8d4c0556489858321",
@@ -5260,6 +5362,12 @@
       "sourcePngSha256": "2c700e280bad30ba334dc73dae29c8179c10ebb521258031a1a861cb2cc4cc1e",
       "sha256": "271608bc726ba72f047ff90954814e6b9d46fb1e051829f92ca960cc1aaa0fcf",
       "bytes": 5400
+    },
+    "Local__Skill__Active__S_WP_SH_BuffAttack_AA.webp": {
+      "source": "/Game/Image/Skill/Active/S_WP_SH_BuffAttack_AA.S_WP_SH_BuffAttack_AA",
+      "sourcePngSha256": "fad4cb055ac4df72b03b5afd32bb4653d6f7ab061563909c372382861e0b769a",
+      "sha256": "f5675eb64a0230364df5e3962886c04eab128bf6b1a8275cf9bad02994be8eca",
+      "bytes": 7268
     },
     "Local__Skill__Active__S_WP_ST_S_SilenceToleranceBuff.webp": {
       "source": "/Game/Image/Skill/Active/S_WP_ST_S_SilenceToleranceBuff.S_WP_ST_S_SilenceToleranceBuff",
@@ -6425,11 +6533,23 @@
       "sha256": "4c38804c31ac7043d9ba7ccc054b8cf46c7653001f66c04600be05c13cb925d8",
       "bytes": 3876
     },
+    "Local__Skill__Active__S_SI_Gear_150.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_150.S_SI_Gear_150",
+      "sourcePngSha256": "a44a85cfa55a4737911481e475facb119b5b96a4af6ccd59bc98b01bb9f08309",
+      "sha256": "92ec920017f864fac6bae2e54f51683932e7de1eee87601f7cab3443428576b0",
+      "bytes": 5362
+    },
     "Local__Skill__Active__WeaponSpecialization__M_WP_ST_RARE_ATK.webp": {
       "source": "/Game/Image/Skill/Active/WeaponSpecialization/M_WP_ST_RARE_ATK.M_WP_ST_RARE_ATK",
       "sourcePngSha256": "4bf38dcecb49a995b03e3b27dab8dac57048b35e223d1f04207be8ada82cf4a6",
       "sha256": "d1aeacf02b5b12f5babfff1f0fe8b88045a4057175d1d641f7c3d2cf37415aad",
       "bytes": 8306
+    },
+    "Local__Skill__Active__S_SI_Gear_137.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_137.S_SI_Gear_137",
+      "sourcePngSha256": "0d93a5a6bfedcbee98d3c5197cc35e8c2729e14da7879866e43c08c5d05c450e",
+      "sha256": "cdc467bdd75222ac55dadb1b119579147eda9bcc8bebf8d484eeff9cfef28d50",
+      "bytes": 9988
     },
     "Local__Skill__Active__S_EP_Sniper_SnowShot.webp": {
       "source": "/Game/Image/Skill/Active/S_EP_Sniper_SnowShot.S_EP_Sniper_SnowShot",
@@ -6503,6 +6623,12 @@
       "sha256": "9bc5400fe014c9d1889eb200c8fcf3043b11bd9cc4778f3e5b4bd79caa7789fc",
       "bytes": 7020
     },
+    "Local__Skill__Active__S_SI_Gear_135.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_135.S_SI_Gear_135",
+      "sourcePngSha256": "1a8ac3a5b95fdb0bf5eebbe09af5e6f111c068f930ff5f5a07445a06344a5afb",
+      "sha256": "149ace8d6f6604e0830408c825a5080e563a1b5854b15e768e779024fbeb84e7",
+      "bytes": 7352
+    },
     "Local__Skill__Active__S_SI_Weapon_185.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_185.S_SI_Weapon_185",
       "sourcePngSha256": "8f446dfbdac853d33b4b2a5e580e561033232d3571698f3888a980dc4ca4de4c",
@@ -6520,6 +6646,12 @@
       "sourcePngSha256": "fcf352976b42ec63c42fed5bb9927f9d701c7c669082f2b61e01da548e8e1a33",
       "sha256": "cc004c38fae49aa5366488d1415bfe15ff1d05fb6727d922090f7e4b2465c846",
       "bytes": 8106
+    },
+    "Local__Skill__Active__S_SI_Gear_149.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_149.S_SI_Gear_149",
+      "sourcePngSha256": "618e4732bb8fb021573f1eff383cc51a617663c07543d8e651f68ebbbb590f31",
+      "sha256": "1df3c8ef14900ae9e979a58e64a2f441cf6a8f8abb2f1e11d89a34027470d128",
+      "bytes": 7868
     },
     "Local__Skill__Active__S_SI_Weapon_182.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_182.S_SI_Weapon_182",
@@ -6743,6 +6875,12 @@
       "sha256": "08980c91b8392ff910fba58c52ba3e8a36fdc7209ab6ea3e7eee424dac65bbda",
       "bytes": 6534
     },
+    "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp": {
+      "source": "/Game/Image/Skill/Active/S_WP_ST_WideAreaAttack_SP.S_WP_ST_WideAreaAttack_SP",
+      "sourcePngSha256": "3a9ddfcc9c37ac008ff9034fdafb30e207924c77eba075f3332087795069a8c7",
+      "sha256": "5e0ba833b6a766f8e126d5e6e4529b2bd3e8b77db457cc5cda5adf774b38bbbb",
+      "bytes": 6946
+    },
     "Local__Skill__Active__S_WP_SH_ShieldBuff_SP.webp": {
       "source": "/Game/Image/Skill/Active/S_WP_SH_ShieldBuff_SP.S_WP_SH_ShieldBuff_SP",
       "sourcePngSha256": "4c9c9c587433d9288177d7961490f595c1b6a2f72173edc565d5ddc11df1c950",
@@ -6850,6 +6988,12 @@
       "sourcePngSha256": "4a57f072f0cd27f9b92474e0f5cada04751caa817512f745dfd0dba41a3772e3",
       "sha256": "4f5d23e71f1a7c61284b54f05858a1d9ae866b665756762de7925052a25dc39c",
       "bytes": 6120
+    },
+    "Local__Skill__Active__S_SI_Gear_136.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_136.S_SI_Gear_136",
+      "sourcePngSha256": "a84c6575359263d0dee9cf9bee60ef32143c1ea00ca031fda76375764b490bf1",
+      "sha256": "fab8a6c6f272b33a9f55ee3511de6dc57f7b9779d71b8c40ab834454428ce0ae",
+      "bytes": 6834
     },
     "Local__Skill__Active__S_SI_Weapon_160.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Weapon_160.S_SI_Weapon_160",
@@ -7018,6 +7162,12 @@
       "sourcePngSha256": "db90371b15022f596ce8d04ce55533e36f35342494966f2c4ddd81bc55eac600",
       "sha256": "7a76884a90323c3a18697ead4825df0c5f57355a1200a32b77a217ad54f0cd30",
       "bytes": 6274
+    },
+    "Local__Skill__Active__S_SI_Gear_151.webp": {
+      "source": "/Game/Image/Skill/Active/S_SI_Gear_151.S_SI_Gear_151",
+      "sourcePngSha256": "adf671623ed4b3df0535bb5c28c197916df818655b529b31b0d97a907a9c0df5",
+      "sha256": "80ac638dd842b1956c4f68cc164b64a7a1cd268e86ed86d8ef359d9071906f25",
+      "bytes": 8250
     },
     "Local__Skill__Active__S_SI_Gear_24.webp": {
       "source": "/Game/Image/Skill/Active/S_SI_Gear_24.S_SI_Gear_24",
@@ -7703,12 +7853,6 @@
       "sha256": "e47ff5885e5a67f69b9bd64f9ecbca8252700d10055fbe682ffc98b39b1f3ed6",
       "bytes": 6198
     },
-    "Local__Skill__Active__S_WP_ORB_Active_Shield_SP_1.webp": {
-      "source": "/Game/Image/Skill/Active/S_WP_ORB_Active_Shield_SP_1.S_WP_ORB_Active_Shield_SP_1",
-      "sourcePngSha256": "3afd62f230c4e6bbbd978256c2ef6fd5ca3f2685ca6a528f8f839e8691c5b1ca",
-      "sha256": "916468af77c4c44f98b7c4ef4b62f3d7070e9e69947bff454a0d30d13af7547e",
-      "bytes": 6010
-    },
     "Local__Skill__Active__S_BattleGround_Solar_LightBall.webp": {
       "source": "/Game/Image/Skill/Active/S_BattleGround_Solar_LightBall.S_BattleGround_Solar_LightBall",
       "sourcePngSha256": "0c2bb22262e783faad02f8d96986c8f0192a1482f2f2a570357b0dfb90d4388a",
@@ -7774,12 +7918,6 @@
       "sourcePngSha256": "8d6a81916178aac73658194feb120572e170535d1f8f1452808513774404d498",
       "sha256": "f053f3191804297ce21f15bbf6d394aeb18aef31f23c438ab883805fc37b408e",
       "bytes": 6374
-    },
-    "Local__Skill__Active__S_WP_ORB_Active_Shield.webp": {
-      "source": "/Game/Image/Skill/Active/S_WP_ORB_Active_Shield.S_WP_ORB_Active_Shield",
-      "sourcePngSha256": "c549a48ca1ac8cbcee08809b71f1927837947fe96a51a7dee6048cd15d5a87df",
-      "sha256": "574006f11855a5a79791b005b6b089dd31ad551af3e38577774b750f6d180865",
-      "bytes": 5580
     },
     "Local__Skill__Active__M_WP_ORB_HERO_ATK.webp": {
       "source": "/Game/Image/Skill/Active/M_WP_ORB_HERO_ATK.M_WP_ORB_HERO_ATK",

@@ -4,11 +4,15 @@ Gera src/data/masteryCatalog.json 100% a partir do datamine oficial
 tools/unreal/exports/26231302/mastery-reference.json + characterStatReference.json
 + overlayDataminedSkills.json (zero hardcode, todas as 10 armas incluindo Manoplas).
 """
+import argparse
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MASTERY_REF = ROOT / "tools" / "unreal" / "exports" / "26231302" / "mastery-reference.json"
+_parser = argparse.ArgumentParser(add_help=False)
+_parser.add_argument("--build", default="27200585")
+_args, _ = _parser.parse_known_args()
+MASTERY_REF = ROOT / "tools" / "unreal" / "exports" / _args.build / "mastery-reference.json"
 STAT_REF = ROOT / "src" / "data" / "characterStatReference.json"
 SKILL_REF = ROOT / "src" / "data" / "overlayDataminedSkills.json"
 OUT_PATH = ROOT / "src" / "data" / "masteryCatalog.json"

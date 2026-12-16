@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { Dashboard }    from './pages/Dashboard'
 import { Character }    from './pages/Character'
-import { BisOptimizer } from './pages/BisOptimizer'
+import { BisOptimizer, type BisOpenIntent } from './pages/BisOptimizer'
 import { Calculator }   from './pages/Calculator'
 import { Comparator }   from './pages/Comparator'
 import { Sensitivity }  from './pages/Sensitivity'
@@ -29,6 +29,7 @@ export default function App(): React.ReactElement {
   const [page, setPage]                     = useState<Page>('dashboard')
   const [buildImportRequest, setBuildImportRequest] = useState(0)
   const [comparatorIntent, setComparatorIntent] = useState<{ mode: 'compare' | 'simulator'; baseBuildId?: string; nonce: number } | null>(null)
+  const [bisIntent, setBisIntent] = useState<BisOpenIntent | null>(null)
   const [splitLogReader, setSplitLogReader] = useState(false)
   const [scraperMissing, setScraperMissing] = useState(false)
   const [hotDataToast, setHotDataToast] = useState<string | null>(null)
@@ -166,7 +167,10 @@ export default function App(): React.ReactElement {
           ) : page === 'character' ? (
             <Character
               onOpenBuilds={() => setPage('builds')}
-              onOpenBisOptimizer={() => setPage('bisoptimizer')}
+              onOpenBisOptimizer={(intent) => {
+                if (intent) setBisIntent({ ...intent, nonce: Date.now() })
+                setPage('bisoptimizer')
+              }}
               onOpenComparator={(mode, baseBuildId) => {
                 setComparatorIntent({ mode, baseBuildId, nonce: Date.now() })
                 setPage('comparator')
@@ -176,6 +180,7 @@ export default function App(): React.ReactElement {
             <BisOptimizer
               onOpenCharacter={() => setPage('character')}
               onOpenBuilds={() => setPage('builds')}
+              initialIntent={bisIntent}
             />
           ) : page === 'builds' ? (
             <Builds

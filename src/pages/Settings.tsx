@@ -21,8 +21,9 @@ interface ThemeOption {
 }
 
 const THEMES: ThemeOption[] = [
-  { id: 'dark',         label: 'Obsidian',     desc: 'Dark padrão — fundo preto, ouro e violeta',   swatches: ['#0b0c0e','#d4af37','#7c5cfc','#00d4ff'] },
-  { id: 'light',        label: 'Light',         desc: 'Claro — fundos brancos, ouro escuro',         swatches: ['#f0f2f6','#a07a00','#5040bb','#0080a8'] },
+  { id: 'dark',         label: 'Obsidian',          desc: 'Dark padrão — fundo preto, ouro e violeta',                 swatches: ['#0b0c0e','#d4af37','#7c5cfc','#00d4ff'] },
+  { id: 'parchment',    label: 'Pergaminho Suave',  desc: 'Claro fosco (areia/papel) — sem branco puro, leitura leve', swatches: ['#e4ddd0','#8a5d00','#5843a3','#177546'] },
+  { id: 'light',        label: 'Light',             desc: 'Claro — fundos brancos, ouro escuro',                       swatches: ['#f0f2f6','#a07a00','#5040bb','#0080a8'] },
   { id: 'blood-dragon', label: 'Blood Dragon',  desc: 'Crimson — tema da guilda Tier2',              swatches: ['#0d0405','#e8a020','#c0392b','#ff6b35'] },
   { id: 'arcane',       label: 'Arcane',        desc: 'Violeta profundo + ciano elétrico',           swatches: ['#06040f','#a06aff','#00c8f0','#ff70d0'] },
   { id: 'emerald',      label: 'Emerald',       desc: 'Verde floresta — ranger/druid',               swatches: ['#020d06','#2ecc71','#f0cc55','#00c8a0'] },
@@ -207,7 +208,7 @@ export function Settings(): React.ReactElement {
         <section className="tl-panel" style={{ gridColumn: '1 / -1' }}>
           <h2 style={{ fontSize: 'var(--fs-lg)', marginBottom: '0.4rem' }}>{t('settings.themeSection.title')}</h2>
           <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-soft)', marginBottom: '1.25rem' }}>
-            Escolha entre os 10 temas do sistema Obsidian Command. Aplicado imediatamente.
+            Escolha entre os {THEMES.length} temas do sistema Obsidian Command. Aplicado imediatamente.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.75rem' }}>
             {THEMES.map((opt) => {

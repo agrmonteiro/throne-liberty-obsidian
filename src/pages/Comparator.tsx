@@ -6,6 +6,7 @@ import { EQUIPMENT_BY_UID, GEAR_SLOT_DEFS, gradeBorderColor } from '../engine/eq
 import { EquipmentIcon } from '../components/EquipmentPicker'
 import { WithEquipmentTooltip } from '../components/EquipmentTooltip'
 import { calcModifiers, calcResult } from '../engine/calculator'
+import { calcBuildDpsV3 } from '../engine/rotationProfile'
 import {
   compareStatsForUpgrade,
   effectiveCritChancePct,
@@ -245,13 +246,21 @@ export function Comparator({
   }, [upgradeMap])
 
   const metricValues = useMemo(
-    () => selBuilds.map((b) => metricValue(effectiveStatsMap.get(b.id) ?? b.stats, metric)),
+    () =>
+      selBuilds.map((b) => {
+        const eff = effectiveStatsMap.get(b.id) ?? b.stats
+        if (metric === 'trueDps') return calcBuildDpsV3(b, eff)
+        if (metric === 'totalDmg60s') return calcBuildDpsV3(b, eff) * 60
+        return metricValue(eff, metric)
+      }),
     [selBuilds, effectiveStatsMap, metric],
   )
-  const baseMetricValue = useMemo(
-    () => (baseBuild ? metricValue(baseBuild.stats, metric) : 0),
-    [baseBuild, metric],
-  )
+  const baseMetricValue = useMemo(() => {
+    if (!baseBuild) return 0
+    if (metric === 'trueDps') return calcBuildDpsV3(baseBuild, baseBuild.stats)
+    if (metric === 'totalDmg60s') return calcBuildDpsV3(baseBuild, baseBuild.stats) * 60
+    return metricValue(baseBuild.stats, metric)
+  }, [baseBuild, metric])
   const bestMetricValue = Math.max(...metricValues, 0)
 
   // ── Chart data ──────────────────────────────────────────────────────────────
@@ -333,10 +342,52 @@ export function Comparator({
 
   // ── Chart renderers ─────────────────────────────────────────────────────────
 
+  // Rótulo automático: horizontal quando a barra tem largura suficiente; vertical (-90°) quando estreita para evitar sobreposição
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function renderAutoBarLabel(props: any) {
+    const { x, y, width, height: barH, value } = props
+    if (value == null || typeof x !== 'number' || typeof y !== 'number' || typeof width !== 'number') return null
+    const text = fmtDec(Number(value), 1)
+    const cx = x + width / 2
+    const fitsHorizontally = width >= 26
+    if (fitsHorizontally) {
+      return (
+        <text
+          x={cx}
+          y={Math.max(10, y - 4)}
+          textAnchor="middle"
+          fill="#a8b5d4"
+          fontSize={9}
+          fontFamily="JetBrains Mono, monospace"
+        >
+          {text}
+        </text>
+      )
+    }
+    // Vertical (-90°): acima da barra quando há margem no topo, ou dentro do topo da barra quando muito alta
+    const placeInside = y < 26 && typeof barH === 'number' && barH >= 32
+    const cy = placeInside ? y + 5 : y - 4
+    return (
+      <text
+        x={cx}
+        y={cy}
+        transform={`rotate(-90, ${cx}, ${cy})`}
+        textAnchor={placeInside ? 'end' : 'start'}
+        dominantBaseline="central"
+        fill={placeInside ? '#0d1018' : '#b8c4e0'}
+        fontSize={9}
+        fontWeight={placeInside ? 700 : 500}
+        fontFamily="JetBrains Mono, monospace"
+      >
+        {text}
+      </text>
+    )
+  }
+
   function renderStats(height: number | string) {
     return (
       <ResponsiveContainer width="100%" height={height}>
-        <BarChart data={statsData} margin={{ left: 0, right: 20, top: 10, bottom: 5 }}>
+        <BarChart data={statsData} margin={{ left: 0, right: 20, top: 28, bottom: 5 }}>
           <XAxis dataKey="axis" tick={{ fontSize: 10, fill: '#e2e4ec' }} />
           <YAxis
             domain={[0, 100]}
@@ -359,17 +410,7 @@ export function Comparator({
               radius={[3, 3, 0, 0]}
               opacity={hidden.has(b.id) ? 0 : 0.85}
               hide={hidden.has(b.id)}
-              label={
-                showLabels
-                  ? {
-                      position: 'top',
-                      fontSize: 9,
-                      fontFamily: 'JetBrains Mono, monospace',
-                      fill: '#a8b5d4',
-                      formatter: (v: number) => fmtDec(v, 1),
-                    }
-                  : undefined
-              }
+              label={showLabels ? renderAutoBarLabel : undefined}
               style={{ cursor: 'pointer' }}
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onClick={(d: any) => pickStats(d, b, i)}
@@ -383,7 +424,7 @@ export function Comparator({
   function renderDps(height: number | string) {
     return (
       <ResponsiveContainer width="100%" height={height}>
-        <BarChart data={dpsData} layout="vertical" margin={{ left: 8, right: 56 }}>
+        <BarChart data={dpsData} layout="vertical" margin={{ left: 8, right: 84 }}>
           <XAxis
             type="number"
             tick={{ fontSize: 9, fontFamily: 'JetBrains Mono, monospace', fill: '#7a8099' }}
@@ -429,8 +470,8 @@ export function Comparator({
   // ── Table rows with delta vs Build Base ─────────────────────────────────────
   type TableRowDef = {
     label: string
-    value: (s: BuildStats) => string
-    numeric?: (s: BuildStats) => number
+    value: (s: BuildStats, b?: Build) => string
+    numeric?: (s: BuildStats, b?: Build) => number
     deltaSuffix?: string
     deltaDecimals?: number
     /** true se menor for melhor (ex: Tempo de Ciclo) */
@@ -441,15 +482,15 @@ export function Comparator({
 
   const TABLE_ROWS: TableRowDef[] = [
     {
-      label: 'DPS Real (c/ CDR & AS)',
-      value: (s) => fmt(calcResult(s, 0).trueDps),
-      numeric: (s) => calcResult(s, 0).trueDps,
+      label: 'DPS Real (Engine v3 APL)',
+      value: (s, b) => fmt(b ? calcBuildDpsV3(b, s) : calcResult(s, 0).trueDps),
+      numeric: (s, b) => (b ? calcBuildDpsV3(b, s) : calcResult(s, 0).trueDps),
       deltaAsPct: true,
     },
     {
       label: 'Dano em 60s',
-      value: (s) => fmt(calcResult(s, 0).totalDmg60s),
-      numeric: (s) => calcResult(s, 0).totalDmg60s,
+      value: (s, b) => fmt(b ? calcBuildDpsV3(b, s) * 60 : calcResult(s, 0).totalDmg60s),
+      numeric: (s, b) => (b ? calcBuildDpsV3(b, s) * 60 : calcResult(s, 0).totalDmg60s),
       deltaAsPct: true,
     },
     {
@@ -946,7 +987,7 @@ export function Comparator({
                       )}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-soft)', marginTop: 5 }}>
-                      DPS Real {fmt(res.trueDps)} · Cast {fmt(res.avgDamage)} · Ciclo {fmtDec(res.cycleTime, 2)}s
+                      DPS Real {fmt(calcBuildDpsV3(b, effStats))} · Cast {fmt(res.avgDamage)} · Ciclo {fmtDec(res.cycleTime, 2)}s
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
                       Crit {fmtP(effectiveCritChancePct(effStats))} · Heavy {fmtP(effectiveHeavyChancePct(effStats))}
@@ -1178,7 +1219,7 @@ export function Comparator({
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
                     <div>
                       <div className="tl-eyebrow" style={{ color: '#f0cc55', margin: 0 }}>
-                        ⚔️ Comparação de Equipamentos (14 Slots · O que trocar vs "{baseBuild?.name ?? 'Base'}")
+                        ⚔️ Comparação de Equipamentos (15 Slots · O que trocar vs "{baseBuild?.name ?? 'Base'}")
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
                         Peças destacadas em dourado/verde são as que mudam em relação à Build Base. Passe o mouse sobre qualquer peça para ver stats e rolls heroicos.
@@ -1195,7 +1236,7 @@ export function Comparator({
                         background: onlyDiffSlots ? 'rgba(212,175,55,0.14)' : undefined,
                       }}
                     >
-                      {onlyDiffSlots ? `Mostrar todos os 14 slots` : `Mostrar só trocas (${diffSlotKeys.size} slots)`}
+                      {onlyDiffSlots ? `Mostrar todos os 15 slots` : `Mostrar só trocas (${diffSlotKeys.size} slots)`}
                     </button>
                   </div>
 
@@ -1250,7 +1291,7 @@ export function Comparator({
                   {/* Linhas dos 14 slots */}
                   {visibleDefs.length === 0 ? (
                     <div style={{ padding: '1rem 0', fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-                      Todas as builds selecionadas usam exatamente as mesmas 14 peças.
+                      Todas as builds selecionadas usam exatamente as mesmas 15 peças.
                     </div>
                   ) : (
                     <div style={{ overflowX: 'auto' }}>
@@ -1370,7 +1411,7 @@ export function Comparator({
 
               {TABLE_ROWS.map((row) => {
                 const baseStats = baseBuild ? effectiveStatsMap.get(baseBuild.id) ?? baseBuild.stats : null
-                const baseNum = baseStats && row.numeric ? row.numeric(baseStats) : null
+                const baseNum = baseStats && row.numeric ? row.numeric(baseStats, baseBuild ?? undefined) : null
 
                 return (
                   <div
@@ -1389,7 +1430,7 @@ export function Comparator({
                     {selBuilds.map((b, i) => {
                       const eff = effectiveStatsMap.get(b.id) ?? b.stats
                       const isBase = b.id === baseBuild?.id
-                      const num = row.numeric ? row.numeric(eff) : null
+                      const num = row.numeric ? row.numeric(eff, b) : null
                       let deltaText = ''
                       let deltaColor = 'var(--text-muted)'
 
@@ -1420,7 +1461,7 @@ export function Comparator({
                             transition: 'opacity 0.2s',
                           }}
                         >
-                          <span>{row.value(eff)}</span>
+                          <span>{row.value(eff, b)}</span>
                           {deltaText && (
                             <span style={{ marginLeft: 6, fontSize: '0.68rem', color: deltaColor }}>
                               ({deltaText})

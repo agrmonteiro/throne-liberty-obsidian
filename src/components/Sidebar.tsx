@@ -71,6 +71,7 @@ const CASUAL_NAV: Array<{ id: Page; icon: string; labelPt: string; labelEn: stri
   { id: 'dashboard',    icon: '⚡', labelPt: 'Início (Meu Guia)', labelEn: 'Home (My Guide)' },
   { id: 'character',    icon: '👤', labelPt: 'Meu Personagem',    labelEn: 'My Character' },
   { id: 'bisoptimizer', icon: '🎯', labelPt: 'Melhorar Build',    labelEn: 'BiS Optimizer' },
+  { id: 'rotation',     icon: '🔄', labelPt: 'Skills & Rotação',  labelEn: 'Skills & Rotation' },
   { id: 'overlays',     icon: '◫',  labelPt: 'Overlay & Combate', labelEn: 'Overlay & Combat' },
 ]
 

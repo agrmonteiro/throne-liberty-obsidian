@@ -28,14 +28,16 @@ import { syncAccountFromLogin } from '../engine/accountSync'
 import { hasCustomBaseLayer } from '../engine/characterLayers'
 import { formatExtraSlotStat } from '../engine/skillCoresCatalog'
 import { optimizeFromArsenal, type ArsenalOptimizeResult } from '../engine/arsenalOptimizer'
-import { calcAverageDPS, calcTrueDps } from '../engine/calculator'
+import { calcAverageDPS } from '../engine/calculator'
+import { calcBuildDpsV3 } from '../engine/rotationProfile'
 import { effectiveCritChancePct, effectiveHeavyChancePct } from '../engine/upgradeAnalysis'
 import { fmt, fmtPct } from '../engine/fmt'
 import type { Build } from '../engine/types'
+import type { BisOpenIntent } from './BisOptimizer'
 
 interface CharacterPageProps {
   onOpenBuilds?: () => void
-  onOpenBisOptimizer?: () => void
+  onOpenBisOptimizer?: (intent?: Omit<BisOpenIntent, 'nonce'>) => void
   onOpenComparator?: (mode: 'compare' | 'simulator', baseBuildId: string) => void
 }
 
@@ -412,7 +414,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
               <div>
                 <div className="tl-eyebrow" style={{ color: '#f0cc55' }}>
-                  🏆 Melhor Combinação com as Peças de {activeChar.name} ({optResult.filledSlots}/14 slots)
+                  🏆 Melhor Combinação com as Peças de {activeChar.name} ({optResult.filledSlots}/15 slots)
                 </div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: '0.74rem' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -714,7 +716,17 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                   await setActiveCombatProfile(activeChar.id, profile.id)
                   if (profile.buildId) setActive(profile.buildId)
                 }}
-                onOpenBisOptimizer={onOpenBisOptimizer}
+                onOpenBisOptimizer={onOpenBisOptimizer ? (profile, linkedBuild) => {
+                  const mainItem = linkedBuild?.equippedSlots?.weaponMain ? EQUIPMENT_BY_UID.get(linkedBuild.equippedSlots.weaponMain) : null
+                  const offUid = linkedBuild?.equippedSlots?.weaponOff ?? (linkedBuild?.equippedSlots as Record<string, number> | undefined)?.weaponSub
+                  const offItem = offUid ? EQUIPMENT_BY_UID.get(offUid) : null
+                  onOpenBisOptimizer({
+                    profileName: profile.name,
+                    mainWeapon: mainItem?.category,
+                    offWeapon: offItem?.category,
+                    skillCores: profile.skillCores ?? linkedBuild?.skillCores,
+                  })
+                } : undefined}
                 onFlash={flash}
               />
             ) : tab === 'base' ? (
@@ -987,7 +999,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
               /* Aba 2: Builds vinculadas ao Personagem */
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
                 {charBuilds.map((b) => {
-                  const trueDps = calcTrueDps(b.stats)
+                  const trueDps = calcBuildDpsV3(b)
                   const cast = calcAverageDPS(b.stats)
                   const crit = effectiveCritChancePct(b.stats)
                   const heavy = effectiveHeavyChancePct(b.stats)
@@ -998,7 +1010,7 @@ export function Character({ onOpenBuilds, onOpenBisOptimizer, onOpenComparator }
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <span style={{ fontFamily: 'Noto Serif, serif', fontWeight: 700, color: '#f0cc55', fontSize: '0.94rem' }}>{b.name}</span>
                           {b.weaponCombo && <span className="tl-tag tl-tag-violet">{b.weaponCombo}</span>}
-                          <span className="tl-tag">🛡️ {eqCount}/14 peças</span>
+                          <span className="tl-tag">🛡️ {eqCount}/15 peças</span>
                         </div>
                         <div className="font-mono" style={{ display: 'flex', gap: 14, fontSize: '0.74rem', color: 'var(--text-soft)', marginTop: 5, flexWrap: 'wrap' }}>
                           <span>DPS Real <b style={{ color: '#f0cc55' }}>{fmt(trueDps)}</b></span>

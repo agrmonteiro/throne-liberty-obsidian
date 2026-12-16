@@ -4,11 +4,15 @@ Gera src/data/runeCatalog.json 100% a partir do datamine oficial:
 TLRuneInfo.json + TLRuneSynergy.json + TLItemRandomStatGroup.json
 + TLStatsItemBaseValue.json + characterStatReference.json (zero hardcode).
 """
+import argparse
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PROPS = ROOT / "tools" / "unreal" / "exports" / "26231302" / "skill-data" / "properties"
+_parser = argparse.ArgumentParser(add_help=False)
+_parser.add_argument("--build", default="27200585")
+_args, _ = _parser.parse_known_args()
+PROPS = ROOT / "tools" / "unreal" / "exports" / _args.build / "skill-data" / "properties"
 STAT_REF = ROOT / "src" / "data" / "characterStatReference.json"
 OUT_PATH = ROOT / "src" / "data" / "runeCatalog.json"
 

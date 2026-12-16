@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useBuilds } from '../store/useBuilds'
-import { calcAverageDPS, calcTrueDps } from '../engine/calculator'
+import { calcAverageDPS } from '../engine/calculator'
+import { calcBuildDpsV3 } from '../engine/rotationProfile'
 import {
   EQUIPMENT_BY_UID,
   GEAR_SLOT_DEFS,
@@ -958,7 +959,7 @@ export function Builds({
         {/* ── Ficha Paperdoll da Build em Foco (0 cliques para ver e editar gear) ── */}
         {focusedBuild && (() => {
           const fb = focusedBuild
-          const fbTrueDps = calcTrueDps(fb.stats)
+          const fbTrueDps = calcBuildDpsV3(fb)
           const fbCast = calcAverageDPS(fb.stats)
           const fbCrit = effectiveCritChancePct(fb.stats)
           const fbHeavy = effectiveHeavyChancePct(fb.stats)
@@ -979,7 +980,7 @@ export function Builds({
                     {fb.weaponCombo && <span className="tl-tag tl-tag-violet">{fb.weaponCombo}</span>}
                     {fb.id === activeBuildId && <span className="tl-tag tl-tag-gold">{t('builds.card.active')}</span>}
                     <span className="tl-tag" style={{ background: 'rgba(192,132,252,0.12)', color: '#d8b4fe', border: '1px solid rgba(192,132,252,0.3)' }}>
-                      🛡️ {equippedCount}/14 peças
+                      🛡️ {equippedCount}/15 peças
                     </span>
                   </div>
                   {activeSets.length > 0 && (
@@ -1233,7 +1234,7 @@ export function Builds({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {buildList.map((b) => {
               const isActive  = b.id === activeBuildId
-              const trueDps   = calcTrueDps(b.stats)
+              const trueDps   = calcBuildDpsV3(b)
               const dps       = calcAverageDPS(b.stats)
               const crit      = effectiveCritChancePct(b.stats)
               const heavy     = effectiveHeavyChancePct(b.stats)
@@ -1433,7 +1434,7 @@ export function Builds({
                             }}
                           >
                             {tab === 'gear'
-                              ? `🛡️ Equipamentos (${Object.keys(editData.equippedSlots ?? {}).length}/14)`
+                              ? `🛡️ Equipamentos (${Object.keys(editData.equippedSlots ?? {}).length}/15)`
                               : tab === 'stats'
                                 ? `${t('builds.editor.statsTab')} ${Object.keys(editData.rawStats ?? {}).length})`
                                 : t('builds.editor.calcTab')}

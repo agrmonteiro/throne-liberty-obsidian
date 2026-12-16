@@ -8,9 +8,11 @@ import { effectiveCritChancePct, effectiveHeavyChancePct } from './upgradeAnalys
 import {
   simulateTimeline60s,
   type OverlayPullFingerprint,
+  type SimulatedSkillDef,
   type SimulationMode,
   type TimelineSimulationResult,
 } from './rotationProfile'
+import { hasActiveDefenseWeights } from './v3/bisParetoOptimizer'
 
 export interface BisConstraints {
   minCrit?: number
@@ -1123,6 +1125,14 @@ export interface ArsenalOptimizeOptions {
   simulationMode?: SimulationMode
   /** Impressão digital extraída de um pull real do Overlay (dummy/boss) */
   overlayPull?: OverlayPullFingerprint | null
+  /** Rotação customizada salva pelo usuário no Arquiteto de Skills & Rotação */
+  customRotation?: {
+    label: string
+    skills: SimulatedSkillDef[]
+    activeSkillIds?: string[]
+    passiveSkillIds?: string[]
+    selectedSpecIds?: string[]
+  } | null
   /** Bônus extras explícitos fora de equipamentos (Maestrias / Runas / Passivas / Artefatos). Tudo 0 por padrão! */
   extraCharStats?: Partial<Pick<BuildStats,
     | 'critHitChance'
@@ -2129,10 +2139,11 @@ function resolveCharacterChassis(options: Pick<
  */
 export function evaluateEquipmentBuild(
   equippedSlots: Record<string, number>,
-  options: Omit<ArsenalOptimizeOptions, 'poolMode' | 'weaponMainCategory' | 'weaponOffCategory'>,
+  options: Omit<ArsenalOptimizeOptions, 'weaponMainCategory' | 'weaponOffCategory'>,
 ): ArsenalOptimizeResult {
   const {
     ownedEquipment,
+    poolMode = 'owned',
     attackType = 'melee',
     shortFight60s = true,
     constraints = {},
@@ -2144,9 +2155,19 @@ export function evaluateEquipmentBuild(
 
   const { calibration, chassisStats, baseAttrs, referenceDps } = resolveCharacterChassis(options)
   const weights: BisPriorityWeights = { ...DEFAULT_BIS_WEIGHTS, ...(options.weights ?? {}) }
+  const effectiveOwned =
+    poolMode === 'all'
+      ? buildTheoreticalOwnedMeta(
+          Object.values(equippedSlots)
+            .map((uid) => EQUIPMENT_BY_UID.get(uid))
+            .filter((it): it is CatalogEquipmentItem => Boolean(it)),
+          ownedEquipment,
+          weights,
+        )
+      : ownedEquipment
   const res = evaluateCandidate(
     equippedSlots,
-    ownedEquipment,
+    effectiveOwned,
     attackType,
     shortFight60s,
     constraints,
@@ -2166,13 +2187,114 @@ export function evaluateEquipmentBuild(
   }
 }
 
+function scoreTraitOptionForBiS(
+  stat: string | undefined,
+  value: number | undefined,
+  weights: BisPriorityWeights,
+): number {
+  if (!stat || !value) return 0
+  const isPvpDef = hasActiveDefenseWeights(weights)
+  const isBonusFocus = (weights.bonusDmg ?? 0) >= 75 && !isPvpDef
+  if (stat === 'bonusDmg') return value * (isBonusFocus ? 18 : 1.5)
+  if (stat === 'critHitChance') return value * (isPvpDef ? 0.5 : 1.4)
+  if (stat === 'heavyAttackChance') return value * (isPvpDef ? 0.7 : 1.7)
+  if (stat === 'critDmgPct') return value * 18
+  if (stat === 'heavyAttackDmgComp') return value * 18
+  if (stat === 'attackSpeedPct') return value * (isBonusFocus ? 25 : 14)
+  if (stat === 'cdrPct') return value * 14
+  if (stat === 'skillDmgBoost') return value * 1.2
+  if (stat === 'speciesDmgBoost') return value * 1.4
+  if (stat === 'attrDEX' || stat === 'attrSTR' || stat === 'attrWIS' || stat === 'attrPER') return value * 16
+  if (stat === 'maxHealth') return value * (isPvpDef ? 0.15 : 0.04)
+  if (stat === 'allEndurance' || stat === 'meleeEndurance' || stat === 'rangedEndurance' || stat === 'magicEndurance') {
+    return value * (isPvpDef ? 2.2 : 0.02)
+  }
+  if (stat === 'heavyEvasion' || stat === 'skillDamageResist' || stat === 'damageReduction') {
+    return value * (isPvpDef ? 2.5 : 0.03)
+  }
+  return value * 0.01
+}
+
+/**
+ * No modo BiS Teórico ('all'), atribui automaticamente os 3 melhores Traits oficiais
+ * + Efeitos Heroicos BiS para itens que ainda não estão no Arsenal do jogador,
+ * garantindo comparação justa (full-traitado vs full-traitado)!
+ */
+function buildTheoreticalOwnedMeta(
+  items: CatalogEquipmentItem[],
+  baseOwned: Record<number, OwnedEquipmentMeta>,
+  weights: BisPriorityWeights,
+): Record<number, OwnedEquipmentMeta> {
+  const out: Record<number, OwnedEquipmentMeta> = { ...baseOwned }
+  const isPvpDef = hasActiveDefenseWeights(weights)
+  const isBonusFocus = (weights.bonusDmg ?? 0) >= 75 && !isPvpDef
+
+  for (const it of items) {
+    const existing = out[it.uid]
+    const hasTraits = Boolean(existing?.traits && existing.traits.length >= 3)
+    const hasExtra = Boolean(existing?.extraStats && existing.extraStats.length > 0)
+    if (hasTraits && (it.grade !== 'Heroico' || hasExtra)) continue
+
+    let traits = existing?.traits ? [...existing.traits] : []
+    if (traits.length < 3) {
+      const tg = getItemTraitGroup(it)
+      if (tg && tg.normal.length > 0) {
+        traits = tg.normal
+          .slice()
+          .sort((a, b) => scoreTraitOptionForBiS(b.stat, b.value, weights) - scoreTraitOptionForBiS(a.stat, a.value, weights))
+          .slice(0, 3)
+          .map((o) => o.id)
+      }
+    }
+
+    let extraStats: SlotExtraStat[] | undefined = existing?.extraStats
+    if (it.grade === 'Heroico' && (!extraStats || extraStats.length === 0)) {
+      if (it.slot === 'weapon') {
+        extraStats = isBonusFocus
+          ? [
+              { stat: 'attrPER', value: 14 },
+              { stat: 'attrDEX', value: 14 },
+              { stat: 'attackSpeedPct', value: 8 },
+            ]
+          : [
+              { stat: 'attrDEX', value: 14 },
+              { stat: 'attrWIS', value: 14 },
+              { stat: 'critHitChance', value: 280 },
+            ]
+      } else if (isBonusFocus) {
+        extraStats = [
+          { stat: 'bonusDmg', value: 48 },
+          { stat: 'attrDEX', value: 8 },
+        ]
+      } else if (isPvpDef) {
+        extraStats = [
+          { stat: 'allEndurance', value: 160 },
+          { stat: 'attrSTR', value: 8 },
+        ]
+      } else {
+        extraStats = [
+          { stat: 'critHitChance', value: 160 },
+          { stat: 'attrDEX', value: 8 },
+        ]
+      }
+    }
+
+    out[it.uid] = {
+      ...(existing ?? { uid: it.uid, owned: false, enchantLevel: it.enchantMax || 12 }),
+      traits,
+      ...(extraStats ? { extraStats } : {}),
+    }
+  }
+  return out
+}
+
 /**
  * Otimiza e retorna até Top 3 combinações distintas usando o Arsenal do Personagem,
  * respeitando Metas Obrigatórias (hard constraints) e Prioridades/Pesos definidos pelo jogador.
  */
 export function optimizeTopBisFromArsenal(options: ArsenalOptimizeOptions, topN = 3): ArsenalOptimizeResult[] {
   const {
-    ownedEquipment,
+    ownedEquipment: rawOwnedEquipment,
     poolMode = 'owned',
     attackType = 'melee',
     weaponMainCategory = '',
@@ -2197,9 +2319,15 @@ export function optimizeTopBisFromArsenal(options: ArsenalOptimizeOptions, topN 
             (i.grade === 'Épico II' || i.grade === 'Heroico') &&
             !i.symbol.includes('_extract_only'),
         )
-      : Object.keys(ownedEquipment)
+      : Object.keys(rawOwnedEquipment)
           .map((k) => EQUIPMENT_BY_UID.get(Number(k)))
           .filter((i): i is CatalogEquipmentItem => Boolean(i))
+
+  // No modo BiS Teórico ('all'), aplica Auto-Traits + Efeitos Heroicos BiS em peças não possuídas!
+  const ownedEquipment: Record<number, OwnedEquipmentMeta> =
+    poolMode === 'all'
+      ? buildTheoreticalOwnedMeta(candidateItems, rawOwnedEquipment, weights)
+      : rawOwnedEquipment
 
   const bySlot: Record<string, CatalogEquipmentItem[]> = {}
   for (const it of candidateItems) {
@@ -2530,12 +2658,22 @@ export function optimizeTopBisFromArsenal(options: ArsenalOptimizeOptions, topN 
       skillCores: results[0].skillCores,
       unifiedMasteryNodes: options.masteryPreset?.unifiedNodes,
       overlayPull: null,
+      customSkills: options.customRotation?.skills,
+      customProfileLabel: options.customRotation?.label,
+      dynamicBar: options.customRotation?.activeSkillIds?.length
+        ? {
+            activeSkillIds: options.customRotation.activeSkillIds,
+            passiveSkillIds: options.customRotation.passiveSkillIds,
+            selectedSpecIds: options.customRotation.selectedSpecIds,
+            labelPt: options.customRotation.label,
+          }
+        : undefined,
     })
     anchorRefTimelineDps = refSim.dps
     anchorRefBonusDmg = refStats.bonusDmg ?? 0
   }
 
-  const finalTop = results.slice(0, Math.max(topN, 6)).map((r) => {
+  const finalTop = results.slice(0, Math.max(topN, 12)).map((r) => {
     if (mode === 'singleSkill') {
       return {
         ...r,
@@ -2553,6 +2691,16 @@ export function optimizeTopBisFromArsenal(options: ArsenalOptimizeOptions, topN 
       overlayPull: pull,
       anchorRefTimelineDps,
       anchorRefBonusDmg,
+      customSkills: options.customRotation?.skills,
+      customProfileLabel: options.customRotation?.label,
+      dynamicBar: options.customRotation?.activeSkillIds?.length
+        ? {
+            activeSkillIds: options.customRotation.activeSkillIds,
+            passiveSkillIds: options.customRotation.passiveSkillIds,
+            selectedSpecIds: options.customRotation.selectedSpecIds,
+            labelPt: options.customRotation.label,
+          }
+        : undefined,
     })
     return {
       ...r,
@@ -2562,7 +2710,10 @@ export function optimizeTopBisFromArsenal(options: ArsenalOptimizeOptions, topN 
     }
   })
 
-  if (pull) {
+  // Engine v3 DPS-First (sem dupla contagem de sliders em PvE puro):
+  // Quando não há pesos defensivos PvP ativos, a ordem final é 100% pelo DPS Real da Engine v3 APL!
+  const isPurePveDps = mode !== 'singleSkill' && !hasActiveDefenseWeights(weights)
+  if (pull || isPurePveDps) {
     finalTop.sort((a, b) => {
       if (a.allConstraintsMet !== b.allConstraintsMet) return a.allConstraintsMet ? -1 : 1
       return (b.timelineSim?.dps ?? b.trueDps) - (a.timelineSim?.dps ?? a.trueDps)

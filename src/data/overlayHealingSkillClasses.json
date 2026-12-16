@@ -1,5 +1,5 @@
 {
-  "build": "26231302",
+  "build": "27405975",
   "labels": {
     "direct_heal": "Cura direta",
     "periodic_heal": "Cura periódica",
@@ -39,6 +39,22 @@
         "direct_heal"
       ],
       "description": "Recupera [valor] de Vida ao abater um alvo e entra em um frenesi sangrento que aumenta o ataque crítico por 6s.",
+      "conditional": true
+    },
+    "968813679": {
+      "categories": [
+        "healing_modifier",
+        "shield"
+      ],
+      "description": "Cria um Escudo equivalente a [valor] da Vida do usuário por [valor]s para o usuário e membros da equipe dentro de um raio de 15m do usuário. Aumenta a Defesa Total em [valor] e a Cura Recebida em [valor]% enquanto o Escudo estiver ativo.",
+      "conditional": true
+    },
+    "968443016": {
+      "categories": [
+        "healing_modifier",
+        "shield"
+      ],
+      "description": "Cria um Escudo equivalente a [valor] da Vida do usuário por [valor]s para o usuário e membros da equipe dentro de um raio de 15m do usuário. Aumenta a Defesa Total em [valor] e a Cura Recebida em [valor]% enquanto o Escudo estiver ativo.",
       "conditional": true
     },
     "953414618": {
@@ -404,20 +420,6 @@
       "description": "Em um Bloqueio de Escudo, cria um Escudo com [valor] de Vida por [valor]s. Recarga 20s",
       "conditional": false
     },
-    "951425097": {
-      "categories": [
-        "shield"
-      ],
-      "description": "A recarga do Vórtice de Flechas é reduzida em [valor]%. Causa [valor]% do Dano Base ao primeiro inimigo atingido por Vórtice de Flechas e [valor]% do Dano Base a todos os inimigos em um raio de 3m do alvo inicial. Tem [valor]% de chance de aplicar Colisão: Empurrão e lançar o alvo no ar por 3s e remover um tipo de escudo. Ampliação de Dano +50% contra monstros. Transfere o efeito para outro alvo em um raio de 5m uma vez. Causa dano até 6 vezes.",
-      "conditional": true
-    },
-    "948628972": {
-      "categories": [
-        "shield"
-      ],
-      "description": "A recarga do Vórtice de Flechas é reduzida em [valor]%. Ignora Esquiva e causa [valor]% do Dano Base ao primeiro inimigo atingido por Vórtice de Flechas e [valor]% do Dano Base a todos os inimigos em um raio de 3m do alvo inicial. Tem [valor]% de chance de aplicar Colisão: Empurrão e lançar o alvo no ar por 3s e remover um tipo de escudo. Ampliação de Dano +50% contra monstros. Transfere o efeito para outro alvo em um raio de 5m uma vez. Causa dano até 6 vezes.",
-      "conditional": true
-    },
     "941282550": {
       "categories": [
         "mana_recovery"
@@ -516,14 +518,14 @@
       "categories": [
         "shield"
       ],
-      "description": "Transforma Disparo Rápido em [Expansão de Raios] Inflige ao alvo dano proporcional ao Dano Base e dano em cadeia a outros inimigos num raio de 5m do alvo em intervalos de 0,3s. O dano se propaga até 2 vezes, com 1 propagação extra caso o alvo esteja afligido por Encharcamento ou Geada. Quando o alvo está sob o efeito de Fraqueza: Nuvens de Trovão, amplia o dano em [valor]% por acúmulo. Não aplica Remoção de Escudo da especialização de Disparo Múltiplo Com Tempestade de Lâminas ativa, não aplica Expansão de Raios",
+      "description": "Transforma Disparo Rápido em Expansão de Raios. Inflige ao alvo dano proporcional ao Dano Base e dano em cadeia a outros inimigos num raio de 5m do alvo em intervalos de 0,3s. O dano se propaga até 2 vezes, com 1 propagação extra caso o alvo esteja afligido por Encharcamento ou Geada. Quando o alvo está sob o efeito de Fraqueza: Nuvens de Trovão, amplia o dano em [valor]% por acúmulo. Não aplica Remoção de Escudo da especialização de Disparo Múltiplo Com Tempestade de Lâminas ativa, não aplica Expansão de Raios",
       "conditional": true
     },
     "945532157": {
       "categories": [
         "shield"
       ],
-      "description": "Transforma Disparo Rápido em [Expansão de Geada]. Causa dano proporcional ao Dano Base a inimigos atingidos, com [valor]% de chance de aplicar Geada e Fraqueza, reduzindo a Velocidade de Movimento em [valor]% por [valor]s. Não aplica Remoção de Escudo da especialização de Disparo Múltiplo Quando Tempestade de Lâminas ou Expansão de Raios está ativa, não aplica Expansão de Geada",
+      "description": "Transforma Disparo Rápido em Expansão de Geada. Causa dano proporcional ao Dano Base a inimigos atingidos, com [valor]% de chance de aplicar Geada e Fraqueza, reduzindo a Velocidade de Movimento em [valor]% por [valor]s. Não aplica Remoção de Escudo da especialização de Disparo Múltiplo Quando Tempestade de Lâminas ou Expansão de Raios está ativa, não aplica Expansão de Geada",
       "conditional": true
     },
     "940010849": {
@@ -580,7 +582,7 @@
       "categories": [
         "shield"
       ],
-      "description": "Transforma Barreira de Contra-ataque em Barreira Obsessiva. Anula os efeitos Aumento de Chance de Bloqueio e Contra-ataque. Enquanto está ativa, causa [valor]% do Dano Base a cada 0,5s a todos os inimigos num raio de 3m, e cada acerto de Barreira Obsessiva reduz a recarga de Impacto de Escudo em [valor]s. Não aplica a especialização Barreira Concentrada de Barreira Obsessiva",
+      "description": "Transforma Barreira de Contra-ataque em Barreira Obsessiva. Anula os efeitos Aumento de Chance de Bloqueio e Contra-ataque. Enquanto está ativa, causa [valor]% do Dano Base a cada 0,5s a todos os inimigos num raio de 3m, e cada acerto de Barreira Obsessiva reduz a recarga de Impacto de Escudo e Ataque Perfurante em [valor]s. Não aplica a especialização Barreira Concentrada de Barreira Obsessiva",
       "conditional": true
     },
     "953222149": {
@@ -595,6 +597,13 @@
         "healing_modifier"
       ],
       "description": "Ao usar Habilidades de Cura em um aliado, aumenta a Cura em [valor]% por acúmulo. Ao acertar com Espírito de Batalha, aumenta o Dano Base em [valor]% por acúmulo.",
+      "conditional": true
+    },
+    "946863263": {
+      "categories": [
+        "shield"
+      ],
+      "description": "Aplica efeitos diurnos e noturnos ao usar a Especialização Expansão de Alvos de Barreira Abençoada e remove o efeito de redução de Contrato Demoníaco.",
       "conditional": true
     },
     "957531252": {
@@ -679,7 +688,7 @@
       "categories": [
         "shield"
       ],
-      "description": "Quando a Vida atinge 30% ou menos, concede um Escudo com [valor] de Vida que dura por [valor]s e aplica um efeito de Redução de Dano de [valor]. Recarga de 60s.",
+      "description": "Quando a Vida atinge 30% ou menos, concede um Escudo com [valor] de Vida que dura por [valor]s e aumenta o valor do Escudo em [valor] para cada Chance de Acerto à Distância. Aplica um efeito de Redução de Dano de [valor]. Recarga: 60s",
       "conditional": true
     },
     "964605501": {
@@ -693,14 +702,14 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Transforma Ataque Rasante numa habilidade contínua chamada Flecha da Ventania, que dispara Flechas sem interrupção. Reduz o custo de Mana base em [valor], mas aumenta o custo de Mana em [valor] a cada Flecha disparada. É possível atacar 30 vezes consecutivas. Cada ataque causa dano equivalente a [valor]% do Dano Base + [valor]. Ao acertar um ataque, aplica o efeito Na Mosca ao alvo por [valor]s e potencializa outras habilidades do Arco Longo. Na Mosca é acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "description": "Transforma Ataque Rasante numa habilidade contínua chamada Flecha da Ventania, que dispara Flechas sem interrupção. Reduz o custo de Mana base em [valor], mas aumenta o custo de Mana em [valor] a cada Flecha disparada. É possível atacar 30 vezes consecutivas. Cada ataque causa dano equivalente a [valor]% do Dano Base + [valor]. Ao acertar um ataque, aplica o efeito Na Mosca ao alvo por [valor]s e potencializa outras habilidades do Arco Longo. Na Mosca é acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "952388698": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Transforma Ataque Rasante numa habilidade contínua chamada Flecha da Ventania, que dispara Flechas sem interrupção. Reduz o custo de Mana base em [valor], mas aumenta o custo de Mana em [valor] a cada Flecha disparada. É possível atacar 30 vezes consecutivas. Cada ataque causa dano equivalente a [valor]% do Dano Base + [valor]. Ao acertar um ataque, aplica o efeito Na Mosca ao alvo por [valor]s e potencializa outras habilidades do Arco Longo. Na Mosca é acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "description": "Transforma Ataque Rasante numa habilidade contínua chamada Flecha da Ventania, que dispara Flechas sem interrupção. Reduz o custo de Mana base em [valor], mas aumenta o custo de Mana em [valor] a cada Flecha disparada. É possível atacar 30 vezes consecutivas. Cada ataque causa dano equivalente a [valor]% do Dano Base + [valor]. Ao acertar um ataque, aplica o efeito Na Mosca ao alvo por [valor]s e potencializa outras habilidades do Arco Longo. Na Mosca é acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "964341719": {
@@ -803,7 +812,7 @@
       "categories": [
         "lifesteal"
       ],
-      "description": "Defende-se de ataques. Ao bloquear um Ataque de Fúria enquanto estiver imóvel, causa [valor]% do Dano Base + [valor] de dano ao atacante. Ao bloquear um Ataque de Fúria dentro de 0,5s, o Ataque Vampírico também será ativado por [valor]s. Ataques de Ira não podem ser defendidos. Use os botões de direção para bloquear ataques enquanto se move 4m em direção à localização designada por 0,5s. Ao se defender de um Ataque de Fúria ou de Ira, causa [valor]% do Dano Base + [valor] de dano ao alvo atual e o Bloqueio de Ruptura se transforma em Golpe Imobilizante por 3s. Ativa o Ataque da Arma Secundária por 3s Atacar um alvo dentro de 6m com Bloqueio de Ruptura tem uma chance de [valor]% de aplicar Colisão: Empurrão. No estado de Colisão, a direção mais desfavorável ao alvo será aplicada. Alvos que colidem com paredes ficam Atordoados por [valor]s Ataque Vampírico Ao acertar um ataque, restaura Vida equivalente a [valor]% do dano causado. Resposta Habilidosa Use quando sofrer o efeito de Colisão: Prostração devido ao ataque de um monstro para remover imediatamente a Colisão: Prostração e usar Rolagem. Recarga de 30s",
+      "description": "Defende-se de ataques. Ao bloquear um Ataque de Fúria enquanto estiver imóvel, causa [valor]% do Dano Base + [valor] de dano ao atacante. Ao bloquear um Ataque de Fúria dentro de 0,5s, o Ataque Vampírico também será ativado por [valor]s. Ataques de Ira não podem ser defendidos. Use os comandos de direção para bloquear ataques enquanto se move 4m em direção à localização designada por 0,5s. Ao se defender de um Ataque de Fúria ou de Ira, causa [valor]% do Dano Base + [valor] de dano ao alvo atual e o Bloqueio de Ruptura se transforma em Golpe Imobilizante por 3s. Ativa o Ataque da Arma Secundária por 3s Atacar um alvo dentro de 6m com Bloqueio de Ruptura tem uma chance de [valor]% de aplicar Colisão: Empurrão. No estado de Colisão, a direção mais desfavorável ao alvo será aplicada. Alvos que colidem com paredes ficam Atordoados por [valor]s Ataque Vampírico Ao acertar um ataque, restaura Vida equivalente a [valor]% do dano causado. Resposta Habilidosa Use quando sofrer o efeito de Colisão: Prostração devido ao ataque de um monstro para remover imediatamente a Colisão: Prostração e usar Rolagem. Recarga de 30s",
       "conditional": true
     },
     "964135192": {
@@ -1167,7 +1176,7 @@
       "categories": [
         "lifesteal"
       ],
-      "description": "Quando Instintos de Assassino estiverem ativos, agora restauram Vida em [valor]% dos Acertos Críticos Corpo a Corpo, mas reduzem a Chance de Acerto em [valor]%.",
+      "description": "Quando Instinto Assassino estiver ativo, agora restaura Vida em [valor]% dos Acertos Críticos Corpo a Corpo, mas reduzem a Chance de Acerto em [valor]%.",
       "conditional": true
     },
     "941293337": {
@@ -1196,21 +1205,21 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Quando Ciclo Estelar está ativo, agora aumenta a Recuperação de Mana em [valor]% do Mana Máximo.",
+      "description": "Quando Ciclo Estelar está ativo, aumenta a Recuperação de Mana em [valor]% da quantidade de Mana Máxima.",
       "conditional": true
     },
     "981242658": {
       "categories": [
         "healing_modifier"
       ],
-      "description": "Quando Véu Eterno está ativo, agora aumenta a Cura Recebida em [valor]% e a Vida do Escudo Recebido em [valor]%, proporcionalmente ao nível de encantamento, em vez de aumentar a Vida do Escudo. Aumenta a Vida do Escudo Recebido em mais [valor]% a cada 1.000 de Vida Máxima, até 50.000.",
+      "description": "Quando Véu Eterno está ativo, aumenta a Cura Recebida em [valor]% e a Vida do Escudo Recebido em [valor]%, proporcional ao nível de encantamento, em vez de aumentar a Vida do Escudo. Aumenta a Vida do Escudo Recebido em mais [valor]% a cada 1.000 de Vida Máxima, até 50.000.",
       "conditional": true
     },
     "980652201": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Aumenta a Eficiência do Custo de Mana em [valor]% quando o Mana restante está em 33% ou menos.",
+      "description": "Aumenta a Eficiência do Custo de Mana em [valor]% quando a quantidade de Mana restante está em 33% ou menos.",
       "conditional": true
     },
     "980594532": {
@@ -1224,56 +1233,70 @@
       "categories": [
         "health_cost"
       ],
-      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao evocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
+      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao invocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
       "conditional": true
     },
     "953371305": {
       "categories": [
         "health_cost"
       ],
-      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao evocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
+      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao invocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
       "conditional": true
     },
     "953174723": {
       "categories": [
         "health_cost"
       ],
-      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao evocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
+      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao invocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
       "conditional": true
     },
     "981188443": {
       "categories": [
         "health_cost"
       ],
-      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao evocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
+      "description": "Habilidade especial que só pode ser aprimorada com um Livro de Evolução Precioso: Onipotência. Cria uma Muralha Defensiva de Guardião com raio de 5m no local-alvo, absorvendo 40% do dano sofrido pelos membros da equipe na área. Essa área dura [valor]s e tem Vida igual a [valor]% do Dano Base + [valor]. Os alvos afetados não podem receber uma nova Muralha Defensiva de Guardião por 45s. Efeito de Orbe Ao invocar a Muralha Defensiva de Guardião, cada Orbe na área é consumido e aumenta a Vida da Muralha Defensiva de Guardião em [valor]%.",
       "conditional": true
     },
     "979812962": {
       "categories": [
         "direct_heal"
       ],
-      "description": "Uma habilidade especial que só pode ser aprimorada com Livro de Evolução Precioso: Onipotência. Concede a um aliado 5 acúmulos de Restauração por [valor]s. Recupera Vida em [valor]% do Dano Base + [valor] de Vida ao sofrer um ataque enquanto o efeito de Restauração estiver ativo. Defender-se de um ataque de Fúria ou Ira com Habilidades Defensivas recupera Vida sem consumir nenhum acúmulo. Quando a vida ficar abaixo de 50%, multiplica a recuperação de Vida em [valor] e, quando a Vida ficar abaixo de 25%, multiplica a recuperação de Vida em [valor]. Só pode haver um efeito de Restauração aplicado a cada alvo, e a recuperação de Vida só pode ser ativada 1 vez por acúmulo.",
+      "description": "Uma habilidade especial que só pode ser aprimorada com Livro de Evolução Precioso: Onipotência. Concede a um aliado 5 acúmulos de Restauração por [valor]s. Recupera Vida em [valor]% do Dano Base + [valor] de Vida ao sofrer um ataque enquanto o efeito de Restauração estiver ativo. Defender-se de um ataque de Fúria ou Ira com Habilidades Defensivas recupera Vida sem consumir nenhum acúmulo. Quando a vida ficar abaixo de 50%, multiplica a recuperação de Vida em [valor] e, quando a Vida ficar abaixo de 25%, multiplica a recuperação de Vida em [valor]. Só pode haver um efeito de Restauração aplicado a cada alvo, e a recuperação de Vida só pode ser ativada 1 vez por segundo.",
       "conditional": true
     },
     "980965339": {
       "categories": [
         "shield"
       ],
-      "description": "Concede a um aliado um Escudo com Vida igual a [valor]% do Dano Base + [valor] por [valor]s. Devolve [valor]% do Mana gasto quando a Vida do Escudo acaba, encerrando o efeito. Compartilha a recarga com Toque de Cura e Cura Célere.",
+      "description": "Concede a um aliado um Escudo com Vida igual a [valor]% do Dano Base + [valor] por [valor]s. Devolve [valor]% do gasto de Mana quando a Vida do Escudo acaba, encerrando o efeito. O alvo afetado não pode receber outro efeito de Véu de Distorção de quem está conjurando por [valor]s. Compartilha a recarga com Toque de Cura e Cura Célere.",
       "conditional": true
     },
     "980760130": {
       "categories": [
         "shield"
       ],
-      "description": "Concede ao conjurador um Escudo com Vida igual a [valor]% do Dano Base + [valor] por [valor]s. Enquanto o Escudo estiver intacto, aumenta o Dano Base em [valor]%. Desativa Véu de Amplificação e reduz o Dano Base em [valor]% por [valor]s quando a Vida do Escudo acabar, encerrando o efeito.",
+      "description": "Concede ao conjurador um Escudo com Vida igual a [valor]% do Dano Base + [valor] por [valor]s. Enquanto o Escudo estiver intacto, amplia o Dano Base em [valor]%, aumenta a Vida do Escudo em [valor]% para cada 100 de Chance de Acerto Mágico e também amplia o Dano Base em [valor]%. Desativa Véu de Amplificação e reduz o Dano Base em [valor]% por [valor]s quando a Vida do Escudo acabar, encerrando o efeito.",
+      "conditional": true
+    },
+    "953408713": {
+      "categories": [
+        "shield"
+      ],
+      "description": "Concede ao conjurador um Escudo com Vida igual a [valor]% do Dano Base + [valor] por [valor]s. Enquanto o Escudo estiver intacto, amplia o Dano Base em [valor]%, aumenta a Vida do Escudo em [valor]% para cada 100 de Chance de Acerto Mágico e também amplia o Dano Base em [valor]%. Desativa Véu de Amplificação e reduz o Dano Base em [valor]% por [valor]s quando a Vida do Escudo acabar, encerrando o efeito.",
+      "conditional": true
+    },
+    "953404635": {
+      "categories": [
+        "shield"
+      ],
+      "description": "Concede a um aliado um Escudo com Vida igual a [valor]% do Dano Base + [valor] por [valor]s. Devolve [valor]% do gasto de Mana quando a Vida do Escudo acaba, encerrando o efeito. O alvo afetado não pode receber outro efeito de Véu de Distorção de quem está conjurando por [valor]s. Compartilha a recarga com Toque de Cura e Cura Célere.",
       "conditional": true
     },
     "980546685": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Recupera [valor] de Mana quando um Orbe se desintegra devido a outra habilidade. Se o Mana ficar abaixo de 50%, aumenta a restauração de Mana em [valor] vezes.",
+      "description": "Recupera [valor] de Mana quando um Orbe se desintegra devido a outra habilidade. Se a quantidade de Mana ficar abaixo de 50%, aumenta a restauração de Mana em [valor] vezes.",
       "conditional": true
     },
     "953390312": {
@@ -1287,7 +1310,7 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Aumenta a Vida do Escudo em [valor]%. Aumenta a Vida do Escudo em mais [valor]% para cada 1.000 de Mana Máximo, até 30.000.",
+      "description": "Aumenta a Vida do Escudo em [valor]%. Aumenta a Vida do Escudo em mais [valor]% para cada 1.000 de Mana Máx., até 30.000.",
       "conditional": false
     },
     "950785218": {
@@ -1350,7 +1373,7 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Reduz o Aumento do Mana Máximo da Amplificação de Mana em [valor]%, mas aumenta o Aumento da Vida Máxima da Amplificação de Mana em [valor]%.",
+      "description": "Reduz o Aumento da quantidade de Mana Máxima da Amplificação de Mana em [valor]%, mas aumenta o Aumento da Vida Máxima da Amplificação de Mana em [valor]%.",
       "conditional": false
     },
     "986521486": {
@@ -1420,14 +1443,14 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Canaliza paz interior para aumentar a Regeneração de Mana em [valor]% (duplica se o usuário estiver sob efeito de Encharcamento) por [valor]s. Se não estiver sob efeito de Encharcamento, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após o término da habilidade. A habilidade será encerrada se o usuário se mover.",
+      "description": "Canaliza paz interior para aumentar a Regeneração de Mana em [valor]% (duplica se o usuário estiver sob efeito de Encharcamento) por [valor]s. Se não estiver sob efeito de Encharcamento, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após o término da habilidade.",
       "conditional": true
     },
     "948953745": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Transforma a Especialização 1 de Paz Interior [Bênção do Trovão] em [Sombra do Trovão], que paira sobre os alvos e não pode ser esquivada ou purificada. Aplica Fraqueza: Nuvens de Trovão a um alvo aleatório dentro da área e causa dano equivalente a [valor]% do Dano Base por ativação durante [valor]s. Aumenta a Regeneração de Mana em [valor]% por [valor]s. Se quem conjurou estiver Encharcado, dobra a Ampliação de Regeneração de Mana. Caso contrário, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s quando a habilidade for encerrada.",
+      "description": "Transforma a Especialização 1 de Paz Interior, Bênção do Trovão, em [Sombra do Trovão], que tem alcance de 16m. Uma Sombra do Trovão paira sobre os alvos inimigos. Não pode ser esquivada ou purificada, e é removida quando a distância para o alvo supera os 20m. Cria um círculo com raio de 5m ao redor do inimigo sob Sombra do Trovão, fazendo cair raios 5 vezes por segundo. Causa [valor]% do Dano Base por ativação e aplica Fraqueza: Nuvens de Trovão a um inimigo aleatório dentro da área por [valor]s. Aumenta a Regeneração de Mana em [valor]% por [valor]s, mas qualquer movimento cancela o efeito. Se o conjurador estiver Encharcado, dobra a Ampliação de Regeneração de Mana. Caso não esteja Encharcado, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após movimentação.",
       "conditional": true
     },
     "952589208": {
@@ -1441,28 +1464,28 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Canaliza paz interior para aumentar a Regeneração de Mana em [valor]% (duplica se o usuário estiver sob efeito de Encharcamento) por [valor]s. Se não estiver sob efeito de Encharcamento, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após o término da habilidade. A habilidade será encerrada se o usuário se mover.",
+      "description": "Canaliza paz interior para aumentar a Regeneração de Mana em [valor]% (duplica se o usuário estiver sob efeito de Encharcamento) por [valor]s. Se não estiver sob efeito de Encharcamento, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após o término da habilidade.",
       "conditional": true
     },
     "948902098": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Transforma a Especialização 1 de Paz Interior [Bênção do Trovão] em [Sombra do Trovão], que paira sobre os alvos e não pode ser esquivada ou purificada. Aplica Fraqueza: Nuvens de Trovão a um alvo aleatório dentro da área e causa dano equivalente a [valor]% do Dano Base por ativação durante [valor]s. Aumenta a Regeneração de Mana em [valor]% por [valor]s. Se quem conjurou estiver Encharcado, dobra a Ampliação de Regeneração de Mana. Caso contrário, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s quando a habilidade for encerrada.",
+      "description": "Transforma a Especialização 1 de Paz Interior, Bênção do Trovão, em [Sombra do Trovão], que tem alcance de 16m. Uma Sombra do Trovão paira sobre os alvos inimigos. Não pode ser esquivada ou purificada, e é removida quando a distância para o alvo supera os 20m. Cria um círculo com raio de 5m ao redor do inimigo sob Sombra do Trovão, fazendo cair raios 5 vezes por segundo. Causa [valor]% do Dano Base por ativação e aplica Fraqueza: Nuvens de Trovão a um inimigo aleatório dentro da área por [valor]s. Aumenta a Regeneração de Mana em [valor]% por [valor]s, mas qualquer movimento cancela o efeito. Se o conjurador estiver Encharcado, dobra a Ampliação de Regeneração de Mana. Caso não esteja Encharcado, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após movimentação.",
       "conditional": true
     },
     "952392617": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Cria uma área circular com um raio de 5m e uma zona em forma de cone à frente onde relâmpagos atingem 5 vezes por segundo, causando [valor]% do Dano Base a um inimigo aleatório dentro do alcance a cada vez por [valor]s. A habilidade é desativada se o usuário se mover. Aumenta a Regeneração de Mana em [valor]% por [valor]s. Se o usuário estiver Encharcado, a Ampliação de Regeneração de Mana será dobrada. Caso contrário, a Eficiência do Custo de Mana aumenta em [valor]% por [valor]s após o término da habilidade.",
+      "description": "Cria uma área circular com um raio de 5m e uma zona em forma de cone à frente onde relâmpagos atingem 5 vezes por segundo, causando [valor]% do Dano Base a um inimigo aleatório dentro do alcance a cada vez por [valor]s. A habilidade termina se o usuário se mover. Aumenta a Regeneração de Mana em [valor]% por [valor]s. Se o usuário estiver Encharcado, a Ampliação de Regeneração de Mana será dobrada. Caso contrário, a Eficiência do Custo de Mana aumenta em [valor]% por [valor]s após o término da habilidade.",
       "conditional": true
     },
     "968523013": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Canaliza paz interior para aumentar a Regeneração de Mana em [valor]% (duplica se o usuário estiver sob efeito de Encharcamento) por [valor]s. Se não estiver sob efeito de Encharcamento, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após o término da habilidade. A habilidade será encerrada se o usuário se mover.",
+      "description": "Canaliza paz interior para aumentar a Regeneração de Mana em [valor]% (duplica se o usuário estiver sob efeito de Encharcamento) por [valor]s. Se não estiver sob efeito de Encharcamento, aumenta a Eficiência do Custo de Mana em [valor]% por [valor]s após o término da habilidade.",
       "conditional": true
     },
     "963413351": {
@@ -1483,21 +1506,21 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968448673": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968514216": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968487638": {
@@ -1505,7 +1528,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968554218": {
@@ -1513,7 +1536,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "945877508": {
@@ -1521,7 +1544,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer a todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento passa a ser o dobro daquele de Bombas de Fogo Concentradas, mas o dano aumenta em até [valor]% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "944620738": {
@@ -1529,7 +1552,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até [valor]%, mas aplica os efeitos a um único alvo e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "947004929": {
@@ -1537,7 +1560,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "944664579": {
@@ -1545,7 +1568,95 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "943895539": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "943830028": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "943764514": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944267127": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945599817": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945534326": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945468833": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944136262": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945206888": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945141395": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945075927": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "945871168": {
@@ -1553,7 +1664,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer a todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento passa a ser o dobro daquele de Bombas de Fogo Concentradas, mas o dano aumenta em até [valor]% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "944685935": {
@@ -1561,7 +1672,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até [valor]%, mas aplica os efeitos a um único alvo e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "945821214": {
@@ -1569,7 +1680,7 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "944638781": {
@@ -1577,7 +1688,95 @@
         "anti_heal",
         "healing_modifier"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área com um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura por [valor]s, e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944484076": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944418585": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944353073": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. O tempo de carregamento amplia o dano em até 120%, aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944659666": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945796230": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945730737": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945665244": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de Enfraquecer todos os inimigos em uma área em um raio de 3m do alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura a todos os inimigos em uma área em um raio de 3m do alvo. Muda o tempo de carregamento para o dobro do tempo de carregamento de Bombas de Fogo Concentradas, mas o tempo de carregamento amplia o dano em até [valor]% e aplica 5 acúmulos de Queimadura e aumenta a área em até 4m. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Amplia o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "944201745": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945403364": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945337873": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
+      "conditional": true
+    },
+    "945272379": {
+      "categories": [
+        "anti_heal",
+        "healing_modifier"
+      ],
+      "description": "Transforma a Especialização 1 da Explosão de Bombas de Fogo, de Bombas de Fogo Concentradas em Bombas de Fogo Pesadas. É uma Habilidade Corpo a Corpo de 3m de alcance que pode ser reutilizada ao atingir um alvo como um Ataque Pesado (máx. de 3 vezes). Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. O tempo de carregamento passa a ser metade daquele de Bombas de Fogo Concentradas, mas só se aplica a um alvo. Tem uma chance de [valor]% de Enfraquecer o alvo por [valor]s, reduzindo a Cura Recebida em [valor]%. Tem uma chance de [valor]% de aplicar 2 acúmulos de Fraqueza: Queimadura. O tempo de carregamento amplia o dano em até 120% e aplica 5 acúmulos de Queimadura. A Queimadura dura [valor]s e causa [valor]% do Dano Base + [valor] de dano por acúmulo. Acumulável até 10 vezes. Aumenta o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "963554236": {
@@ -1591,84 +1790,84 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968873501": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968441077": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968670316": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968539117": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "967890474": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968506613": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968441375": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968737050": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968572149": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968604762": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968473553": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem [valor]% de chance de aplicar 2 acúmulos de Fraqueza: Queimadura (3 acúmulos em caso de Acerto Crítico) a todos os inimigos em um raio de 3m do alvo. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de todas as Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968575584": {
@@ -1696,21 +1895,21 @@
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Acertos Críticos aplicam um acúmulo adicional de Fraqueza: Queimadura. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Acertos Críticos aplicam um acúmulo adicional de Fraqueza: Queimadura. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968544150": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Acertos Críticos aplicam um acúmulo adicional de Fraqueza: Queimadura. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Acertos Críticos aplicam um acúmulo adicional de Fraqueza: Queimadura. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968609715": {
       "categories": [
         "mana_recovery"
       ],
-      "description": "Uma Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Acertos Críticos aplicam um acúmulo adicional de Fraqueza: Queimadura. Pode ser usada até 3 vezes consecutivas. Cada uso adicional reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Aumenta o dano em [valor]% contra monstros.",
+      "description": "Habilidade de Fogo que causa [valor]% do Dano Base + [valor] de dano. Tem uma chance de [valor]% de aplicar Fraqueza: Queimadura a todos os inimigos em um raio de 3m do alvo. Acertos Críticos aplicam um acúmulo adicional de Fraqueza: Queimadura. Pode ser usada até 3 vezes consecutivas. Cada uso consecutivo reduz o tempo de conjuração, mas aumenta o Custo de Mana. Queimadura causa [valor]% do Dano Base + [valor] de dano a cada segundo por acúmulo durante [valor]s. Acumulável até 10 vezes. O dano de Fraqueza: Queimadura de Habilidades de Fogo é equivalente a Explosão de Bombas de Fogo. Amplia o dano contra monstros em [valor]%.",
       "conditional": true
     },
     "968444424": {
@@ -1740,7 +1939,7 @@
         "direct_heal",
         "shield"
       ],
-      "description": "Defende-se de ataques. Ao se defender de um Ataque de Fúria enquanto está imóvel, regenera [valor] de Vida, cria um escudo equivalente a [valor]% da Vida Máxima por [valor]s e a Técnica de Sobrevivência com Escudo se transforma em Golpe Retaliatório por 1,5s. Ataques de Ira não podem ser defendidos. Use os botões de direção para se defender de ataques enquanto se move 4m na direção designada por 0,5s. Ao se defender de um Ataque de Fúria ou de Ira, cria um escudo equivalente a [valor]% da Vida Máxima por [valor]s e a Técnica de Sobrevivência com Escudo se transforma em Golpe Retaliatório por 1,5s. Resposta Habilidosa Use ao ficar sob efeito de Colisão: Prostração devido ao ataque de um monstro para remover imediatamente a Colisão: Prostração e usar Rolagem. Recarga de 30s",
+      "description": "Defende-se de ataques. Ao se defender de um Ataque de Fúria enquanto está imóvel, regenera [valor] de Vida, cria um escudo equivalente a [valor]% da Vida Máxima por [valor]s e a Técnica de Sobrevivência com Escudo se transforma em Golpe Retaliatório por 1,5s. Ataques de Ira não podem ser defendidos. Use comandos de direção para se defender de ataques enquanto se move 4m na direção designada por 0,5s. Ao se defender de um Ataque de Fúria ou de Ira, cria um escudo equivalente a [valor]% da Vida Máxima por [valor]s e a Técnica de Sobrevivência com Escudo se transforma em Golpe Retaliatório por 1,5s. Resposta Habilidosa Use ao ficar sob efeito de Colisão: Prostração devido ao ataque de um monstro para remover imediatamente a Colisão: Prostração e usar Rolagem. Recarga de 30s",
       "conditional": true
     },
     "953599220": {
@@ -1769,7 +1968,7 @@
         "direct_heal",
         "mana_recovery"
       ],
-      "description": "Ao Esquivar ou bloquear um ataque usando Bloqueio de Escudo, Técnica de Sobrevivência com Escudo restaura a Vida em [valor]. Esquivar de um ataque restaura o Mana em [valor], e ao bloquear um ataque usando Bloqueio de Escudo, Técnica de Sobrevivência com Escudo restaura [valor]% ([valor]% contra monstros) do dano bloqueado como Mana. Cada Técnica de Sobrevivência com Escudo pode ativar a restauração de Vida e Mana até 30 vezes.",
+      "description": "Ao Esquivar ou bloquear um ataque usando Bloqueio de Escudo, Técnica de Sobrevivência com Escudo restaura a Vida em [valor]. Esquivar de um ataque restaura Mana em [valor], e ao bloquear um ataque usando Bloqueio de Escudo, Técnica de Sobrevivência com Escudo restaura [valor]% ([valor]% contra monstros) do dano bloqueado como Mana. Cada Técnica de Sobrevivência com Escudo pode ativar a restauração de Vida e Mana até 30 vezes.",
       "conditional": true
     },
     "964473303": {
@@ -1927,7 +2126,7 @@
       "categories": [
         "direct_heal"
       ],
-      "description": "Contrato Vampírico agora também causa a mesma quantidade de dano ao inimigo, recuperando a Vida de um alvo amigável.",
+      "description": "Contrato Vampírico agora também causa a mesma quantidade de dano ao inimigo e recupera a Vida de um alvo amigável.",
       "conditional": false
     },
     "967400049": {
@@ -2011,15 +2210,22 @@
       "categories": [
         "healing_modifier"
       ],
-      "description": "Aumenta a Defesa à Distância, Corpo a Corpo e Mágica de um aliado em [valor]% por [valor]s. Além disso, aumenta a Cura Recebida em [valor]% durante o dia e aumenta a Tolerância à Distância, Corpo a Corpo e Mágica em [valor] durante a noite. Nos primeiros [valor]s, o efeito é [valor] vezes superior à quantidade base. O alvo afetado não pode receber o efeito de Barreira Abençoada de outro usuário por [valor]s.",
+      "description": "Aumenta a Defesa à Distância, Corpo a Corpo e Mágica de um aliado em [valor]% por [valor]s. Além disso, aumenta a Cura Recebida em [valor]% durante o dia e aumenta a Tolerância à Distância, Corpo a Corpo e Mágica em [valor] durante a noite. Nos primeiros [valor]s, o efeito é multiplicado em [valor]. O alvo afetado não pode receber o efeito de Barreira Abençoada de outro usuário por [valor]s.",
       "conditional": false
     },
     "968489259": {
       "categories": [
         "healing_modifier"
       ],
-      "description": "Cria uma área de [valor]m no local designado e aumenta a Defesa à Distância, Corpo a Corpo e Mágica dos membros da equipe dentro da área em [valor]% por [valor]s. Além disso, aumenta a Cura Recebida em [valor]% durante o dia e aumenta a Tolerância à Distância, Corpo a Corpo e Mágica em [valor] durante a noite. O alvo afetado não pode receber o efeito de Barreira Abençoada de outro usuário por [valor]s.",
-      "conditional": false
+      "description": "Cria uma área com raio de [valor]m no local designado e aumenta a Defesa à Distância, Corpo a Corpo e Mágica dos membros da equipe dentro da área em [valor]% por [valor]s. Além disso, aumenta a Cura Recebida em [valor]% durante o dia e aumenta a Tolerância à Distância, Corpo a Corpo e Mágica em [valor] durante a noite. O alvo afetado não pode receber o efeito de Barreira Abençoada de outro usuário por [valor]s.",
+      "conditional": true
+    },
+    "959368737": {
+      "categories": [
+        "healing_modifier"
+      ],
+      "description": "Aumenta em [valor]% por [valor]s a Defesa à Distância, Corpo a Corpo e Mágica de um alvos amigáveis num raio de 7,5m do conjurador. Além disso, aumenta a Cura Recebida em [valor]% durante o dia e aumenta a Tolerância à Distância, Corpo a Corpo e Mágica em [valor] durante a noite. O uso da Especialização 3 de Barreira Abençoada, Duração do Efeito ▲, prolonga a duração do efeito em [valor]s. A duração de Chamado Espiritual não é afetada pelo atributo Duração da Vantagem.",
+      "conditional": true
     },
     "951412222": {
       "categories": [
@@ -2193,56 +2399,56 @@
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s. Alvos afetados não podem receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "968460892": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s. O alvo afetado não pode receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "968501254": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s. O alvo afetado não pode receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "951393801": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s. O alvo afetado não pode receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "948590919": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a um aliado por [valor]s. O alvo afetado não pode receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "968435715": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s. Alvos afetados não podem receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "951391054": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s. Alvos afetados não podem receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "948624156": {
       "categories": [
         "shield"
       ],
-      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s.",
+      "description": "Concede um Escudo com Vida equivalente a [valor]% do Dano Base + [valor] a todos os membros da equipe dentro do Alcance de Ataque por [valor]s. Alvos afetados não podem receber o efeito Parede Invencível de outro usuário por [valor]s.",
       "conditional": false
     },
     "964594181": {
@@ -2250,7 +2456,7 @@
         "healing_modifier",
         "mana_recovery"
       ],
-      "description": "Aumenta a Regeneração de Mana em [valor] e a Cura em [valor]% por acúmulo durante [valor]s quando o usuário ativa uma Vantagem usando Habilidades Ativas em um alvo amigável. Acumulável até 10 vezes.",
+      "description": "Aumenta a Regeneração de Mana em [valor] e a Cura em [valor]% por acúmulo durante [valor]s quando o usuário conjura uma Vantagem usando Habilidades Ativas em um alvo amigável. Acumulável até 5 vezes.",
       "conditional": true
     }
   }

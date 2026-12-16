@@ -6,6 +6,30 @@
 import { SKILL_CORE_EFFECTS, type SkillCoreEffectDef } from './skillCoreEffects'
 import { SKILL_CORES_CATALOG, SKILL_CORE_BY_ID, type SkillCoreEntry } from './skillCoresCatalog'
 import { BIS_PRESETS, type BisPreset } from './arsenalOptimizer'
+import rawCommunityBuilds from '../data/communityBuilds.json'
+import type { BuildSkillCores } from './types'
+
+export interface CommunitySharedBuild {
+  id: string
+  title: string
+  author: string
+  guild?: string
+  weaponMain: string
+  weaponOff: string
+  mode: 'pve' | 'pvp'
+  patch?: string
+  summary: string
+  skillCores: BuildSkillCores
+  activeSkillIds: string[]
+  passiveSkillIds: string[]
+  selectedSpecIds: string[]
+  createdAt: string
+  verified?: boolean
+}
+
+export const COMMUNITY_BUILDS: CommunitySharedBuild[] = Array.isArray(rawCommunityBuilds)
+  ? (rawCommunityBuilds as CommunitySharedBuild[]).map((b) => ({ ...b }))
+  : []
 
 export interface HotDataBundle {
   version: string
@@ -14,6 +38,7 @@ export interface HotDataBundle {
   skillCoreEffects?: Record<string, SkillCoreEffectDef>
   skillCoresCatalog?: SkillCoreEntry[]
   bisPresets?: BisPreset[]
+  communityBuilds?: CommunitySharedBuild[]
 }
 
 export interface HotDataApplySummary {
@@ -21,6 +46,7 @@ export interface HotDataApplySummary {
   updatedEffects: number
   updatedCores: number
   updatedPresets: number
+  updatedCommunityBuilds: number
 }
 
 let activeHotDataVersion: string | null = null
@@ -70,11 +96,26 @@ export function applyHotDataBundle(bundle: HotDataBundle | null | undefined): Ho
     }
   }
 
+  let updatedCommunityBuilds = 0
+  if (Array.isArray(bundle.communityBuilds)) {
+    for (const cb of bundle.communityBuilds) {
+      if (!cb?.id || !cb.title || !cb.weaponMain) continue
+      const existingIdx = COMMUNITY_BUILDS.findIndex((x) => x.id === cb.id)
+      if (existingIdx >= 0) {
+        COMMUNITY_BUILDS[existingIdx] = cb
+      } else {
+        COMMUNITY_BUILDS.push(cb)
+      }
+      updatedCommunityBuilds += 1
+    }
+  }
+
   activeHotDataVersion = bundle.version
   return {
     version: bundle.version,
     updatedEffects,
     updatedCores,
     updatedPresets,
+    updatedCommunityBuilds,
   }
 }

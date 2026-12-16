@@ -10,7 +10,7 @@ interface Props {
   onSaveProfile: (profile: CharacterCombatProfile) => Promise<void>
   onDeleteProfile: (profileId: string) => Promise<void>
   onApplyProfile: (profile: CharacterCombatProfile) => Promise<void>
-  onOpenBisOptimizer?: () => void
+  onOpenBisOptimizer?: (profile: CharacterCombatProfile, linkedBuild: Build | null) => void
   onFlash: (msg: string) => void
 }
 
@@ -160,7 +160,7 @@ export function CharacterCombatProfilesPanel({
                     )}
                   </div>
                   <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>
-                    {slotCount > 0 ? `${slotCount}/14 peças` : 'Sem peças'}
+                    {slotCount > 0 ? `${slotCount}/15 peças` : 'Sem peças'}
                     {p.masteryPresetId ? ' · Maestria ✓' : ''}
                     {p.runePresetId ? ' · Runas ✓' : ''}
                   </div>
@@ -199,7 +199,15 @@ export function CharacterCombatProfilesPanel({
                 ✅ Aplicar Perfil
               </button>
               {onOpenBisOptimizer && (
-                <button className="tl-btn-ghost" onClick={onOpenBisOptimizer} style={{ fontSize: '0.75rem' }}>
+                <button
+                  className="tl-btn-ghost"
+                  onClick={async () => {
+                    await onApplyProfile(selected)
+                    onOpenBisOptimizer(selected, linkedBuild)
+                  }}
+                  title="Aplica este perfil (Build + Maestrias + Artefatos + Runas) e já abre o Otimizador BiS com as armas e núcleos dele"
+                  style={{ fontSize: '0.75rem' }}
+                >
                   🎯 Abrir no BiS
                 </button>
               )}
@@ -240,7 +248,7 @@ export function CharacterCombatProfilesPanel({
                 <option value="">— Nenhum conjunto selecionado —</option>
                 {characterBuilds.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {b.name} ({Object.keys(b.equippedSlots ?? {}).length}/14 peças)
+                    {b.name} ({Object.keys(b.equippedSlots ?? {}).length}/15 peças)
                   </option>
                 ))}
               </select>

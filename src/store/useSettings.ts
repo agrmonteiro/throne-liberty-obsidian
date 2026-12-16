@@ -5,6 +5,7 @@ import type { UiScalePref } from '../hooks/useAutoScale'
 // Todos os 10 temas do design system Obsidian Command
 export type Theme =
   | 'dark'           // Obsidian (dark padrão)
+  | 'parchment'      // Pergaminho Suave (claro fosco, sem branco puro)
   | 'light'          // Ivory Scroll
   | 'blood-dragon'   // Crimson guild
   | 'arcane'         // Deep violet
@@ -18,6 +19,7 @@ export type Theme =
 // Mapa tema → classe CSS do body
 export const THEME_CLASS: Record<Theme, string> = {
   'dark':         '',
+  'parchment':    'theme-parchment',
   'light':        'theme-light',
   'blood-dragon': 'theme-blood-dragon',
   'arcane':       'theme-arcane',

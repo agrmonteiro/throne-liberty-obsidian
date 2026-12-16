@@ -36,7 +36,8 @@ async function exportBundle() {
     entry,
     `export { SKILL_CORE_EFFECTS } from '${path.join(ROOT, 'src/engine/skillCoreEffects.ts').replace(/\\/g, '/')}'\n` +
     `export { SKILL_CORES_CATALOG } from '${path.join(ROOT, 'src/engine/skillCoresCatalog.ts').replace(/\\/g, '/')}'\n` +
-    `export { BIS_PRESETS } from '${path.join(ROOT, 'src/engine/arsenalOptimizer.ts').replace(/\\/g, '/')}'\n`,
+    `export { BIS_PRESETS } from '${path.join(ROOT, 'src/engine/arsenalOptimizer.ts').replace(/\\/g, '/')}'\n` +
+    `export { COMMUNITY_BUILDS } from '${path.join(ROOT, 'src/engine/hotData.ts').replace(/\\/g, '/')}'\n`,
     'utf-8',
   )
 
@@ -57,6 +58,7 @@ async function exportBundle() {
     skillCoreEffects: mod.SKILL_CORE_EFFECTS,
     skillCoresCatalog: mod.SKILL_CORES_CATALOG,
     bisPresets: mod.BIS_PRESETS,
+    communityBuilds: mod.COMMUNITY_BUILDS,
   }
   const manifest = {
     version,
@@ -66,6 +68,7 @@ async function exportBundle() {
       skillCoreEffects: Object.keys(mod.SKILL_CORE_EFFECTS).length,
       skillCoresCatalog: mod.SKILL_CORES_CATALOG.length,
       bisPresets: mod.BIS_PRESETS.length,
+      communityBuilds: mod.COMMUNITY_BUILDS.length,
     },
   }
 
@@ -108,7 +111,7 @@ const bundleJson = JSON.stringify(bundle)
 const manifestJson = JSON.stringify(manifest, null, 2)
 
 console.log(`[hot-data] Versão: ${version}`)
-console.log(`[hot-data] Contagens: ${manifest.counts.skillCoreEffects} efeitos · ${manifest.counts.skillCoresCatalog} núcleos · ${manifest.counts.bisPresets} presets BiS`)
+console.log(`[hot-data] Contagens: ${manifest.counts.skillCoreEffects} efeitos · ${manifest.counts.skillCoresCatalog} núcleos · ${manifest.counts.bisPresets} presets BiS · ${manifest.counts.communityBuilds} builds comunidade`)
 console.log(`[hot-data] Tamanho do bundle: ${(Buffer.byteLength(bundleJson) / 1024).toFixed(1)} KB`)
 
 if (dryRun) {

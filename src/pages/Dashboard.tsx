@@ -3,7 +3,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import { useBuilds } from '../store/useBuilds'
 import { useCharacters } from '../store/useCharacters'
 import { useOverlay } from '../hooks/useOverlay'
-import { calcTrueDps, critChanceFromStat, heavyChanceFromStat } from '../engine/calculator'
+import { critChanceFromStat, heavyChanceFromStat } from '../engine/calculator'
+import { calcBuildDpsV3 } from '../engine/rotationProfile'
 import { hasCustomBaseLayer } from '../engine/characterLayers'
 import { syncAccountFromLogin } from '../engine/accountSync'
 import { useT } from '../i18n/useT'
@@ -104,14 +105,14 @@ export function Dashboard({ onNavigate }: Props): React.ReactElement {
   const dpsData = useMemo(
     () =>
       buildList
-        .map((b) => ({ name: b.name.slice(0, 22), dps: calcTrueDps(b.stats), id: b.id }))
+        .map((b) => ({ name: b.name.slice(0, 22), dps: calcBuildDpsV3(b), id: b.id }))
         .sort((a, b) => b.dps - a.dps),
     [buildList],
   )
 
   const best = dpsData[0]
   const active = activeBuildId ? builds[activeBuildId] : null
-  const activeDps = active ? calcTrueDps(active.stats) : 0
+  const activeDps = active ? calcBuildDpsV3(active) : 0
   const activeCrit = active ? critChanceFromStat(active.stats.critHitChance + (active.stats.bossCritChance || 0), active.stats.targetEndurance) * 100 : 0
   const activeHeavy = active ? heavyChanceFromStat(active.stats.heavyAttackChance + (active.stats.bossHeavyChance || 0)) * 100 : 0
 
@@ -345,7 +346,7 @@ export function Dashboard({ onNavigate }: Props): React.ReactElement {
             <div className="tl-panel">
               <div className="tl-eyebrow" style={{ marginBottom: 8 }}>DPS Real por Build (c/ CDR & Vel. Ataque)</div>
               <ResponsiveContainer width="100%" height={Math.max(160, dpsData.length * 42)}>
-                <BarChart data={dpsData} layout="vertical" margin={{ left: 8, right: 48 }}>
+                <BarChart data={dpsData} layout="vertical" margin={{ left: 8, right: 84 }}>
                   <XAxis type="number" tick={{ fontSize: 10, fontFamily: 'JetBrains Mono, monospace', fill: '#7a8099' }} />
                   <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#e2e4ec' }} width={140} />
                   <Tooltip

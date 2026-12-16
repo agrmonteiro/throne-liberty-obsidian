@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "build": "26231302",
+  "build": "27405975",
   "npcs": {
     "10220001": {
       "name": "Calanthia da Destruição",
@@ -828,8 +828,8 @@
       "level": 55
     },
     "10220032": {
-      "name": "Bruxo Possuído",
-      "english": "Possessed Wizard",
+      "name": "Bruxo Possuído_x0009_",
+      "english": "Possessed Wizard_x0009_",
       "row": "L11_M_EvilSpirit_ShadowMage_001",
       "nameOrigin": "localized",
       "rank": "normal",
@@ -839,8 +839,8 @@
       "level": 55
     },
     "10220038": {
-      "name": "Bruxo Possuído",
-      "english": "Possessed Wizard",
+      "name": "Bruxo Possuído_x0009_",
+      "english": "Possessed Wizard_x0009_",
       "row": "L11_M_EvilSpirit_ShadowMage_002",
       "nameOrigin": "localized",
       "rank": "normal",
@@ -5403,10 +5403,10 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
-    "9990453": {
+    "9990396": {
       "name": "Nicolas",
       "english": "Nicolas",
-      "row": "FD_CT_GD_Seller_MaleA_0002_004",
+      "row": "FD_CT_GD_Seller_MaleA_0002_003",
       "nameOrigin": "localized",
       "rank": "normal",
       "rankSource": "creature-rank",
@@ -5447,10 +5447,10 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
-    "9990560": {
+    "9990559": {
       "name": "Arnold",
       "english": "Arnold",
-      "row": "FD_CT_L04_BattleGroundMerChantA_0001_003",
+      "row": "FD_CT_L04_BattleGroundMerChantA_0001_002",
       "nameOrigin": "localized",
       "rank": "normal",
       "rankSource": "creature-rank",
@@ -6038,6 +6038,17 @@
       "rank": "normal",
       "rankSource": "creature-rank",
       "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10140241": {
+      "name": "Boneco Poderoso para Prática",
+      "english": "Powerful Practice Dummy",
+      "row": "FD_M_Scarecrow_Sandbag_0003_001",
+      "nameOrigin": "localized",
+      "rank": "boss",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Boss",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
@@ -9412,9 +9423,9 @@
       "english": "Wraith Archer",
       "row": "CCG_FI_M_AntiKingArmy_SoulArcher_001",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
@@ -9423,9 +9434,9 @@
       "english": "Wraith Archer",
       "row": "CCG_FI_M_AntiKingArmy_SoulArcher_002",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
@@ -9434,9 +9445,9 @@
       "english": "Wraith Arbiter",
       "row": "CCG_FI_M_AntiKingArmy_SoulKnight_001",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
@@ -9456,9 +9467,9 @@
       "english": "Wraith Wizard",
       "row": "CCG_FI_M_AntiKingArmy_SoulMage_001",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
@@ -9621,9 +9632,9 @@
       "english": "Wraith Arbiter",
       "row": "FI_FD_M_AntiKingArmy_LowCommander_001",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
@@ -9661,13 +9672,13 @@
       "level": 1
     },
     "1000118": {
-      "name": "Talus",
-      "english": "Talus",
+      "name": "Golem de Lumena",
+      "english": "Lumena Golem",
       "row": "FI_FD_M_Golem_Talus_S100D_001",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "nameOrigin": "localized",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 60
     },
@@ -19648,10 +19659,10 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
-    "9990379": {
+    "9990295": {
       "name": "Nikolai",
       "english": "Nikolai",
-      "row": "FD_CT_GD_Seller_MaleA_0002_002",
+      "row": "FD_CT_GD_Seller_MaleA_0002_001",
       "nameOrigin": "localized",
       "rank": "normal",
       "rankSource": "creature-rank",
@@ -22128,9 +22139,9 @@
       "english": "Crackel",
       "row": "CCG_L02_M_Crab_Shell_001",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 7
     },
@@ -22425,9 +22436,9 @@
       "english": "Search Squad Captain Neira",
       "row": "CCG_M_AntiKingArmy_SoulMage_S110B",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 5
     },
@@ -22436,9 +22447,9 @@
       "english": "Search Squad Captain Neira",
       "row": "CCG_M_AntiKingArmy_SoulMage_S110B_002",
       "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 5
     },
@@ -49485,9 +49496,9 @@
       "english": "Clay",
       "row": "CCG_L04_CT_Named_ClayDark_001",
       "nameOrigin": "localized",
-      "rank": "elite",
+      "rank": "boss",
       "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "creatureRank": "ETLCreatureRank::Boss",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 54
     },
@@ -57977,9 +57988,9 @@
       "english": "Hela",
       "row": "CCG_L04_M_AntiKingArmy_SoulMage_S100C_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 55
     },
@@ -58109,9 +58120,9 @@
       "english": "Stallof",
       "row": "CCG_L04_M_BlackDwarf_Commander_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 54
     },
@@ -58120,9 +58131,9 @@
       "english": "Bagott",
       "row": "CCG_L04_M_BlackDwarf_Commander_Explore",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 54
     },
@@ -58351,9 +58362,9 @@
       "english": "Red Hammerhead",
       "row": "CCG_L04_M_MudShark_Mega_S100A_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 53
     },
@@ -58395,9 +58406,9 @@
       "english": "Mutant Chef",
       "row": "CCG_L04_M_Mutant_Chef_Wave",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 55
     },
@@ -58428,9 +58439,9 @@
       "english": "Shupenir",
       "row": "CCG_L04_M_ThornFlowerArmy_Commander_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 55
     },
@@ -58604,9 +58615,9 @@
       "english": "Water Golem Commander",
       "row": "CCG_L04_M_WaterGolem_RageKnight_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 51
     },
@@ -58615,9 +58626,9 @@
       "english": "Water Golem Commander",
       "row": "CCG_L04_M_WaterGolem_RageKnight_002",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 51
     },
@@ -58626,9 +58637,9 @@
       "english": "Water Golem Commander",
       "row": "CCG_L04_M_WaterGolem_RageKnight_003",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 51
     },
@@ -58659,9 +58670,9 @@
       "english": "Namera",
       "row": "CCG_L04_M_Wraith_Demon_S100A",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 55
     },
@@ -58758,9 +58769,9 @@
       "english": "Archwizard Royal Guard",
       "row": "CCG_M_ImmortalGuardian_Berserker_001",
       "nameOrigin": "localized",
-      "rank": "boss",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Boss",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 50
     },
@@ -80148,303 +80159,6 @@
       "creatureSubRank": "ETLCreatureSubRank::SubRank_01",
       "level": 50
     },
-    "10270015": {
-      "name": "Anão Franco-atirador",
-      "english": "Dwarf Sniper",
-      "row": "M_BlackDwarf_Archer_S120A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270018": {
-      "name": "Anão Franco-atirador",
-      "english": "Dwarf Sniper",
-      "row": "M_BlackDwarf_Archer_S120B",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270019": {
-      "name": "Anão Batalhador",
-      "english": "Dwarf Brawler",
-      "row": "M_BlackDwarf_Champion_S120A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270020": {
-      "name": "Anão Batalhador",
-      "english": "Dwarf Brawler",
-      "row": "M_BlackDwarf_Champion_S120B",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270021": {
-      "name": "Anão Bruxo",
-      "english": "Dwarf Wizard",
-      "row": "M_BlackDwarf_Magician_S120A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270027": {
-      "name": "Anão Franco-atirador",
-      "english": "Dwarf Sniper",
-      "row": "M_BombardDwarf_Warrior",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270007": {
-      "name": "Orc Caçador",
-      "english": "Orc Hunter",
-      "row": "M_DarkOrc_Archer_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270014": {
-      "name": "Orc Matador",
-      "english": "Orc Butcher",
-      "row": "M_DarkOrc_Chieftain_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270006": {
-      "name": "Orc Umbramante",
-      "english": "Orc Shadowmancer",
-      "row": "M_DarkOrc_Shaman_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270005": {
-      "name": "Orc Lanceiro",
-      "english": "Orc Spearmaster",
-      "row": "M_DarkOrc_Spearman_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270016": {
-      "name": "Orc Lanceiro",
-      "english": "Orc Spearmaster",
-      "row": "M_DarkOrc_Spearman_S100B",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270008": {
-      "name": "Orc Batalhador",
-      "english": "Orc Brawler",
-      "row": "M_DarkOrc_Warrior_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270017": {
-      "name": "Orc Batalhador",
-      "english": "Orc Brawler",
-      "row": "M_DarkOrc_Warrior_S100B",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270011": {
-      "name": "Dragonete do Campo Nevado",
-      "english": "Snowfield Drake",
-      "row": "M_Drake_Ice_S80A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270022": {
-      "name": "Anão Bruxo",
-      "english": "Dwarf Wizard",
-      "row": "M_Elf_Archer",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270024": {
-      "name": "Anão Bruxo",
-      "english": "Dwarf Wizard",
-      "row": "M_Elf_Crossbowman",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270023": {
-      "name": "Anão Bruxo",
-      "english": "Dwarf Wizard",
-      "row": "M_Elf_Knight",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270025": {
-      "name": "Anão Bruxo",
-      "english": "Dwarf Wizard",
-      "row": "M_Elf_Magician",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270009": {
-      "name": "Golem de Combate",
-      "english": "Combat Golem",
-      "row": "M_Golem_Battle_S100B",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270010": {
-      "name": "Golem Escavador",
-      "english": "Excavating Golem",
-      "row": "M_Golem_Drill_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270013": {
-      "name": "Bode do Planalto",
-      "english": "Plateau Goat",
-      "row": "M_Goral_Normal_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270026": {
-      "name": "Piromante Gramaut",
-      "english": "Gramaut Pyromancer",
-      "row": "M_Gramaut_MagmaBeast",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270002": {
-      "name": "Golem de Água Arqueiro",
-      "english": "Water Golem Archer",
-      "row": "M_WaterGolem_Archer_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270003": {
-      "name": "Golem de Água Batedor",
-      "english": "Water Golem Scout",
-      "row": "M_WaterGolem_Assassin_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270001": {
-      "name": "Golem de Água Soldado de Infantaria",
-      "english": "Water Golem Foot Soldier",
-      "row": "M_WaterGolem_Footman_S100B",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270004": {
-      "name": "Golem de Água Soldado Mágico",
-      "english": "Water Golem Magic Soldier",
-      "row": "M_WaterGolem_Magician_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
-    "10270012": {
-      "name": "Espírito de Lobos",
-      "english": "Wolf Spirit",
-      "row": "M_Wolf_SoulTree_S100A",
-      "nameOrigin": "race",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
     "10160081": {
       "name": "Arqueiro de Arkeum de Alto Escalão",
       "english": "High-Ranking Arkeum Archer",
@@ -83140,17 +82854,6 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
-    "10180167": {
-      "name": "^<s=Dialogue_Speech_Text>Elsie^</s>",
-      "english": "^<s=Dialogue_Speech_Text>Elsie^</s>",
-      "row": "L10_AtonementFlower_CT_MiddleClass_GirlE_001_test",
-      "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
     "10180025": {
       "name": "Elsie",
       "english": "Elsie",
@@ -84064,17 +83767,6 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
-    "10180168": {
-      "name": "^<s=Dialogue_Speech_Text>Sienna^</s>",
-      "english": "^<s=Dialogue_Speech_Text>Sienna^</s>",
-      "row": "L10_CT_Named_ParkerA_001_test",
-      "nameOrigin": "localized",
-      "rank": "normal",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
-      "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
-    },
     "10180024": {
       "name": "Robert",
       "english": "Robert",
@@ -84131,7 +83823,7 @@
       "level": 1
     },
     "10180137": {
-      "name": "Loirinha",
+      "name": "Garota Loira",
       "english": "Blonde Girl",
       "row": "L10_CT_Named_Tania_001",
       "nameOrigin": "localized",
@@ -85598,9 +85290,9 @@
       "english": "Kemuka",
       "row": "L10_M_Wolf_Longcoat_S170B_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 50
     },
@@ -85642,9 +85334,9 @@
       "english": "Abarus",
       "row": "L10_Orb_M_AntikingArmy_Orim_S100A_0001",
       "nameOrigin": "localized",
-      "rank": "normal",
+      "rank": "boss",
       "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureRank": "ETLCreatureRank::Boss",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 50
     },
@@ -85653,9 +85345,9 @@
       "english": "Abarus",
       "row": "L10_Orb_M_AntikingArmy_Orim_S100A_0003",
       "nameOrigin": "localized",
-      "rank": "normal",
+      "rank": "boss",
       "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureRank": "ETLCreatureRank::Boss",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 50
     },
@@ -86258,9 +85950,9 @@
       "english": "Dark Orc Chief",
       "row": "L10_M_DarkOrc_LowWarlord_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86269,9 +85961,9 @@
       "english": "Thorny Vine Gatekeeper",
       "row": "L10_M_FlowerHuman_GateKeeper_001",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86287,15 +85979,81 @@
       "level": 55
     },
     "10243640": {
-      "name": "Goblin Matador",
-      "english": "Goblin Butcher",
+      "name": "Bomba Instável",
+      "english": "Unstable Bomb",
       "row": "L10_M_GoblinBomber_BarrelBomb",
-      "nameOrigin": "race",
+      "nameOrigin": "localized",
       "rank": "normal",
       "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureRank": "ETLCreatureRank::Solo",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
-      "level": 1
+      "level": 60
+    },
+    "80140260": {
+      "name": "Bomba Instável",
+      "english": "Unstable Bomb",
+      "row": "L10_M_GoblinBomber_BarrelBomb_Augment_01",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 60
+    },
+    "80140261": {
+      "name": "Bomba Instável",
+      "english": "Unstable Bomb",
+      "row": "L10_M_GoblinBomber_BarrelBomb_Augment_02",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 60
+    },
+    "80140262": {
+      "name": "Bomba Instável",
+      "english": "Unstable Bomb",
+      "row": "L10_M_GoblinBomber_BarrelBomb_Augment_03",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 60
+    },
+    "80140272": {
+      "name": "Totem de Proteção",
+      "english": "Protective Totem",
+      "row": "L10_M_IdolWorshipper_Totem_Guard",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "80140267": {
+      "name": "Totem de Cura",
+      "english": "Healing Totem",
+      "row": "L10_M_IdolWorshipper_Totem_Heal",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 50
+    },
+    "80140268": {
+      "name": "Totem de Retaliação",
+      "english": "Totem of Retribution",
+      "row": "L10_M_IdolWorshipper_Totem_Stun",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 50
     },
     "10243622": {
       "name": "Totem de Cura",
@@ -86599,9 +86357,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86610,9 +86368,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86621,9 +86379,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86632,9 +86390,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86643,9 +86401,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86654,9 +86412,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86665,9 +86423,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86676,9 +86434,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86687,9 +86445,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86698,9 +86456,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86709,9 +86467,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86720,9 +86478,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -86731,9 +86489,9 @@
       "english": "Shadow Knight",
       "row": "L10_Tower_M_AntiKingArmy_DarkKnight_TOG_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87061,9 +86819,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87072,9 +86830,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87083,9 +86841,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87094,9 +86852,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87105,9 +86863,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87116,9 +86874,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87127,9 +86885,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87138,9 +86896,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87149,9 +86907,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87160,9 +86918,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87171,9 +86929,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87182,9 +86940,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87193,9 +86951,9 @@
       "english": "Shadow Commander",
       "row": "L10_Tower_M_AntiKingArmy_LowCommander_TOG_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87985,9 +87743,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -87996,9 +87754,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88007,9 +87765,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88018,9 +87776,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88029,9 +87787,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88040,9 +87798,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88062,9 +87820,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88073,9 +87831,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88084,9 +87842,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88095,9 +87853,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88106,9 +87864,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88117,9 +87875,9 @@
       "english": "Cruel Orc Butcher",
       "row": "L10_Tower_M_DarkOrc_Chieftain_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88282,9 +88040,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88293,9 +88051,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88304,9 +88062,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88315,9 +88073,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88326,9 +88084,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88337,9 +88095,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88348,9 +88106,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88359,9 +88117,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88370,9 +88128,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88381,9 +88139,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88392,9 +88150,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88403,9 +88161,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88414,9 +88172,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88425,9 +88183,9 @@
       "english": "Cruel Orc Chief Priest",
       "row": "L10_Tower_M_DarkOrc_Pyromancer_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88744,9 +88502,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88755,9 +88513,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88766,9 +88524,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88777,9 +88535,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88788,9 +88546,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88799,9 +88557,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88810,9 +88568,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88821,9 +88579,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88832,9 +88590,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88843,9 +88601,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88854,9 +88612,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88865,9 +88623,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88876,9 +88634,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -88887,9 +88645,9 @@
       "english": "Cruel Orc Commander",
       "row": "L10_Tower_M_DarkOrc_Warlord_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89690,9 +89448,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89701,9 +89459,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89712,9 +89470,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89723,9 +89481,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89734,9 +89492,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89745,9 +89503,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89756,9 +89514,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89767,9 +89525,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89778,9 +89536,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89789,9 +89547,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89800,9 +89558,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89811,9 +89569,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89822,9 +89580,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89833,9 +89591,9 @@
       "english": "Berserk Dark Priest",
       "row": "L10_Tower_M_GrankainPriest_HighDarkPriest_S100C_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89844,9 +89602,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89855,9 +89613,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89866,9 +89624,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89877,9 +89635,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89888,9 +89646,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89899,9 +89657,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89910,9 +89668,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Real_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89921,9 +89679,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89932,9 +89690,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal_1P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89943,9 +89701,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal_2P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89954,9 +89712,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal_3P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89965,9 +89723,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal_4P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89976,9 +89734,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal_5P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -89987,9 +89745,9 @@
       "english": "Berserk Dark Enforcer",
       "row": "L10_Tower_M_GrankainPriest_ReaperMad_S100B_Unreal_6P",
       "nameOrigin": "localized",
-      "rank": "elite",
-      "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::SoloElite",
+      "rank": "unique",
+      "rankSource": "row-fallback",
+      "creatureRank": "ETLCreatureRank::SoloChampion",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
       "level": 55
     },
@@ -90488,16 +90246,203 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
-    "10300041": {
-      "name": "Molgras",
-      "english": "Molgras",
-      "row": "L11_M_AbyssOrc_DarkShaman_001",
-      "nameOrigin": "race",
-      "rank": "elite",
+    "10243641": {
+      "name": "Rato Explosivo",
+      "english": "Explosion Rat",
+      "row": "TowerOfGreed_M_EnchantRat_Exposion_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
       "rankSource": "creature-rank",
-      "creatureRank": "ETLCreatureRank::PartyElite",
+      "creatureRank": "ETLCreatureRank::Party",
       "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
-      "level": 60
+      "level": 55
+    },
+    "10243642": {
+      "name": "Rato do Terror",
+      "english": "Terror Rat",
+      "row": "TowerOfGreed_M_EnchantRat_Fear_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "10243643": {
+      "name": "Rato de Veneno Letal",
+      "english": "Toximaw Rat",
+      "row": "TowerOfGreed_M_EnchantRat_Poison_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "10243644": {
+      "name": "Espírito da Sombra",
+      "english": "Shade Wraith",
+      "row": "TowerOfGreed_M_EvilSpiritDark_S50A_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "80140263": {
+      "name": "Espírito da Sombra",
+      "english": "Shade Wraith",
+      "row": "TowerOfGreed_M_EvilSpiritDark_S50A_001_02",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "80140265": {
+      "name": "Espírito da Sombra",
+      "english": "Shade Wraith",
+      "row": "TowerOfGreed_M_EvilSpiritDark_S50A_001_03",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "10243645": {
+      "name": "Sob Domínio do Caos",
+      "english": "Chaos Possessed",
+      "row": "TowerOfGreed_M_EvilSpiritDark_S50B_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "80140264": {
+      "name": "Sob Domínio do Caos",
+      "english": "Chaos Possessed",
+      "row": "TowerOfGreed_M_EvilSpiritDark_S50B_001_02",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "80140266": {
+      "name": "Sob Domínio do Caos",
+      "english": "Chaos Possessed",
+      "row": "TowerOfGreed_M_EvilSpiritDark_S50B_001_03",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_03",
+      "level": 55
+    },
+    "80140269": {
+      "name": "Rato Explosivo",
+      "english": "Explosion Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Exposion",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140273": {
+      "name": "Rato Explosivo",
+      "english": "Explosion Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Exposion_Real",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140276": {
+      "name": "Rato Explosivo",
+      "english": "Explosion Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Exposion_Unreal",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140271": {
+      "name": "Rato do Terror",
+      "english": "Terror Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Fear",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140275": {
+      "name": "Rato do Terror",
+      "english": "Terror Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Fear_Real",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140278": {
+      "name": "Rato do Terror",
+      "english": "Terror Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Fear_Unreal",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140270": {
+      "name": "Rato de Veneno Letal",
+      "english": "Toximaw Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Poison",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140274": {
+      "name": "Rato de Veneno Letal",
+      "english": "Toximaw Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Poison_Real",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
+    },
+    "80140277": {
+      "name": "Rato de Veneno Letal",
+      "english": "Toximaw Rat",
+      "row": "TowerOfGreed_M_PiperStarRat_Poison_Unreal",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_04",
+      "level": 55
     },
     "10250258": {
       "name": "Gato",
@@ -98859,6 +98804,17 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
+    "10930113": {
+      "name": "Guarda-costas Especialista",
+      "english": "Sage Bodyguard",
+      "row": "L13_Codex_CT_Lycanthrope_Guard_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
+    },
     "10930005": {
       "name": "Richard",
       "english": "Richard",
@@ -98947,6 +98903,17 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
     },
+    "10930118": {
+      "name": "Zenith",
+      "english": "Zenith",
+      "row": "L13_Codex_CT_Named_JaniceCarter_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
+    },
     "10930004": {
       "name": "Lottie",
       "english": "Lottie",
@@ -98990,6 +98957,17 @@
       "creatureRank": "ETLCreatureRank::NoRank",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
+    },
+    "10930112": {
+      "name": "Morte, Especialista dos Licantropos",
+      "english": "Lycanthrope Sage Morte",
+      "row": "L13_Codex_CT_Named_Morte_001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
     },
     "10930003": {
       "name": "Sienna Parsons",
@@ -99056,6 +99034,50 @@
       "creatureRank": "ETLCreatureRank::NoRank",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
+    },
+    "10930116": {
+      "name": "Paladina de Nix 3",
+      "english": "Nix Paladin 3",
+      "row": "L13_Codex_CT_Paladin_Female_0001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
+    },
+    "10930117": {
+      "name": "Paladina de Nix 4",
+      "english": "Nix Paladin 4",
+      "row": "L13_Codex_CT_Paladin_Female_0002",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
+    },
+    "10930114": {
+      "name": "Paladino de Nix 1",
+      "english": "Nix Paladin 1",
+      "row": "L13_Codex_CT_Paladin_Male_0001",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
+    },
+    "10930115": {
+      "name": "Paladino de Nix 2",
+      "english": "Nix Paladin 2",
+      "row": "L13_Codex_CT_Paladin_Male_0002",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 50
     },
     "10930022": {
       "name": "Comerciante de Carroças",
@@ -100179,6 +100201,39 @@
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 58
     },
+    "10950055": {
+      "name": "Orc Soldado de Tuaren",
+      "english": "Tuaren Orc Soldier",
+      "row": "L13_Codex_M_TuarenOrc_Footman_001",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10950053": {
+      "name": "Orc Xamã de Tuaren",
+      "english": "Tuaren Orc Shaman",
+      "row": "L13_Codex_M_TuarenOrc_Shaman_001",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10950054": {
+      "name": "Orc Combatente de Tuaren",
+      "english": "Tuaren Orc Warrior",
+      "row": "L13_Codex_M_TuarenOrc_Warrior_001",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Solo",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
     "10950047": {
       "name": "Zumbi Corrompido do Campo Nevado",
       "english": "Corrupted Snowfield Zombie",
@@ -100255,6 +100310,17 @@
       "creatureRank": "ETLCreatureRank::NoRank",
       "creatureSubRank": "ETLCreatureSubRank::NoRank",
       "level": 1
+    },
+    "10950056": {
+      "name": "Heliber",
+      "english": "Heliber",
+      "row": "T_CT_Named_Melanis",
+      "nameOrigin": "localized",
+      "rank": "boss",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Boss",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 20
     },
     "10211083": {
       "name": "Porfos",
@@ -113720,6 +113786,325 @@
       "creatureSubRank": "ETLCreatureSubRank::SubRank_01",
       "level": 50
     },
+    "10270015": {
+      "name": "Anão Franco-atirador",
+      "english": "Dwarf Sniper",
+      "row": "M_BlackDwarf_Archer_S120A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270018": {
+      "name": "Anão Franco-atirador",
+      "english": "Dwarf Sniper",
+      "row": "M_BlackDwarf_Archer_S120B",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270019": {
+      "name": "Anão Batalhador",
+      "english": "Dwarf Brawler",
+      "row": "M_BlackDwarf_Champion_S120A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270020": {
+      "name": "Anão Batalhador",
+      "english": "Dwarf Brawler",
+      "row": "M_BlackDwarf_Champion_S120B",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270021": {
+      "name": "Anão Bruxo",
+      "english": "Dwarf Wizard",
+      "row": "M_BlackDwarf_Magician_S120A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270007": {
+      "name": "Orc Caçador",
+      "english": "Orc Hunter",
+      "row": "M_DarkOrc_Archer_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270014": {
+      "name": "Orc Matador",
+      "english": "Orc Butcher",
+      "row": "M_DarkOrc_Chieftain_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270006": {
+      "name": "Orc Umbramante",
+      "english": "Orc Shadowmancer",
+      "row": "M_DarkOrc_Shaman_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270005": {
+      "name": "Orc Lanceiro",
+      "english": "Orc Spearmaster",
+      "row": "M_DarkOrc_Spearman_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270016": {
+      "name": "Orc Lanceiro",
+      "english": "Orc Spearmaster",
+      "row": "M_DarkOrc_Spearman_S100B",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270008": {
+      "name": "Orc Batalhador",
+      "english": "Orc Brawler",
+      "row": "M_DarkOrc_Warrior_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270017": {
+      "name": "Orc Batalhador",
+      "english": "Orc Brawler",
+      "row": "M_DarkOrc_Warrior_S100B",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270011": {
+      "name": "Dragonete do Campo Nevado",
+      "english": "Snowfield Drake",
+      "row": "M_Drake_Ice_S80A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270029": {
+      "name": "Norn Bercant",
+      "english": "Norn Bercant",
+      "row": "M_FlowerHuman_NornThorn_S30A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270009": {
+      "name": "Golem de Combate",
+      "english": "Combat Golem",
+      "row": "M_Golem_Battle_S100B",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270034": {
+      "name": "Golem do Caos de Entrega de Impostos Passivo",
+      "english": "Tax Delivery Chaos Golem Passive",
+      "row": "M_Golem_ChaosGolem_S60A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270010": {
+      "name": "Golem Escavador",
+      "english": "Excavating Golem",
+      "row": "M_Golem_Drill_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270013": {
+      "name": "Bode do Planalto",
+      "english": "Plateau Goat",
+      "row": "M_Goral_Normal_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270030": {
+      "name": "Vaga-lume Estelar",
+      "english": "Starlight Firefly",
+      "row": "M_Insect_LightFlyer_S50A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270035": {
+      "name": "Saltador Relâmpago",
+      "english": "Lightning Jump Attacker",
+      "row": "M_MazeGolem_JumpAttacker_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270031": {
+      "name": "Cogumelo Radiante Azul",
+      "english": "Radiant Blue Mushroom",
+      "row": "M_Mushroom_BlueLight_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270032": {
+      "name": "Cogumelo Radiante Azul",
+      "english": "Radiant Blue Mushroom",
+      "row": "M_Mushroom_PoisonSpore",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270036": {
+      "name": "Esmaga-portão",
+      "english": "Gate Hammer",
+      "row": "M_Siege_BadBreath_S60A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270002": {
+      "name": "Golem de Água Arqueiro",
+      "english": "Water Golem Archer",
+      "row": "M_WaterGolem_Archer_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270003": {
+      "name": "Golem de Água Batedor",
+      "english": "Water Golem Scout",
+      "row": "M_WaterGolem_Assassin_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270001": {
+      "name": "Golem de Água Soldado de Infantaria",
+      "english": "Water Golem Foot Soldier",
+      "row": "M_WaterGolem_Footman_S100B",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270004": {
+      "name": "Golem de Água Soldado Mágico",
+      "english": "Water Golem Magic Soldier",
+      "row": "M_WaterGolem_Magician_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "10270012": {
+      "name": "Espírito de Lobos",
+      "english": "Wolf Spirit",
+      "row": "M_Wolf_SoulTree_S100A",
+      "nameOrigin": "race",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::NoRank",
+      "creatureSubRank": "ETLCreatureSubRank::NoRank",
+      "level": 1
+    },
+    "1190521": {
+      "name": "Imitação",
+      "english": "Dummy",
+      "row": "L15_Dummy_C",
+      "nameOrigin": "localized",
+      "rank": "normal",
+      "rankSource": "creature-rank",
+      "creatureRank": "ETLCreatureRank::Party",
+      "creatureSubRank": "ETLCreatureSubRank::SubRank_01",
+      "level": 50
+    },
     "1160001": {
       "name": "Clone da Incursão Aérea",
       "english": "Air Raid Clone",
@@ -117968,6 +118353,456 @@
       "row": "Skill_AKAVelentraOnearm_Summon",
       "nameOrigin": "descriptive"
     },
+    "947219513": {
+      "name": "Archery · Abyss Orc Archer",
+      "row": "Skill_AbyssOrcArcher_Archery",
+      "nameOrigin": "descriptive"
+    },
+    "947350547": {
+      "name": "Bow Swing · Abyss Orc Archer",
+      "row": "Skill_AbyssOrcArcher_BowSwing",
+      "nameOrigin": "descriptive"
+    },
+    "947088480": {
+      "name": "Chargeshot · Abyss Orc Archer",
+      "row": "Skill_AbyssOrcArcher_Chargeshot",
+      "nameOrigin": "descriptive"
+    },
+    "947809458": {
+      "name": "Detect · Abyss Orc Archer",
+      "row": "Skill_AbyssOrcArcher_Detect",
+      "nameOrigin": "descriptive"
+    },
+    "946957447": {
+      "name": "Triple Shot · Abyss Orc Archer",
+      "row": "Skill_AbyssOrcArcher_TripleShot",
+      "nameOrigin": "descriptive"
+    },
+    "947743954": {
+      "name": "Trumpet Blow · Abyss Orc Archer",
+      "row": "Skill_AbyssOrcArcher_TrumpetBlow",
+      "nameOrigin": "descriptive"
+    },
+    "947613032": {
+      "name": "Ataque Duplo · Abyss Orc Assassin",
+      "row": "Skill_AbyssOrcAssassin_DoubleSwing",
+      "nameOrigin": "descriptive"
+    },
+    "947481998": {
+      "name": "Exe Swing A · Abyss Orc Assassin",
+      "row": "Skill_AbyssOrcAssassin_ExeSwingA",
+      "nameOrigin": "descriptive"
+    },
+    "946236854": {
+      "name": "Exe Swing B · Abyss Orc Assassin",
+      "row": "Skill_AbyssOrcAssassin_ExeSwingB",
+      "nameOrigin": "descriptive"
+    },
+    "945974762": {
+      "name": "Whirlwind · Abyss Orc Assassin",
+      "row": "Skill_AbyssOrcAssassin_Whirlwind",
+      "nameOrigin": "descriptive"
+    },
+    "943112895": {
+      "name": "Swing A · Abyss Orc Ballista",
+      "row": "Skill_AbyssOrcBallista_SwingA",
+      "nameOrigin": "descriptive"
+    },
+    "943047393": {
+      "name": "Swing B · Abyss Orc Ballista",
+      "row": "Skill_AbyssOrcBallista_SwingB",
+      "nameOrigin": "descriptive"
+    },
+    "950398659": {
+      "name": "Blunt Swing · Abyss Orc Chieftain",
+      "row": "Skill_AbyssOrcChieftain_BluntSwing",
+      "nameOrigin": "descriptive"
+    },
+    "950791905": {
+      "name": "Crack · Abyss Orc Chieftain",
+      "row": "Skill_AbyssOrcChieftain_Crack",
+      "nameOrigin": "descriptive"
+    },
+    "950923308": {
+      "name": "Leap Attack · Abyss Orc Chieftain",
+      "row": "Skill_AbyssOrcChieftain_LeapAttack",
+      "nameOrigin": "descriptive"
+    },
+    "951578740": {
+      "name": "Leap Attack EX · Abyss Orc Chieftain",
+      "row": "Skill_AbyssOrcChieftain_LeapAttackEX",
+      "nameOrigin": "descriptive"
+    },
+    "950399218": {
+      "name": "Whirlwind · Abyss Orc Chieftain",
+      "row": "Skill_AbyssOrcChieftain_Whirlwind",
+      "nameOrigin": "descriptive"
+    },
+    "945778676": {
+      "name": "Blunt Swing · Abyss Orc Footman",
+      "row": "Skill_AbyssOrcFootman_BluntSwing",
+      "nameOrigin": "descriptive"
+    },
+    "945647643": {
+      "name": "Charge Swing · Abyss Orc Footman",
+      "row": "Skill_AbyssOrcFootman_ChargeSwing",
+      "nameOrigin": "descriptive"
+    },
+    "945451082": {
+      "name": "Head Attack · Abyss Orc Footman",
+      "row": "Skill_AbyssOrcFootman_HeadAttack",
+      "nameOrigin": "descriptive"
+    },
+    "945320051": {
+      "name": "Sling Throw · Abyss Orc Footman",
+      "row": "Skill_AbyssOrcFootman_SlingThrow",
+      "nameOrigin": "descriptive"
+    },
+    "951108188": {
+      "name": "Abyss Chain · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_AbyssChain",
+      "nameOrigin": "descriptive"
+    },
+    "950189918": {
+      "name": "Combat Start · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_CombatStart",
+      "nameOrigin": "descriptive"
+    },
+    "950714659": {
+      "name": "Investida · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_Dash",
+      "nameOrigin": "descriptive"
+    },
+    "950321377": {
+      "name": "Double Hand Clap · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_DoubleHandClap",
+      "nameOrigin": "descriptive"
+    },
+    "950124567": {
+      "name": "Ataque Duplo · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_DoubleSwing",
+      "nameOrigin": "descriptive"
+    },
+    "951435973": {
+      "name": "Energy Absorption · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_EnergyAbsorption",
+      "nameOrigin": "descriptive"
+    },
+    "951763763": {
+      "name": "Energy Explosion · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_EnergyExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "951370474": {
+      "name": "Eruption · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_Eruption",
+      "nameOrigin": "descriptive"
+    },
+    "951501468": {
+      "name": "Fist Slam · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_FistSlam",
+      "nameOrigin": "descriptive"
+    },
+    "950780158": {
+      "name": "Grand Slam · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_GrandSlam",
+      "nameOrigin": "descriptive"
+    },
+    "951566968": {
+      "name": "Groggy1 · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_Groggy1",
+      "nameOrigin": "descriptive"
+    },
+    "950356394": {
+      "name": "Groggy2 · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_Groggy2",
+      "nameOrigin": "descriptive"
+    },
+    "950018094": {
+      "name": "Jump Spinning Kick · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_JumpSpinningKick",
+      "nameOrigin": "descriptive"
+    },
+    "950649151": {
+      "name": "Leap · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_Leap",
+      "nameOrigin": "descriptive"
+    },
+    "951173694": {
+      "name": "Push Back · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_PushBack",
+      "nameOrigin": "descriptive"
+    },
+    "951829268": {
+      "name": "Shard Explosion · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_ShardExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "950976925": {
+      "name": "Shock Wave A · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_ShockWaveA",
+      "nameOrigin": "descriptive"
+    },
+    "950018878": {
+      "name": "Shock Wave B · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_ShockWaveB",
+      "nameOrigin": "descriptive"
+    },
+    "950517892": {
+      "name": "Smash · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_Smash",
+      "nameOrigin": "descriptive"
+    },
+    "950059110": {
+      "name": "Soccer Kick · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_SoccerKick",
+      "nameOrigin": "descriptive"
+    },
+    "950583643": {
+      "name": "Spinning Kick · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_SpinningKick",
+      "nameOrigin": "descriptive"
+    },
+    "950452384": {
+      "name": "Stamp Kick · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_StampKick",
+      "nameOrigin": "descriptive"
+    },
+    "950386886": {
+      "name": "Stamp Kick Hard · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_StampKickHard",
+      "nameOrigin": "descriptive"
+    },
+    "951698259": {
+      "name": "Transform To Human A · Abyss Orc Grolles",
+      "row": "Skill_AbyssOrcGrolles_TransformToHumanA",
+      "nameOrigin": "descriptive"
+    },
+    "941058521": {
+      "name": "Curse Area · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_CurseArea",
+      "nameOrigin": "descriptive"
+    },
+    "942565767": {
+      "name": "Dark Ball · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_DarkBall",
+      "nameOrigin": "descriptive"
+    },
+    "941124238": {
+      "name": "Dark Beam · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_DarkBeam",
+      "nameOrigin": "descriptive"
+    },
+    "941648227": {
+      "name": "Dark Bolt · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_DarkBolt",
+      "nameOrigin": "descriptive"
+    },
+    "939616980": {
+      "name": "Orb Explosion · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_OrbExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "940927488": {
+      "name": "Orb Wave · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_OrbWave",
+      "nameOrigin": "descriptive"
+    },
+    "939551478": {
+      "name": "Search · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_Search",
+      "nameOrigin": "descriptive"
+    },
+    "943274091": {
+      "name": "Soul Ring · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_SoulRing",
+      "nameOrigin": "descriptive"
+    },
+    "941779263": {
+      "name": "Swing · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_Swing",
+      "nameOrigin": "descriptive"
+    },
+    "940730951": {
+      "name": "Teleport · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_Teleport",
+      "nameOrigin": "descriptive"
+    },
+    "940796457": {
+      "name": "Teleport Show · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_TeleportShow",
+      "nameOrigin": "descriptive"
+    },
+    "942500263": {
+      "name": "Totem Summon · Abyss Orc Molegrass",
+      "row": "Skill_AbyssOrcMolegrass_TotemSummon",
+      "nameOrigin": "descriptive"
+    },
+    "951185782": {
+      "name": "Bola de Fogo · Abyss Orc Orb Magician",
+      "row": "Skill_AbyssOrcOrbMagician_FireBall",
+      "nameOrigin": "descriptive"
+    },
+    "950137425": {
+      "name": "Push · Abyss Orc Orb Magician",
+      "row": "Skill_AbyssOrcOrbMagician_Push",
+      "nameOrigin": "descriptive"
+    },
+    "950530673": {
+      "name": "Staff Swing · Abyss Orc Orb Magician",
+      "row": "Skill_AbyssOrcOrbMagician_StaffSwing",
+      "nameOrigin": "descriptive"
+    },
+    "950792867": {
+      "name": "Chain Burst · Abyss Orc Pyromancer",
+      "row": "Skill_AbyssOrcPyromancer_ChainBurst",
+      "nameOrigin": "descriptive"
+    },
+    "950530930": {
+      "name": "Bola de Fogo · Abyss Orc Pyromancer",
+      "row": "Skill_AbyssOrcPyromancer_FireBall",
+      "nameOrigin": "descriptive"
+    },
+    "950793125": {
+      "name": "Push · Abyss Orc Pyromancer",
+      "row": "Skill_AbyssOrcPyromancer_Push",
+      "nameOrigin": "descriptive"
+    },
+    "951186465": {
+      "name": "Staff Swing · Abyss Orc Pyromancer",
+      "row": "Skill_AbyssOrcPyromancer_StaffSwing",
+      "nameOrigin": "descriptive"
+    },
+    "948880862": {
+      "name": "Abyss Orb · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_AbyssOrb",
+      "nameOrigin": "descriptive"
+    },
+    "948684085": {
+      "name": "Area Explosion · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_AreaExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "948421804": {
+      "name": "Black Hole · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_BlackHole",
+      "nameOrigin": "descriptive"
+    },
+    "948290793": {
+      "name": "Bomb Orb Summon · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_BombOrbSummon",
+      "nameOrigin": "descriptive"
+    },
+    "951895036": {
+      "name": "Energy Discharge · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_EnergyDischarge",
+      "nameOrigin": "descriptive"
+    },
+    "947963013": {
+      "name": "Energy Missile · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_EnergyMissile",
+      "nameOrigin": "descriptive"
+    },
+    "948815357": {
+      "name": "Energy Orb · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_EnergyOrb",
+      "nameOrigin": "descriptive"
+    },
+    "948618579": {
+      "name": "Grand Explosion · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_GrandExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "948553081": {
+      "name": "Groggy · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_Groggy",
+      "nameOrigin": "descriptive"
+    },
+    "951960540": {
+      "name": "Hand Swing · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_HandSwing",
+      "nameOrigin": "descriptive"
+    },
+    "948356298": {
+      "name": "Labyrinth · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_Labyrinth",
+      "nameOrigin": "descriptive"
+    },
+    "948487577": {
+      "name": "Orb Enable · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_OrbEnable",
+      "nameOrigin": "descriptive"
+    },
+    "952026038": {
+      "name": "Orb Summon · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_OrbSummon",
+      "nameOrigin": "descriptive"
+    },
+    "948225299": {
+      "name": "Recall · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_Recall",
+      "nameOrigin": "descriptive"
+    },
+    "948028517": {
+      "name": "Shock Wave · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_ShockWave",
+      "nameOrigin": "descriptive"
+    },
+    "948946359": {
+      "name": "Shock Wave Pulse · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_ShockWavePulse",
+      "nameOrigin": "descriptive"
+    },
+    "949143142": {
+      "name": "Transform To Orc B · Abyss Orc Robe Grolles",
+      "row": "Skill_AbyssOrcRobeGrolles_TransformToOrcB",
+      "nameOrigin": "descriptive"
+    },
+    "940141551": {
+      "name": "Bola de Fogo · Abyss Orc Shaman",
+      "row": "Skill_AbyssOrcShaman_FireBall",
+      "nameOrigin": "descriptive"
+    },
+    "940403621": {
+      "name": "Push · Abyss Orc Shaman",
+      "row": "Skill_AbyssOrcShaman_Push",
+      "nameOrigin": "descriptive"
+    },
+    "940272586": {
+      "name": "Staff Swing · Abyss Orc Shaman",
+      "row": "Skill_AbyssOrcShaman_StaffSwing",
+      "nameOrigin": "descriptive"
+    },
+    "945057693": {
+      "name": "Charge Pierce · Abyss Orc Spearman",
+      "row": "Skill_AbyssOrcSpearman_ChargePierce",
+      "nameOrigin": "descriptive"
+    },
+    "944861132": {
+      "name": "Dash Stab · Abyss Orc Spearman",
+      "row": "Skill_AbyssOrcSpearman_DashStab",
+      "nameOrigin": "descriptive"
+    },
+    "946368155": {
+      "name": "Multi Stab · Abyss Orc Spearman",
+      "row": "Skill_AbyssOrcSpearman_MultiStab",
+      "nameOrigin": "descriptive"
+    },
+    "945188550": {
+      "name": "Slash Down · Abyss Orc Spearman",
+      "row": "Skill_AbyssOrcSpearman_SlashDown",
+      "nameOrigin": "descriptive"
+    },
+    "944140443": {
+      "name": "Blunt Swing · Abyss Orc Torch Footman",
+      "row": "Skill_AbyssOrcTorchFootman_BluntSwing",
+      "nameOrigin": "descriptive"
+    },
+    "944009413": {
+      "name": "Charge Swing · Abyss Orc Torch Footman",
+      "row": "Skill_AbyssOrcTorchFootman_ChargeSwing",
+      "nameOrigin": "descriptive"
+    },
     "968235404": {
       "name": "Back Slash · Abyss Orc Tuaren1Phase",
       "row": "Skill_AbyssOrcTuaren1Phase_BackSlash",
@@ -117976,6 +118811,11 @@
     "968523975": {
       "name": "Back Slash · Abyss Orc Tuaren1Phase",
       "row": "Skill_AbyssOrcTuaren1Phase_BackSlash_EX",
+      "nameOrigin": "descriptive"
+    },
+    "968682657": {
+      "name": "Battle Reset · Abyss Orc Tuaren1Phase",
+      "row": "Skill_AbyssOrcTuaren1Phase_BattleReset",
       "nameOrigin": "descriptive"
     },
     "968757999": {
@@ -118001,6 +118841,11 @@
     "968426026": {
       "name": "Bring On Punish · Abyss Orc Tuaren1Phase",
       "row": "Skill_AbyssOrcTuaren1Phase_BringOnPunish",
+      "nameOrigin": "descriptive"
+    },
+    "968623217": {
+      "name": "Combat Start · Abyss Orc Tuaren1Phase",
+      "row": "Skill_AbyssOrcTuaren1Phase_CombatStart",
       "nameOrigin": "descriptive"
     },
     "968430644": {
@@ -118108,6 +118953,11 @@
       "row": "Skill_AbyssOrcTuaren1Phase_RightSlash_EX",
       "nameOrigin": "descriptive"
     },
+    "968640006": {
+      "name": "Rising Blade · Abyss Orc Tuaren1Phase",
+      "row": "Skill_AbyssOrcTuaren1Phase_RisingBlade",
+      "nameOrigin": "descriptive"
+    },
     "966153676": {
       "name": "Set Posture · Abyss Orc Tuaren1Phase",
       "row": "Skill_AbyssOrcTuaren1Phase_SetPosture",
@@ -118121,11 +118971,6 @@
     "966478943": {
       "name": "Shield Explosion · Abyss Orc Tuaren1Phase",
       "row": "Skill_AbyssOrcTuaren1Phase_ShieldExplosion",
-      "nameOrigin": "descriptive"
-    },
-    "966868778": {
-      "name": "Shield · Abyss Orc Tuaren1Phase",
-      "row": "Skill_AbyssOrcTuaren1Phase_Shield_HD",
       "nameOrigin": "descriptive"
     },
     "968678301": {
@@ -118193,6 +119038,11 @@
       "row": "Skill_AbyssOrcTuaren2Phase_BackSlash_SH_EX",
       "nameOrigin": "descriptive"
     },
+    "968629230": {
+      "name": "Battle Reset · Abyss Orc Tuaren2Phase",
+      "row": "Skill_AbyssOrcTuaren2Phase_BattleReset",
+      "nameOrigin": "descriptive"
+    },
     "967729930": {
       "name": "Berserker Roar · Abyss Orc Tuaren2Phase",
       "row": "Skill_AbyssOrcTuaren2Phase_BerserkerRoar",
@@ -118216,6 +119066,16 @@
     "966146128": {
       "name": "Dark Drain · Abyss Orc Tuaren2Phase",
       "row": "Skill_AbyssOrcTuaren2Phase_DarkDrain",
+      "nameOrigin": "descriptive"
+    },
+    "968645576": {
+      "name": "Dash Slash · Abyss Orc Tuaren2Phase",
+      "row": "Skill_AbyssOrcTuaren2Phase_DashSlash",
+      "nameOrigin": "descriptive"
+    },
+    "968842200": {
+      "name": "Dash Slash · Abyss Orc Tuaren2Phase",
+      "row": "Skill_AbyssOrcTuaren2Phase_DashSlash_EX",
       "nameOrigin": "descriptive"
     },
     "968628478": {
@@ -118428,6 +119288,11 @@
       "row": "Skill_AbyssOrcTuaren2Phase_RightMoveSlash_SH",
       "nameOrigin": "descriptive"
     },
+    "968773010": {
+      "name": "Rising Blade · Abyss Orc Tuaren2Phase",
+      "row": "Skill_AbyssOrcTuaren2Phase_RisingBlade",
+      "nameOrigin": "descriptive"
+    },
     "968056707": {
       "name": "Shield · Abyss Orc Tuaren2Phase",
       "row": "Skill_AbyssOrcTuaren2Phase_Shield",
@@ -118461,6 +119326,76 @@
     "967075133": {
       "name": "Transform In · Abyss Orc Tuaren2Phase",
       "row": "Skill_AbyssOrcTuaren2Phase_TransformIn",
+      "nameOrigin": "descriptive"
+    },
+    "944271717": {
+      "name": "Blade Dance · Abyss Orc Valkarg",
+      "row": "Skill_AbyssOrcValkarg_BladeDance",
+      "nameOrigin": "descriptive"
+    },
+    "943878381": {
+      "name": "Swing A · Abyss Orc Valkarg",
+      "row": "Skill_AbyssOrcValkarg_SwingA",
+      "nameOrigin": "descriptive"
+    },
+    "943747349": {
+      "name": "Swing B · Abyss Orc Valkarg",
+      "row": "Skill_AbyssOrcValkarg_SwingB",
+      "nameOrigin": "descriptive"
+    },
+    "943286120": {
+      "name": "Both Hand Smash A · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_BothHandSmashA",
+      "nameOrigin": "descriptive"
+    },
+    "942106511": {
+      "name": "Both Hand Smash B · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_BothHandSmashB",
+      "nameOrigin": "descriptive"
+    },
+    "942761712": {
+      "name": "Ataque Duplo · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_DoubleSwing",
+      "nameOrigin": "descriptive"
+    },
+    "943023430": {
+      "name": "Exe Swing A · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_ExeSwingA",
+      "nameOrigin": "descriptive"
+    },
+    "942892750": {
+      "name": "Exe Swing B · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_ExeSwingB",
+      "nameOrigin": "descriptive"
+    },
+    "941909946": {
+      "name": "Leap Attack · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_LeapAttack",
+      "nameOrigin": "descriptive"
+    },
+    "943679251": {
+      "name": "Slash Down · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_SlashDown",
+      "nameOrigin": "descriptive"
+    },
+    "943417153": {
+      "name": "Whirlwind · Abyss Orc Warlord",
+      "row": "Skill_AbyssOrcWarlord_Whirlwind",
+      "nameOrigin": "descriptive"
+    },
+    "946630246": {
+      "name": "Bring On · Abyss Orc Warrior",
+      "row": "Skill_AbyssOrcWarrior_BringOn",
+      "nameOrigin": "descriptive"
+    },
+    "946761278": {
+      "name": "Rotation Attack · Abyss Orc Warrior",
+      "row": "Skill_AbyssOrcWarrior_RotationAttack",
+      "nameOrigin": "descriptive"
+    },
+    "945843734": {
+      "name": "Sword Swing · Abyss Orc Warrior",
+      "row": "Skill_AbyssOrcWarrior_SwordSwing",
       "nameOrigin": "descriptive"
     },
     "947326724": {
@@ -120848,6 +121783,106 @@
       "row": "Skill_AntiKingArmy_RuinsSoulMage_MultipleMagicBind",
       "nameOrigin": "descriptive"
     },
+    "980761931": {
+      "name": "Assemble Order · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_AssembleOrder",
+      "nameOrigin": "descriptive"
+    },
+    "979999421": {
+      "name": "Eruption · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_Eruption",
+      "nameOrigin": "descriptive"
+    },
+    "980608187": {
+      "name": "Eruption · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_Eruption_Rage",
+      "nameOrigin": "descriptive"
+    },
+    "980958752": {
+      "name": "Fall Out Order · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_FallOutOrder",
+      "nameOrigin": "descriptive"
+    },
+    "979912983": {
+      "name": "Flame Explosion · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_FlameExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "980564813": {
+      "name": "Mark Target · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_MarkTarget",
+      "nameOrigin": "descriptive"
+    },
+    "978799806": {
+      "name": "Order Check · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_OrderCheck",
+      "nameOrigin": "descriptive"
+    },
+    "980609767": {
+      "name": "Rage · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_Rage",
+      "nameOrigin": "descriptive"
+    },
+    "981405029": {
+      "name": "Rush Half Swing · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_RushHalfSwing",
+      "nameOrigin": "descriptive"
+    },
+    "981176761": {
+      "name": "Rush Half Swing · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_RushHalfSwing_Rage",
+      "nameOrigin": "descriptive"
+    },
+    "980433948": {
+      "name": "Rush Swing · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_RushSwing",
+      "nameOrigin": "descriptive"
+    },
+    "980933930": {
+      "name": "Rush Swing · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_RushSwing_Point",
+      "nameOrigin": "descriptive"
+    },
+    "979650558": {
+      "name": "Seaof Flame · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_SeaofFlame",
+      "nameOrigin": "descriptive"
+    },
+    "980592330": {
+      "name": "Seaof Flame · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_SeaofFlame_Rage",
+      "nameOrigin": "descriptive"
+    },
+    "980747132": {
+      "name": "Stab Swing · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_StabSwing",
+      "nameOrigin": "descriptive"
+    },
+    "980585134": {
+      "name": "Stab Swing · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_StabSwing_Rage",
+      "nameOrigin": "descriptive"
+    },
+    "980610070": {
+      "name": "Swing A · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_SwingA",
+      "nameOrigin": "descriptive"
+    },
+    "980872607": {
+      "name": "Swing B · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_SwingB",
+      "nameOrigin": "descriptive"
+    },
+    "981209101": {
+      "name": "Swing Front Smash · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_SwingFrontSmash",
+      "nameOrigin": "descriptive"
+    },
+    "981309388": {
+      "name": "Swing Front Smash · Antiking Army Flauron",
+      "row": "Skill_AntikingArmyFlauron_SwingFrontSmash_Rage",
+      "nameOrigin": "descriptive"
+    },
     "972432645": {
       "name": "Alter · Antiking Army Kalligras",
       "row": "Skill_AntikingArmyKalligras_Alter_Death",
@@ -121333,9 +122368,29 @@
       "row": "Skill_ArmadilloNormal_TailSwing",
       "nameOrigin": "descriptive"
     },
+    "971966227": {
+      "name": "Back Jump · Bad Breath S60A",
+      "row": "Skill_BadBreathS60A_BackJump",
+      "nameOrigin": "descriptive"
+    },
+    "971441846": {
+      "name": "Sopro · Bad Breath S60A",
+      "row": "Skill_BadBreathS60A_Breath",
+      "nameOrigin": "descriptive"
+    },
+    "972228414": {
+      "name": "Inner Fire · Bad Breath S60A",
+      "row": "Skill_BadBreathS60A_InnerFire",
+      "nameOrigin": "descriptive"
+    },
     "969162542": {
       "name": "Sopro · Esmaga-portão",
       "row": "Skill_BadBreath_Breath",
+      "nameOrigin": "descriptive"
+    },
+    "972097858": {
+      "name": "Investida · Badbreath S60A",
+      "row": "Skill_BadbreathS60A_Dash",
       "nameOrigin": "descriptive"
     },
     "969299628": {
@@ -123203,6 +124258,41 @@
       "row": "Skill_ChaosGolemS100A_Spin",
       "nameOrigin": "descriptive"
     },
+    "971165290": {
+      "name": "Double Smash · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_DoubleSmash",
+      "nameOrigin": "descriptive"
+    },
+    "972148380": {
+      "name": "Ataque Duplo · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_DoubleSwing",
+      "nameOrigin": "descriptive"
+    },
+    "969330363": {
+      "name": "Explosion · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_Explosion",
+      "nameOrigin": "descriptive"
+    },
+    "972869291": {
+      "name": "Power Crash · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_PowerCrash",
+      "nameOrigin": "descriptive"
+    },
+    "969461459": {
+      "name": "Soul Explosion · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_SoulExplosion",
+      "nameOrigin": "descriptive"
+    },
+    "971624074": {
+      "name": "Soul Quake · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_SoulQuake",
+      "nameOrigin": "descriptive"
+    },
+    "972017273": {
+      "name": "Spin · Chaos Golem S60A",
+      "row": "Skill_ChaosGolemS60A_Spin",
+      "nameOrigin": "descriptive"
+    },
     "952084071": {
       "name": "Double Smash · Golem do Caos de Entrega de Impostos Passivo",
       "row": "Skill_ChaosGolem_DoubleSmash",
@@ -123413,6 +124503,16 @@
       "row": "Skill_Chronos_Meteor",
       "nameOrigin": "descriptive"
     },
+    "971371393": {
+      "name": "Phantom · Chronos",
+      "row": "Skill_Chronos_Phantom_L",
+      "nameOrigin": "descriptive"
+    },
+    "971450087": {
+      "name": "Phantom · Chronos",
+      "row": "Skill_Chronos_Phantom_R",
+      "nameOrigin": "descriptive"
+    },
     "972242166": {
       "name": "Reverse Eruption · Chronos",
       "row": "Skill_Chronos_ReverseEruption",
@@ -123426,6 +124526,11 @@
     "971478804": {
       "name": "Super Nova · Chronos",
       "row": "Skill_Chronos_SuperNova",
+      "nameOrigin": "descriptive"
+    },
+    "971130408": {
+      "name": "Time Collapse · Chronos",
+      "row": "Skill_Chronos_TimeCollapse",
       "nameOrigin": "descriptive"
     },
     "971452104": {
@@ -125688,6 +126793,11 @@
       "row": "Skill_DominatorVishra_OverSlash",
       "nameOrigin": "descriptive"
     },
+    "943122498": {
+      "name": "Over Slash · Dominator Vishra",
+      "row": "Skill_DominatorVishra_OverSlash_PositionReset",
+      "nameOrigin": "descriptive"
+    },
     "942544793": {
       "name": "Roar · Dominator Vishra",
       "row": "Skill_DominatorVishra_Roar",
@@ -125718,6 +126828,26 @@
       "row": "Skill_DominatorVishra_SpiralRush",
       "nameOrigin": "descriptive"
     },
+    "942883966": {
+      "name": "Spiral Rush · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SpiralRush_Pos1",
+      "nameOrigin": "descriptive"
+    },
+    "942818435": {
+      "name": "Spiral Rush · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SpiralRush_Pos2",
+      "nameOrigin": "descriptive"
+    },
+    "942752903": {
+      "name": "Spiral Rush · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SpiralRush_Pos3",
+      "nameOrigin": "descriptive"
+    },
+    "942687373": {
+      "name": "Spiral Rush · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SpiralRush_Pos4",
+      "nameOrigin": "descriptive"
+    },
     "940578741": {
       "name": "Swing A · Dominator Vishra",
       "row": "Skill_DominatorVishra_SwingA",
@@ -125726,6 +126856,26 @@
     "941758355": {
       "name": "Swing Turn · Dominator Vishra",
       "row": "Skill_DominatorVishra_SwingTurn",
+      "nameOrigin": "descriptive"
+    },
+    "943670498": {
+      "name": "Swing Turn · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SwingTurn_Pos1",
+      "nameOrigin": "descriptive"
+    },
+    "943604990": {
+      "name": "Swing Turn · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SwingTurn_Pos2",
+      "nameOrigin": "descriptive"
+    },
+    "943539465": {
+      "name": "Swing Turn · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SwingTurn_Pos3",
+      "nameOrigin": "descriptive"
+    },
+    "943473940": {
+      "name": "Swing Turn · Dominator Vishra",
+      "row": "Skill_DominatorVishra_SwingTurn_Pos4",
       "nameOrigin": "descriptive"
     },
     "941889424": {
@@ -128113,6 +129263,11 @@
       "row": "Skill_ElfGuardian_Slash",
       "nameOrigin": "descriptive"
     },
+    "971470463": {
+      "name": "Summon · Elf Guardian",
+      "row": "Skill_ElfGuardian_Summon",
+      "nameOrigin": "descriptive"
+    },
     "971142131": {
       "name": "Wind Slash · Elf Guardian",
       "row": "Skill_ElfGuardian_WindSlash",
@@ -128161,6 +129316,11 @@
     "942921934": {
       "name": "Fear Bite · Enchant Rat",
       "row": "Skill_EnchantRat_FearBite",
+      "nameOrigin": "descriptive"
+    },
+    "963760494": {
+      "name": "Fear Bite · Enchant Rat",
+      "row": "Skill_EnchantRat_FearBite_Tower",
       "nameOrigin": "descriptive"
     },
     "942856412": {
@@ -129856,6 +131016,11 @@
     "963109795": {
       "name": "Thorn Multi Shot · Norn Bercant",
       "row": "Skill_FlowerHumanNornBercant_ThornMultiShot",
+      "nameOrigin": "descriptive"
+    },
+    "971675381": {
+      "name": "Poison Vine Shot · Flower Human Norn Thorn S30A",
+      "row": "Skill_FlowerHumanNornThornS30A_PoisonVineShot",
       "nameOrigin": "descriptive"
     },
     "946281161": {
@@ -132023,6 +133188,46 @@
       "row": "Skill_GolemDrill_Smash",
       "nameOrigin": "descriptive"
     },
+    "970711402": {
+      "name": "Buff · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_Buff",
+      "nameOrigin": "descriptive"
+    },
+    "967238013": {
+      "name": "Crush · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_Crush",
+      "nameOrigin": "descriptive"
+    },
+    "967369119": {
+      "name": "Double Smash · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_DoubleSmash",
+      "nameOrigin": "descriptive"
+    },
+    "968352174": {
+      "name": "Falldown · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_Falldown",
+      "nameOrigin": "descriptive"
+    },
+    "967958976": {
+      "name": "High Jump · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_HighJump",
+      "nameOrigin": "descriptive"
+    },
+    "968876493": {
+      "name": "Ataque com Salto · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_JumpAttack",
+      "nameOrigin": "descriptive"
+    },
+    "968483305": {
+      "name": "Smash · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_Smash",
+      "nameOrigin": "descriptive"
+    },
+    "968548827": {
+      "name": "Stamp Smash · Golem Jump Attacker S100A",
+      "row": "Skill_GolemJumpAttackerS100A_StampSmash",
+      "nameOrigin": "descriptive"
+    },
     "980697254": {
       "name": "Chain · Golem Murdoch Rush",
       "row": "Skill_GolemMurdochRush_Chain_ShieldRush",
@@ -132543,9 +133748,19 @@
       "row": "Skill_GolemTalusS100D_EarthCollapse",
       "nameOrigin": "descriptive"
     },
+    "969192513": {
+      "name": "Eruption · Golem Talus S100D",
+      "row": "Skill_GolemTalusS100D_Eruption",
+      "nameOrigin": "descriptive"
+    },
     "970338082": {
       "name": "Mana Area · Golem Talus S100D",
       "row": "Skill_GolemTalusS100D_ManaArea",
+      "nameOrigin": "descriptive"
+    },
+    "969157403": {
+      "name": "Mana Area · Golem Talus S100D",
+      "row": "Skill_GolemTalusS100D_ManaArea_Key",
       "nameOrigin": "descriptive"
     },
     "970862401": {
@@ -132566,6 +133781,11 @@
     "969027230": {
       "name": "Shot Ground · Golem Talus S100D",
       "row": "Skill_GolemTalusS100D_ShotGround",
+      "nameOrigin": "descriptive"
+    },
+    "969354384": {
+      "name": "Shot Ground · Golem Talus S100D",
+      "row": "Skill_GolemTalusS100D_ShotGround_Key",
       "nameOrigin": "descriptive"
     },
     "969289349": {
@@ -135828,6 +137048,21 @@
       "row": "Skill_Kibul_EarthWave",
       "nameOrigin": "descriptive"
     },
+    "942892085": {
+      "name": "Earth Wave · Kibul",
+      "row": "Skill_Kibul_EarthWave_EX",
+      "nameOrigin": "descriptive"
+    },
+    "942826572": {
+      "name": "Earth Wave · Kibul",
+      "row": "Skill_Kibul_EarthWave_EX_HP50Under",
+      "nameOrigin": "descriptive"
+    },
+    "943088412": {
+      "name": "Earth Wave · Kibul",
+      "row": "Skill_Kibul_EarthWave_HP50Under",
+      "nameOrigin": "descriptive"
+    },
     "942797495": {
       "name": "Heal Sync · Kibul",
       "row": "Skill_Kibul_HealSync",
@@ -139086,6 +140321,21 @@
     "989175986": {
       "name": "Wield · Loyal Guard Spear Man A",
       "row": "Skill_LoyalGuardSpearManA_Wield",
+      "nameOrigin": "descriptive"
+    },
+    "971474269": {
+      "name": "Diff Orbit · Lunak",
+      "row": "Skill_Lunak_DiffOrbit",
+      "nameOrigin": "descriptive"
+    },
+    "971457897": {
+      "name": "Equal Orbit · Lunak",
+      "row": "Skill_Lunak_EqualOrbit",
+      "nameOrigin": "descriptive"
+    },
+    "971468515": {
+      "name": "Gravitation · Lunak",
+      "row": "Skill_Lunak_Gravitation",
       "nameOrigin": "descriptive"
     },
     "950831737": {
@@ -143406,6 +144656,11 @@
     "962662909": {
       "name": "Swing B · Tubarântano Serra",
       "row": "Skill_MudSharkSawBlade_SwingB",
+      "nameOrigin": "descriptive"
+    },
+    "972462197": {
+      "name": "Poison Spore · Mushroom Blue Light S100A",
+      "row": "Skill_MushroomBlueLightS100A_PoisonSpore",
       "nameOrigin": "descriptive"
     },
     "962719451": {
@@ -152856,6 +154111,21 @@
     "980126541": {
       "name": "Move · Tornado Blizzard",
       "row": "Skill_TornadoBlizzard_Move",
+      "nameOrigin": "descriptive"
+    },
+    "943053043": {
+      "name": "Piper Star · Tower",
+      "row": "Skill_Tower_PiperStar_EnchantRat_Exposion",
+      "nameOrigin": "descriptive"
+    },
+    "2119891748": {
+      "name": "Star Wraith · Tower",
+      "row": "Skill_Tower_StarWraith_Explosion",
+      "nameOrigin": "descriptive"
+    },
+    "2119891749": {
+      "name": "Star Wraith · Tower",
+      "row": "Skill_Tower_StarWraith_Explosion_Ini",
       "nameOrigin": "descriptive"
     },
     "967789071": {

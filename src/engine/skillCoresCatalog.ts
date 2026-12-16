@@ -9,6 +9,7 @@ export interface SkillCoreEntry {
   nameEn: string
   weaponCategory?: string
   note?: string
+  icon?: string
 }
 
 export const SKILL_CORES_CATALOG: SkillCoreEntry[] =

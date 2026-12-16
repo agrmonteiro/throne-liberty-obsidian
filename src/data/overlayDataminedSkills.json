@@ -891,7 +891,7 @@
     "name": "Grande Terremoto",
     "english": "Great Earthquake",
     "row": "WP_Item_Gear_SW2_02_3",
-    "iconFile": "Local__Skill__Active__S_SI_Gear_6.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_133.webp"
   },
   "940707818": {
     "name": "Golpe Distante",
@@ -1089,7 +1089,7 @@
     "name": "Explosão Terrestre",
     "english": "Earth Explosion",
     "row": "WP_Item_Gear_SW2_02_2",
-    "iconFile": "Local__Skill__Active__S_SI_Gear_5.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_132.webp"
   },
   "940773345": {
     "name": "Ataque Imprudente",
@@ -2604,8 +2604,8 @@
     "iconFile": "Local__Skill__Active__S_KN_SW_SH_B_Irongrap.webp"
   },
   "943195333": {
-    "name": "Entrar\t\t",
-    "english": "Enter\t\t",
+    "name": "Entrar_x0009__x0009_",
+    "english": "Enter_x0009__x0009_",
     "row": "FO_Interaction_MagicPortal_INS",
     "iconFile": null
   },
@@ -2921,6 +2921,12 @@
     "row": "Skill_Guild_Member_Buff_AttackRange_03",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_04.webp"
   },
+  "943764514": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3_4th",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "943772912": {
     "name": "Táticas da Guilda: Regeneração de Mana",
     "english": "Guild Tactics: Mana Regen",
@@ -2928,10 +2934,16 @@
     "iconFile": "Local__Skill__Active__S_Guild_Buff_CostRegen.webp"
   },
   "943816177": {
-    "name": "Encantamento de Puxão do Zéfiro",
+    "name": "Encanto de Puxão do Zéfiro",
     "english": "Zephyr's Nock Enchant",
     "row": "WP_Item_Gear_BO_03_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_118.webp"
+  },
+  "943830028": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3_3rd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "943838449": {
     "name": "Táticas da Guilda: Regeneração de Mana",
@@ -2952,7 +2964,7 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
   "943881756": {
-    "name": "Encantamento de Blitz",
+    "name": "Encanto de Blitz",
     "english": "Blitz Enchant",
     "row": "WP_Item_Gear_BO_04_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_119.webp"
@@ -2963,8 +2975,14 @@
     "row": "Skill_Guild_Member_Buff_AttackRange_01",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_04.webp"
   },
+  "943895539": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3_2nd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "943947337": {
-    "name": "Encantamento de Marcador Mortal",
+    "name": "Encanto de Marcador Mortal",
     "english": "Deadly Marker Enchant",
     "row": "WP_Item_Gear_BO_05_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_120.webp"
@@ -2994,7 +3012,7 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
   "944012899": {
-    "name": "Encantamento de Toque Purificador",
+    "name": "Encanto de Toque Purificador",
     "english": "Purifying Touch Enchant",
     "row": "WP_Item_Gear_BO_06_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_121.webp"
@@ -3006,7 +3024,7 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Life.webp"
   },
   "944078463": {
-    "name": "Encantamento do Sentido de Franco-Atirador",
+    "name": "Encanto de Sentido de Franco-Atirador",
     "english": "Sniper's Sense Enchant",
     "row": "WP_Item_Gear_BO_07_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_122.webp"
@@ -3017,11 +3035,23 @@
     "row": "Skill_Usable_Food_Attack_kA_008",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
+  "944136262": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "944144024": {
-    "name": "Encantamento de Santuário Distorcido",
+    "name": "Encanto de Santuário Distorcido",
     "english": "Distorted Sanctuary Enchant",
     "row": "WP_Item_Gear_BO_08_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_123.webp"
+  },
+  "944201745": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "944216652": {
     "name": "Peixe Salgado em Conserva",
@@ -3035,8 +3065,14 @@
     "row": "Skill_Usable_Food_Attack_kA_009",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
+  "944267127": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "944274584": {
-    "name": "Encantamento de Raio do Desastre",
+    "name": "Encanto de Raio do Desastre",
     "english": "Ray of Disaster Enchant",
     "row": "WP_Item_Gear_WA_06_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_109.webp"
@@ -3072,7 +3108,7 @@
     "iconFile": null
   },
   "944340170": {
-    "name": "Encantamento de Devoção e Vazio",
+    "name": "Encanto de Devoção e Vazio",
     "english": "Devotion and Emptiness Enchant",
     "row": "WP_Item_Gear_WA_07_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_110.webp"
@@ -3082,6 +3118,12 @@
     "english": "Guild Blessing: Miscellaneous Mastery",
     "row": "Skill_Guild_Member_Buff_LivingExp_08",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_11.webp"
+  },
+  "944353073": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3_4th",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "944372128": {
     "name": "Banquete do Centeio Dourado",
@@ -3102,7 +3144,7 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
   "944405732": {
-    "name": "Encantamento de Alma Altruísta",
+    "name": "Encanto de Alma Altruísta",
     "english": "Selfless Soul Enchant",
     "row": "WP_Item_Gear_WA_08_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_111.webp"
@@ -3119,6 +3161,12 @@
     "row": "Skill_Guild_Member_Buff_Exp_03",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_01.webp"
   },
+  "944418585": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3_3rd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "944444467": {
     "name": "SEPARAR",
     "english": null,
@@ -3130,6 +3178,12 @@
     "english": "Guild Blessing: Miscellaneous Mastery",
     "row": "Skill_Guild_Member_Buff_LivingExp_06",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_11.webp"
+  },
+  "944484076": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3_2nd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "944496905": {
     "name": "Banquete de Kastler",
@@ -3168,16 +3222,16 @@
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_11.webp"
   },
   "944620738": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Bomba de Fogo Colossal",
+    "english": "Colossal Fire Bomb",
     "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_1and2",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_143.webp"
   },
   "944638781": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
     "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "944655228": {
     "name": "Prato de Frutos do Mar da Aurora",
@@ -3185,11 +3239,17 @@
     "row": "Skill_Usable_Food_Attack_kC_010",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
+  "944659666": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "944664579": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
     "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "944674623": {
     "name": "Bênção da Guilda: Maestria Diversa",
@@ -3204,10 +3264,10 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
   },
   "944685935": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Bomba de Fogo Colossal",
+    "english": "Colossal Fire Bomb",
     "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_1and2",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_143.webp"
   },
   "944699876": {
     "name": "Banquete da Costa do Amanhecer",
@@ -3551,6 +3611,12 @@
     "row": "Skill_Guild_Member_Buff_Exp_01",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_01.webp"
   },
+  "945075927": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and2_4th",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "945077953": {
     "name": "Inseto Explosivo da Rainha Bellandir em Fúria",
     "english": "Enraged Queen Bellandir's Explosive Insect",
@@ -3594,7 +3660,7 @@
     "iconFile": null
   },
   "945126411": {
-    "name": "Encantamento de Toque de Desespero",
+    "name": "Encanto de Toque de Desespero",
     "english": "Touch of Despair Enchant",
     "row": "WP_Item_Gear_WA_03_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_106.webp"
@@ -3610,6 +3676,12 @@
     "english": "Guild Blessing: EXP",
     "row": "Skill_Guild_Member_Buff_Exp_02",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_01.webp"
+  },
+  "945141395": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and2_3rd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945143494": {
     "name": "Armadilha do Desespero de Tevent em Fúria",
@@ -3636,10 +3708,16 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Defense.webp"
   },
   "945191984": {
-    "name": "Encantamento de Salvação de Clay",
+    "name": "Encanto de Salvação de Clay",
     "english": "Clay's Salvation Enchant",
     "row": "WP_Item_Gear_WA_04_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_107.webp"
+  },
+  "945206888": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and2_2nd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945219721": {
     "name": "Usar",
@@ -3684,7 +3762,7 @@
     "iconFile": "Local__Skill__Active__S_Guild_Buff_BossBonusAttack.webp"
   },
   "945257581": {
-    "name": "Encantamento de Névoa Cármica",
+    "name": "Encanto de Névoa Cármica",
     "english": "Karmic Haze Enchant",
     "row": "WP_Item_Gear_WA_05_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_108.webp"
@@ -3706,6 +3784,12 @@
     "english": "Lightning Expansion",
     "row": "WP_CR_CR_D_BuckShot_Gear_CR_02_2",
     "iconFile": "Local__Skill__Active__S_SI_Gear_33.webp"
+  },
+  "945272379": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and2_4th",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945274557": {
     "name": "Veneno Corruptivo da Rainha Bellandir em Fúria",
@@ -3755,6 +3839,12 @@
     "row": "Skill_Guild_Summon_Waypoint_01",
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_08.webp"
   },
+  "945337873": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and2_3rd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "945340715": {
     "name": "Cancelar Habilidade De Movimento NoSct",
     "english": "Cancel Movement Skill NoSct",
@@ -3780,7 +3870,7 @@
     "iconFile": null
   },
   "945387731": {
-    "name": "Encantamento de Raio em Cadeia",
+    "name": "Encanto de Raio em Cadeia",
     "english": "Chain Lightning Enchant",
     "row": "WP_Item_Gear_ST_03_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_94.webp"
@@ -3802,6 +3892,12 @@
     "english": "Lightning Expansion",
     "row": "WP_CR_CR_S_BuckShot_Gear_CR_02_2",
     "iconFile": "Local__Skill__Active__S_SI_Gear_33.webp"
+  },
+  "945403364": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and2_2nd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945408027": {
     "name": "Tempestade de Lâminas",
@@ -3846,7 +3942,7 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Defense.webp"
   },
   "945453487": {
-    "name": "Encantamento de Lança de Gelo",
+    "name": "Encanto de Lança de Gelo",
     "english": "Ice Spear Enchant",
     "row": "WP_Item_Gear_ST_04_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_95.webp"
@@ -3862,6 +3958,12 @@
     "english": "Triple Snipe",
     "row": "WP_BO_S_PowerShot_Gear_BO_02_2_2nd",
     "iconFile": "Local__Skill__Active__S_SI_Gear_116.webp"
+  },
+  "945468833": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and1_4th",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945471180": {
     "name": "Fome de Tevent em Fúria",
@@ -3930,7 +4032,7 @@
     "iconFile": null
   },
   "945519119": {
-    "name": "Encantamento de Tumba Gélida",
+    "name": "Encanto de Tumba Gélida",
     "english": "Icebound Tomb Enchant",
     "row": "WP_Item_Gear_ST_05_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_96.webp"
@@ -3946,6 +4048,12 @@
     "english": "Frost Expansion",
     "row": "WP_Item_Gear_CR_02_3",
     "iconFile": "Local__Skill__Active__S_SI_Gear_34.webp"
+  },
+  "945534326": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and1_3rd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945534391": {
     "name": "Portão de Invocação da Guilda",
@@ -4008,7 +4116,7 @@
     "iconFile": "Local__Skill__Active__S_SI_Gear_35.webp"
   },
   "945584675": {
-    "name": "Encantamento de Foco Elevado",
+    "name": "Encanto de Foco Elevado",
     "english": "High Focus Enchant",
     "row": "WP_Item_Gear_ST_06_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_97.webp"
@@ -4024,6 +4132,12 @@
     "english": "Absorb",
     "row": "Skill_FO_Absorption_2s",
     "iconFile": null
+  },
+  "945599817": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_3and1_2nd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945609027": {
     "name": "Colher",
@@ -4056,7 +4170,7 @@
     "iconFile": "Local__Skill__Active__S_System_Skill_Guild_Buff_09.webp"
   },
   "945650265": {
-    "name": "Encantamento de Condensação de Chamas",
+    "name": "Encanto de Condensação de Chamas",
     "english": "Flame Condensation Enchant",
     "row": "WP_Item_Gear_ST_07_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_98.webp"
@@ -4078,6 +4192,12 @@
     "english": "Lightning Expansion",
     "row": "WP_Item_Gear_CR_02_2",
     "iconFile": "Local__Skill__Active__S_SI_Gear_33.webp"
+  },
+  "945665244": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and1_4th",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945673426": {
     "name": "Táticas da Guilda: Redução de Dano de Chefes",
@@ -4194,7 +4314,7 @@
     "iconFile": "Local__Skill__Active__S_SI_Gear_35.webp"
   },
   "945715827": {
-    "name": "Encantamento de Maestria da Geada",
+    "name": "Encanto de Maestria da Geada",
     "english": "Frost Master Enchant",
     "row": "WP_Item_Gear_ST_08_P",
     "iconFile": "Local__Skill__Active__S_SI_Gear_99.webp"
@@ -4234,6 +4354,12 @@
     "english": "Rapidfire Stance",
     "row": "WP_BO_S_InplaceAttack_Rare",
     "iconFile": "Local__Skill__Active__S_WP_BO_InplaceAttack.webp"
+  },
+  "945730737": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and1_3rd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "945731412": {
     "name": "Gimbap",
@@ -4343,6 +4469,12 @@
     "row": "Skill_FO_Absorption_3s",
     "iconFile": null
   },
+  "945796230": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_3and1_2nd",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
+  },
   "945812281": {
     "name": "Investigar",
     "english": "Investigate",
@@ -4350,10 +4482,10 @@
     "iconFile": null
   },
   "945821214": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Disparo Concentrado",
+    "english": "Focused Fire Shot",
     "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_2",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_144.webp"
   },
   "945829405": {
     "name": "Nome da Habilidade de Behemog",
@@ -4392,10 +4524,10 @@
     "iconFile": "Local__Skill__Active__S_CP_Elf_002_Polymorph_Passive2.webp"
   },
   "945871168": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Bomba de Fogo Colossal",
+    "english": "Colossal Fire Bomb",
     "row": "WP_ST_S_WideAreaAttack_Charge_Gear_ST_09_1",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_143.webp"
   },
   "945872065": {
     "name": "Caldo de Peixe Raro",
@@ -4404,10 +4536,10 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Defense.webp"
   },
   "945877508": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Bomba de Fogo Colossal",
+    "english": "Colossal Fire Bomb",
     "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_1",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_143.webp"
   },
   "945901673": {
     "name": "Banquete de Vienta",
@@ -4420,6 +4552,12 @@
     "english": "Destroyer's Power",
     "row": "Skill_Polymorph_Overlord_PowerOfOverlord_Knight",
     "iconFile": "Local__Skill__Active__S_OverLord_SelfBuff.webp"
+  },
+  "945945607": {
+    "name": "Chamado Espiritual",
+    "english": "Spiritual Calling",
+    "row": "WP_Item_Gear_WA_09_1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_146.webp"
   },
   "945964044": {
     "name": "Ovo Frito",
@@ -4444,6 +4582,12 @@
     "english": "Elowen Skill Name",
     "row": "CP_Plt_001_Polymorph_Active1",
     "iconFile": "Local__Skill__Active__S_CP_BO_Plt_001_Passive_WideBind.webp"
+  },
+  "946076599": {
+    "name": "Bombas de Fogo Pesadas",
+    "english": "Heavy Fire Bombs",
+    "row": "WP_Item_Gear_ST_09_3",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_145.webp"
   },
   "946095966": {
     "name": "Maçã com Mel Assada",
@@ -4474,6 +4618,12 @@
     "english": "Rare Skipjack Tuna Tataki",
     "row": "Skill_Usable_Food_Attack_kA_011",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
+  },
+  "946207558": {
+    "name": "Disparo Concentrado",
+    "english": "Focused Fire Shot",
+    "row": "WP_Item_Gear_ST_09_2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_144.webp"
   },
   "946234927": {
     "name": "Ensopado de Cogumelo",
@@ -4535,6 +4685,18 @@
     "row": "Skill_Polymorph_Wyvern_Breath",
     "iconFile": "Local__Skill__Active__S_Siege_Crasher_BadBreath.webp"
   },
+  "946336844": {
+    "name": "Bomba de Fogo Colossal",
+    "english": "Colossal Fire Bomb",
+    "row": "WP_Item_Gear_ST_09_1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_143.webp"
+  },
+  "946339842": {
+    "name": "Corda de Arco Tensionada",
+    "english": "Drawn Bowstring",
+    "row": "WP_Item_Gear_BO_09_2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_139.webp"
+  },
   "946358253": {
     "name": "Cogumelos Doces Grelhados",
     "english": "Sweet Grilled Mushrooms",
@@ -4546,6 +4708,12 @@
     "english": "Wild Grape Pie",
     "row": "Skill_Usable_Food_Utility_kB_007",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Utility.webp"
+  },
+  "946405437": {
+    "name": "Respiração Furtiva",
+    "english": "Stealthy Respiration",
+    "row": "WP_Item_Gear_BO_09_3",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_140.webp"
   },
   "946443589": {
     "name": "Sopa de Caranguejo e Tubarão",
@@ -4565,11 +4733,23 @@
     "row": "CP_LAN_ORC_001_Active1_3rd",
     "iconFile": "Local__Skill__Active__S_CP_SP_Orc_001_Polymorph_Passive1.webp"
   },
+  "946601229": {
+    "name": "Hiperfoco",
+    "english": "Hyper Focus",
+    "row": "WP_Item_Gear_BO_09_1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_138.webp"
+  },
   "946620545": {
     "name": "Filé de Animal Selvagem",
     "english": "Wild Game Steak",
     "row": "Skill_Usable_Food_Attack_kC_004",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
+  },
+  "946732239": {
+    "name": "Contrato Demoníaco",
+    "english": "Demonic Contract",
+    "row": "WP_Item_Gear_WA_09_3",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_148.webp"
   },
   "946751545": {
     "name": "Cogumelos Doces Grelhados",
@@ -4600,6 +4780,12 @@
     "english": "Rare Shark Crab Soup",
     "row": "Skill_Usable_Food_Attack_kA_012",
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Attack.webp"
+  },
+  "946863263": {
+    "name": "Bênção do Anjo",
+    "english": "Angel's Blessing",
+    "row": "WP_Item_Gear_WA_09_2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_147.webp"
   },
   "946882796": {
     "name": "Coxinha de Frango Marinada em Ervas",
@@ -4632,10 +4818,10 @@
     "iconFile": "Local__Skill__Abnormal__S_B_Food_Defense.webp"
   },
   "947004929": {
-    "name": "Bombas de Fogo Concentradas",
-    "english": "Focused Fire Bombs",
+    "name": "Disparo Concentrado",
+    "english": "Focused Fire Shot",
     "row": "WP_ST_S_WideAreaAttack_Charge_Canmove_Gear_ST_09_2",
-    "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_SP.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_144.webp"
   },
   "947013842": {
     "name": "Filé de Animal Selvagem",
@@ -5592,7 +5778,7 @@
     "iconFile": "Local__Skill__Active__S_WP_SW2_BasicAttack.webp"
   },
   "948478948": {
-    "name": "Efeitos ativos de Rafadriel",
+    "name": "Efeito Ativo de Rafadriel",
     "english": "Rafadriel Active",
     "row": "CP_BO_ELF_002_Active",
     "iconFile": "Local__Skill__Active__S_WP_CR_ArmorBreakShot_AA.webp"
@@ -5730,7 +5916,7 @@
     "iconFile": "Local__Skill__Active__S_WP_CR_ArmorBreakShot_SP.webp"
   },
   "948675449": {
-    "name": "Efeitos ativos de Ezekiel",
+    "name": "Efeito Ativo de Ezekiel",
     "english": "Ezekiel Active",
     "row": "CP_SW_Vmp_001_Active",
     "iconFile": "Local__Skill__Active__S_WP_SW2_ShieldBuff_AA.webp"
@@ -5742,13 +5928,13 @@
     "iconFile": "Local__Skill__Active__S_WP_SW2_MainAttack.webp"
   },
   "948686057": {
-    "name": "Efeitos ativos de Dantalux",
+    "name": "Efeito Ativo de Dantalux",
     "english": "Dantalux Active",
     "row": "CP_Dem_001_Active",
     "iconFile": "Local__Skill__Active__S_WP_ORB_Active_OrbSummon.webp"
   },
   "948686197": {
-    "name": "Efeitos ativos de Dreadal",
+    "name": "Efeito Ativo de Dreadal",
     "english": "Dreadal Active",
     "row": "CP_WA_ELF_002_Active",
     "iconFile": "Local__Skill__Active__S_WP_ST_S_Meteor.webp"
@@ -7668,10 +7854,10 @@
     "iconFile": "Local__Skill__Active__S_SI_Gear_112.webp"
   },
   "952392617": {
-    "name": "Paz Interior",
-    "english": "Inner Peace",
+    "name": "Bênção do Trovão",
+    "english": "Thunder's Blessing",
     "row": "WP_ST_S_ManaRengeUp_Legend_trait1",
-    "iconFile": "Local__Skill__Active__S_WP_ST_ManaRengeUp_AA.webp"
+    "iconFile": "Local__Skill__Active__S_WP_ST_ManaRengeUp_SP.webp"
   },
   "952394211": {
     "name": "Despertar do Redemoinho",
@@ -7764,10 +7950,10 @@
     "iconFile": null
   },
   "952589208": {
-    "name": "Paz Interior",
-    "english": "Inner Peace",
+    "name": "Bênção do Trovão",
+    "english": "Thunder's Blessing",
     "row": "WP_ST_S_ManaRengeUp_Hero_trait1",
-    "iconFile": "Local__Skill__Active__S_WP_ST_ManaRengeUp_AA.webp"
+    "iconFile": "Local__Skill__Active__S_WP_ST_ManaRengeUp_SP.webp"
   },
   "952590904": {
     "name": "Semente da Árvore do Mundo",
@@ -7889,6 +8075,12 @@
     "row": "WP_Item_Nix_Field_WA_02",
     "iconFile": "Local__Skill__Active__S_SI_Weapon_177.webp"
   },
+  "952915501": {
+    "name": "Marca da Barragem",
+    "english": "Barrage Mark",
+    "row": "WP_Item_Gear_CR_04_2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_142.webp"
+  },
   "952918861": {
     "name": "Espinho Gélido",
     "english": "Icebound Spike",
@@ -7966,6 +8158,12 @@
     "english": "Rainbow Rice Cake Soup",
     "row": "Skill_2024_NewYear_Buff_001",
     "iconFile": "Local__Skill__Abnormal__S_B_ITEM_DROP_RATE_001.webp"
+  },
+  "953046350": {
+    "name": "Marca Perfurante",
+    "english": "Piercing Mark",
+    "row": "WP_Item_Gear_CR_04_1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_141.webp"
   },
   "953048655": {
     "name": "Bônus de Solaris ▲",
@@ -8099,6 +8297,12 @@
     "row": "Skill_Gather_Shearing_6s",
     "iconFile": null
   },
+  "953187486": {
+    "name": "Ampliação de Laceração",
+    "english": "Laceration Boost",
+    "row": "WP_Item_Gear_GT_03_2",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_154.webp"
+  },
   "953188284": {
     "name": "Ondas da Noa Diluviana em Fúria",
     "english": "Enraged Deluzhnoa's Waves",
@@ -8207,6 +8411,12 @@
     "row": "WM_Common_UnseenThreat",
     "iconFile": "Local__Skill__Active__WeaponSpecialization__M_ALL_SKILL_19.webp"
   },
+  "953224739": {
+    "name": "Barreira Resoluta",
+    "english": "Resolute Barrier",
+    "row": "WP_SW_S_ShieldAttack_Gear",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_134.webp"
+  },
   "953228157": {
     "name": "Arremesso de Escudo",
     "english": "Shield Throw",
@@ -8248,6 +8458,12 @@
     "english": "Shear Sheep",
     "row": "Skill_Gather_Shearing_4s",
     "iconFile": null
+  },
+  "953253030": {
+    "name": "Explorar Fraqueza",
+    "english": "Exploit Weakness",
+    "row": "WP_Item_Gear_GT_03_3",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_155.webp"
   },
   "953253293": {
     "name": "Explosão Interestelar",
@@ -8405,11 +8621,23 @@
     "row": "WP_Item_Gear_SP_02",
     "iconFile": "Local__Skill__Active__S_SI_Gear_60.webp"
   },
+  "953355120": {
+    "name": "Barreira Resoluta",
+    "english": "Resolute Barrier",
+    "row": "WP_Item_Gear_SW_17",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_134.webp"
+  },
   "953355578": {
     "name": "Golpe Retalhador",
     "english": "Shredding Strike",
     "row": "WM_SW_Rare_ATK_Buff",
     "iconFile": "Local__Skill__Active__WeaponSpecialization__M_WP_SW_RARE_ATK.webp"
+  },
+  "953356796": {
+    "name": "Fenda Erosiva",
+    "english": "Erosion Rift",
+    "row": "WP_Item_Gear_ORB_19",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_152.webp"
   },
   "953356838": {
     "name": "Lança Perfurante",
@@ -8651,6 +8879,12 @@
     "row": "WP_Item_Boss_T3_SW_01",
     "iconFile": "Local__Skill__Active__S_SI_Weapon_119.webp"
   },
+  "953382664": {
+    "name": "Garras Sanguinárias",
+    "english": "Bloodthirsty Claws",
+    "row": "WP_Item_Gear_GT_03_1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_153.webp"
+  },
   "953383257": {
     "name": "Golpe Terrestre",
     "english": "Earth Strike",
@@ -8712,10 +8946,10 @@
     "iconFile": "Local__Skill__Active__S_SI_Gear_59_2.webp"
   },
   "953389014": {
-    "name": "Garras Consecutivas",
-    "english": "Consecutive Claws",
+    "name": "Garras Sanguinárias",
+    "english": "Bloodthirsty Claws",
     "row": "WP_CL_S_SCratch_5_Gear",
-    "iconFile": "Local__Skill__Active__S_WP_CL_D_ChainShred_3.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_153.webp"
   },
   "953389903": {
     "name": "Barreira de Força",
@@ -8891,6 +9125,12 @@
     "row": "WP_DA_S_Smoke_T2_DA_Arch",
     "iconFile": "Local__Skill__Active__S_WP_DA_Smoke.webp"
   },
+  "953404635": {
+    "name": "Véu de Distorção",
+    "english": "Distortion Veil",
+    "row": "WP_ORB_Active_Shield_Trait3",
+    "iconFile": "Local__Skill__Active__S_WP_ORB_Active_Shield.webp"
+  },
   "953405050": {
     "name": "Remédio de Trufa",
     "english": "Truffle Remedy",
@@ -8943,7 +9183,7 @@
     "name": "Fratura da Fenda",
     "english": "Rift Fracture",
     "row": "WP_ORB_Active_OrbExplosion_Gear",
-    "iconFile": "Local__Skill__Active__S_WP_ORB_Active_OrbExplosion.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_71.webp"
   },
   "953407479": {
     "name": "Fúria Nobre",
@@ -8951,9 +9191,15 @@
     "row": "CP_Elf_002_Polymorph_Passive1",
     "iconFile": "Local__Skill__Active__S_CP_Elf_002_Polymorph_Passive1.webp"
   },
+  "953408713": {
+    "name": "Véu de Amplificação",
+    "english": "Amplification Veil",
+    "row": "WP_ORB_Active_ShieldSelf_Trait3",
+    "iconFile": "Local__Skill__Active__S_WP_ORB_Active_Shield_SP_1.webp"
+  },
   "953409942": {
-    "name": "Contra-ataque do Guardião",
-    "english": "Guardian's Counterattack",
+    "name": "Barreira Resoluta",
+    "english": "Resolute Barrier",
     "row": "WP_Item_Gear_SW_03",
     "iconFile": "Local__Skill__Active__S_SI_Gear_45.webp"
   },
@@ -8994,7 +9240,7 @@
     "iconFile": "Local__Skill__Active__S_CP_SW2_Orc_001_Passive.webp"
   },
   "953413813": {
-    "name": "Tempestade de Daigon Em Fúria",
+    "name": "Tempestade de Daigon em Fúria",
     "english": "Enraged Daigon's Storm",
     "row": "WP_Item_Boss_T2_Upgrade_SW_01",
     "iconFile": "Local__Skill__Active__S_SI_Weapon_58_1.webp"
@@ -9003,7 +9249,7 @@
     "name": "Barreira Obsessiva",
     "english": "Obsessive Barrier",
     "row": "WP_SW_S_ShieldAttack",
-    "iconFile": "Local__Skill__Active__S_WP_SH_BuffAttack_AA.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_43.webp"
   },
   "953414315": {
     "name": "Resposta Habilidosa",
@@ -9180,10 +9426,10 @@
     "iconFile": "Local__Skill__Active__S_SI_Gear_59_2.webp"
   },
   "953586719": {
-    "name": "Garras Consecutivas",
-    "english": "Consecutive Claws",
+    "name": "Garras Sanguinárias",
+    "english": "Bloodthirsty Claws",
     "row": "WP_CL_S_SCratch_1_Gear",
-    "iconFile": "Local__Skill__Active__S_WP_CL_D_ChainShred_1.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_153.webp"
   },
   "953590746": {
     "name": "Encanto de Salto Ágil",
@@ -9210,8 +9456,8 @@
     "iconFile": "Local__Skill__Active__S_SI_Weapon_204.webp"
   },
   "953608767": {
-    "name": "Barreira de Força",
-    "english": "Strength Barrier",
+    "name": "Barreira de Força de Vontade",
+    "english": "Willpower Barrier",
     "row": "WP_Item_Gear_SW_02",
     "iconFile": "Local__Skill__Active__S_SI_Gear_44.webp"
   },
@@ -9258,10 +9504,10 @@
     "iconFile": "Local__Skill__Active__S_SI_Gear_77.webp"
   },
   "953652289": {
-    "name": "Garras Consecutivas",
-    "english": "Consecutive Claws",
+    "name": "Garras Sanguinárias",
+    "english": "Bloodthirsty Claws",
     "row": "WP_CL_S_SCratch_3_Gear",
-    "iconFile": "Local__Skill__Active__S_WP_CL_D_ChainShred_2.webp"
+    "iconFile": "Local__Skill__Active__S_SI_Gear_153.webp"
   },
   "953656278": {
     "name": "Encanto de Ambidestria",
@@ -10612,6 +10858,12 @@
     "english": "Use",
     "row": "FO_Interaction_SiegeResurrect_GuildManager",
     "iconFile": null
+  },
+  "959368737": {
+    "name": "Chamado Espiritual",
+    "english": "Spiritual Calling",
+    "row": "WP_WA_GR_S_DefenseUp_trait2_Gear_WA_09_1",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_146.webp"
   },
   "959384797": {
     "name": "Usar",
@@ -14813,6 +15065,12 @@
     "row": "CP_Vmp_001_CooldownReduction",
     "iconFile": "Local__Skill__Active__S_CP_DA_Vmp_001_Passive3.webp"
   },
+  "967989280": {
+    "name": "Corte Aniquilador",
+    "english": "Annihilating Slash",
+    "row": "WP_SP_S_DefenceAttack_Gear14_SP",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_150.webp"
+  },
   "967989375": {
     "name": "Amplificador de Onda Flamejante",
     "english": "Fire Wave Amplifier",
@@ -14823,7 +15081,7 @@
     "name": "Arte do Assassino",
     "english": "Assassin Arts",
     "row": "WP_Item_Gear_DA_15",
-    "iconFile": null
+    "iconFile": "Local__Skill__Active__S_SI_Gear_137.webp"
   },
   "968011849": {
     "name": "Briga Valorosa",
@@ -15003,7 +15261,7 @@
     "name": "Ampliação de Sede de Sangue",
     "english": "Bloodlust Boost",
     "row": "WP_Item_Gear_DA_07",
-    "iconFile": null
+    "iconFile": "Local__Skill__Active__S_SI_Gear_135.webp"
   },
   "968376710": {
     "name": "Corte Ascendente",
@@ -15053,6 +15311,18 @@
     "row": "WP_DA_DA_S_Nix_ArchBoss_01_SonicAttack_SP",
     "iconFile": "Local__Skill__Active__S_WP_DA_SonicAttack_SP.webp"
   },
+  "968405483": {
+    "name": "Corte Celestial",
+    "english": "Celestial Cleave",
+    "row": "WP_SP_S_DefenceAttack_Gear13_SP",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_149.webp"
+  },
+  "968408614": {
+    "name": "Ampliação de Sede de Sangue",
+    "english": "Bloodlust Boost",
+    "row": "WP_DA_DA_S_DeadlyStrike_Hero_Gear7",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_135.webp"
+  },
   "968418325": {
     "name": "Execução Aniquiladora",
     "english": "Slaughtering Execution",
@@ -15060,8 +15330,8 @@
     "iconFile": "Local__Skill__Active__S_SI_Weapon_182.webp"
   },
   "968420249": {
-    "name": "Marca Demoníaca",
-    "english": "Demonic Mark",
+    "name": "Sussurro do Arrebatamento",
+    "english": "Whisper of Rapture",
     "row": "CP_DEM_003_Active1",
     "iconFile": "Local__Skill__Active__S_CP_DEM_003_Passive1.webp"
   },
@@ -15192,8 +15462,8 @@
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_3.webp"
   },
   "968443016": {
-    "name": "Bênção Estrelada",
-    "english": "Starlight Blessing",
+    "name": "Barreira do Guardião",
+    "english": "Guardian's Barrier",
     "row": "CP_DLF_001_Active2",
     "iconFile": "Local__Skill__Active__S_CP_DLF_001_Passive1.webp"
   },
@@ -15309,7 +15579,7 @@
     "name": "Corte Aniquilador",
     "english": "Annihilating Slash",
     "row": "WP_Item_Gear_SP_14",
-    "iconFile": null
+    "iconFile": "Local__Skill__Active__S_SI_Gear_150.webp"
   },
   "968460892": {
     "name": "Parede Invencível",
@@ -15377,11 +15647,23 @@
     "row": "WP_ST_S_WideAreaDebuffAttack_Hero_trait1",
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaDebuffAttack_SP.webp"
   },
+  "968473393": {
+    "name": "Corte Celestial",
+    "english": "Celestial Cleave",
+    "row": "WP_SP_S_DefenceAttack_Gear13_SP_Strong",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_149.webp"
+  },
   "968473553": {
     "name": "Explosão de Bombas de Fogo",
     "english": "Serial Fire Bombs",
     "row": "WP_ST_S_WideAreaAttack_Hero_1_trait5",
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_AA.webp"
+  },
+  "968474254": {
+    "name": "Ampliação de Sede de Sangue",
+    "english": "Bloodlust Boost",
+    "row": "WP_DA_DA_D_DeadlyStrike_SP_Gear7",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_135.webp"
   },
   "968475235": {
     "name": "Fonte da Vida",
@@ -15448,6 +15730,12 @@
     "english": "Counterattack Spell",
     "row": "CM_WA_Countermove_CurseAttack_Rare",
     "iconFile": "Local__Skill__Active__S_WP_WA_DefenceAction_CurseAttack.webp"
+  },
+  "968485853": {
+    "name": "Tumba da Mortalidade",
+    "english": "Tomb of Mortality",
+    "row": "CP_SW2_Und_002_Active1",
+    "iconFile": "Local__Skill__Active__S_CP_SW2_Und_002_WidePull.webp"
   },
   "968485880": {
     "name": "Raio do Julgamento",
@@ -15738,10 +16026,10 @@
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_AA.webp"
   },
   "968573245": {
-    "name": "Infecção",
-    "english": "Fester",
+    "name": "Arte do Assassino",
+    "english": "Assassin Arts",
     "row": "WP_Item_Gear_DA_08",
-    "iconFile": null
+    "iconFile": "Local__Skill__Active__S_SI_Gear_136.webp"
   },
   "968573308": {
     "name": "Corte Ascendente",
@@ -15801,7 +16089,7 @@
     "name": "Corte Celestial",
     "english": "Celestial Cleave",
     "row": "WP_Item_Gear_SP_13",
-    "iconFile": null
+    "iconFile": "Local__Skill__Active__S_SI_Gear_149.webp"
   },
   "968591802": {
     "name": "Esfera de Mana",
@@ -15814,6 +16102,12 @@
     "english": "Block Blade",
     "row": "CM_DA_CounterMove_ActionSkill_Slot_Rare",
     "iconFile": "Local__Skill__Active__S_WP_DA_DefenceAction.webp"
+  },
+  "968601427": {
+    "name": "Corte Celestial",
+    "english": "Celestial Cleave",
+    "row": "WP_SP_S_DefenceAttack_Gear13_Strong",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_149.webp"
   },
   "968601643": {
     "name": "Massacre",
@@ -15833,11 +16127,23 @@
     "row": "Item_Passive_Set_leather_ab_T2_002_1_Talland",
     "iconFile": null
   },
+  "968602878": {
+    "name": "Corte Celestial",
+    "english": "Celestial Cleave",
+    "row": "WP_SP_S_DefenceAttack_Gear13",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_149.webp"
+  },
   "968604762": {
     "name": "Explosão de Bombas de Fogo",
     "english": "Serial Fire Bombs",
     "row": "WP_ST_S_WideAreaAttack_Hero_1_Canmove_trait5",
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_AA.webp"
+  },
+  "968604775": {
+    "name": "Ampliação de Sede de Sangue",
+    "english": "Bloodlust Boost",
+    "row": "WP_DA_DA_D_DeadlyStrike_Hero_Gear7",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_135.webp"
   },
   "968606119": {
     "name": "Fúria de Janice",
@@ -15870,8 +16176,8 @@
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaAttack_3.webp"
   },
   "968609779": {
-    "name": "Cutelo do Paraíso Espiral",
-    "english": "Spiral Heaven's Cleaver",
+    "name": "Despertar do Imperador Demônio",
+    "english": "Demon Emperor's Awakening",
     "row": "CP_SW_DEM_002_Active1",
     "iconFile": "Local__Skill__Active__S_CP_SW_DEM_002_Passive1.webp"
   },
@@ -16025,6 +16331,12 @@
     "row": "WP_Item_Gear_DA_12",
     "iconFile": "Local__Skill__Active__S_SI_Gear_26.webp"
   },
+  "968696590": {
+    "name": "Corte Aniquilador",
+    "english": "Annihilating Slash",
+    "row": "WP_SP_S_DefenceAttack_Gear14",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_150.webp"
+  },
   "968699324": {
     "name": "Círculo Mágico Corrompido",
     "english": "Corrupted Magic Circle",
@@ -16128,10 +16440,10 @@
     "iconFile": "Local__Skill__Active__S_AT_PA_Normal1.webp"
   },
   "968787417": {
-    "name": "Corte da Tempestade",
-    "english": "Tempest Slash",
+    "name": "Guilhotina Divina",
+    "english": "Divine Guillotine",
     "row": "WP_Item_Gear_SP_15",
-    "iconFile": null
+    "iconFile": "Local__Skill__Active__S_SI_Gear_151.webp"
   },
   "968788449": {
     "name": "Esfera de Mana",
@@ -16157,9 +16469,15 @@
     "row": "WP_ST_S_WideAreaDebuffAttack_Hero_trait1_2",
     "iconFile": "Local__Skill__Active__S_WP_ST_WideAreaDebuffAttack_SP.webp"
   },
+  "968802043": {
+    "name": "Ampliação de Sede de Sangue",
+    "english": "Bloodlust Boost",
+    "row": "WP_DA_DA_S_DeadlyStrike_SP_Gear7",
+    "iconFile": "Local__Skill__Active__S_SI_Gear_135.webp"
+  },
   "968813679": {
-    "name": "Sopro Enluarado",
-    "english": "Moonlight Breath",
+    "name": "Barreira do Guardião",
+    "english": "Guardian's Barrier",
     "row": "CP_DLF_001_Active1",
     "iconFile": "Local__Skill__Active__S_CP_DLF_001_Passive1.webp"
   },

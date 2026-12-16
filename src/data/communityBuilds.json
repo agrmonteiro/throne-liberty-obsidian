@@ -1,0 +1,51 @@
+[
+  {
+    "id": "comm_tier2_predator_agrmonteiro",
+    "title": "Predator Enxuto 10 Skills · Eclipse + Procs (Tier II)",
+    "author": "Agrmonteiro",
+    "guild": "Tier II",
+    "weaponMain": "Gauntlet",
+    "weaponOff": "Dagger",
+    "mode": "pve",
+    "patch": "4.20.0",
+    "summary": "Barra enxuta de 10 ativas (2 slots livres propositais para não atrasar Garras Consecutivas com alto CDR): Eclipse de Sangue + Luar Brilhante + Colheita da Dor + Injetar Veneno + Espírito Umbral + Tempestade de Sangue + Explosão Sangrenta + Estigma Fatal.",
+    "skillCores": {
+      "weapon": "Perk_dagger_aa_S1_001",
+      "armor": "core_armor_bloodthirsty_claws",
+      "accessory": "core_gear_laceration_boost"
+    },
+    "activeSkillIds": [
+      "WP_GT_EclipseOfBlood",
+      "WP_CL_AttackBuff",
+      "WP_CL_DispelDebuff",
+      "WP_CL_ChainScratch",
+      "WP_CL_Burst",
+      "WP_CL_BloodWind",
+      "SkillSet_WP_DA_S_Poison",
+      "SkillSet_WP_DA_S_UmbralSpirit",
+      "SkillSet_WP_DA_S_FatalStigma",
+      "SkillSet_WP_DA_S_Camouflage"
+    ],
+    "passiveSkillIds": [
+      "WP_GT_Passive_CrimsonClaw",
+      "WP_GT_Passive_ImpactAbsorption",
+      "WP_GT_Passive_Hardening",
+      "WP_GT_Passive_TauntMaster",
+      "SkillSet_WP_DA_S_MeleeAccuracy",
+      "SkillSet_WP_DA_S_CriticalDamageUp",
+      "SkillSet_WP_DA_S_PoisonTargetOffHandAttack",
+      "SkillSet_WP_DA_S_PoisonBuff"
+    ],
+    "selectedSpecIds": [
+      "Spec_GT_Eclipse_2",
+      "Spec_GT_Claws_1",
+      "Spec_GT_Claws_2",
+      "Spec_GT_Burst_1",
+      "Spec_GT_BloodWind_1",
+      "Spec_GT_Aggro_1",
+      "Spec_GT_Trance_1"
+    ],
+    "createdAt": "2026-12-15T12:00:00.000Z",
+    "verified": true
+  }
+]

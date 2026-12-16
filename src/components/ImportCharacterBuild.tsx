@@ -307,7 +307,7 @@ export function ImportCharacterBuild({
         }}
       >
         <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#f0cc55', userSelect: 'none' }}>
-          💡 Como forçar a leitura exata da ficha e das 14 peças equipadas
+          💡 Como forçar a leitura exata da ficha e das 15 peças equipadas
         </summary>
         <ol style={{ margin: '0.45rem 0 0.15rem 1.15rem', padding: 0, lineHeight: 1.55, display: 'flex', flexDirection: 'column', gap: 3 }}>
           <li>

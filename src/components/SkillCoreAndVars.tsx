@@ -4,18 +4,65 @@ import {
   VARIABLE_STAT_OPTIONS,
   searchSkillCores,
 } from '../engine/skillCoresCatalog'
+import { SKILL_CORE_EFFECTS } from '../engine/skillCoreEffects'
 import { WEAPON_CATEGORY_LABELS_PT, type ItemTraitGroup, type RandomStatOption } from '../engine/equipmentCatalog'
 import type { ExtraSlotStatKey, SlotExtraStat } from '../engine/types'
+
+export function SkillCoreIcon({
+  icon,
+  size = 22,
+}: {
+  icon?: string
+  size?: number
+}): React.ReactElement {
+  if (!icon) {
+    return (
+      <span
+        style={{
+          width: size,
+          height: size,
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: Math.round(size * 0.65),
+          flexShrink: 0,
+        }}
+      >
+        💎
+      </span>
+    )
+  }
+  return (
+    <img
+      src={`./core-icons/${icon}`}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 5,
+        objectFit: 'cover',
+        border: '1px solid rgba(240,150,90,0.45)',
+        background: '#0d1018',
+        flexShrink: 0,
+      }}
+    />
+  )
+}
 
 export function SkillCorePicker({
   target,
   label,
   valueId,
+  allowedWeapons,
   onChange,
 }: {
   target: 'weapon' | 'armor' | 'accessory'
   label: string
   valueId?: string
+  allowedWeapons?: string[]
   onChange: (coreId: string | undefined) => void
 }): React.ReactElement {
   const [open, setOpen] = useState(false)
@@ -39,7 +86,18 @@ export function SkillCorePicker({
     }
   }, [open])
 
-  const results = useMemo(() => (open ? searchSkillCores(query, target, 40) : []), [open, query, target])
+  const results = useMemo(() => {
+    if (!open) return []
+    const allowed = new Set((allowedWeapons ?? []).filter(Boolean))
+    const all = searchSkillCores(query, target, allowed.size > 0 ? 180 : 40)
+    if (allowed.size === 0) return all
+    return all
+      .filter((c) => {
+        const reqW = c.weaponCategory || SKILL_CORE_EFFECTS[c.id]?.requiredWeapon
+        return Boolean(reqW && allowed.has(reqW))
+      })
+      .slice(0, 40)
+  }, [open, query, target, allowedWeapons])
 
   return (
     <div ref={rootRef} style={{ position: 'relative', minWidth: 0 }}>
@@ -67,7 +125,7 @@ export function SkillCorePicker({
         }}
         title={selected ? `${selected.namePt} (${selected.nameEn})${selected.note ? `\n${selected.note}` : ''}` : `Selecionar ${label}`}
       >
-        <span style={{ fontSize: '0.78rem' }}>💎</span>
+        <SkillCoreIcon icon={selected?.icon} size={20} />
         <div style={{ flex: 1, minWidth: 0 }}>
           {selected ? (
             <div style={{ fontSize: '0.74rem', fontWeight: 600, color: '#f4c89a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -145,18 +203,24 @@ export function SkillCorePicker({
                     border: `1px solid ${core.id === valueId ? '#f0965a' : 'transparent'}`,
                     background: core.id === valueId ? 'rgba(240,150,90,0.16)' : 'rgba(255,255,255,0.02)',
                     cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#f0e6d2' }}>{core.namePt}</span>
-                    {core.weaponCategory && (
-                      <span style={{ fontSize: '0.62rem', color: '#f0965a', fontWeight: 600 }}>
-                        {WEAPON_CATEGORY_LABELS_PT[core.weaponCategory] ?? core.weaponCategory}
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)' }}>
-                    {core.nameEn}{core.note ? ` · ${core.note}` : ''}
+                  <SkillCoreIcon icon={core.icon} size={24} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#f0e6d2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{core.namePt}</span>
+                      {core.weaponCategory && (
+                        <span style={{ fontSize: '0.62rem', color: '#f0965a', fontWeight: 600, flexShrink: 0 }}>
+                          {WEAPON_CATEGORY_LABELS_PT[core.weaponCategory] ?? core.weaponCategory}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {core.nameEn}{core.note ? ` · ${core.note}` : ''}
+                    </div>
                   </div>
                 </button>
               ))
